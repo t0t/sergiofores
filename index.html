@@ -152,7 +152,7 @@
 
       .c-hero__name {
         position: relative;
-        padding: 1.5rem var(--pad);
+        padding: var(--ritmo-3) var(--pad);
         /* mobile: 11 letras + tracking 0.35em ≈ 12em de ancho → cabe entero desde 320px */
         font-size: clamp(1.25rem, 7vw, 3rem);
         text-align: center;
@@ -163,7 +163,11 @@
 
       /* ── GRID ─────────────────────────────── */
 
+      /* Móvil: tarjetas apiladas (imagen + su texto), separadas por ritmo-4 */
       .c-hero__grid {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ritmo-4);
         transition: var(--ease);
       }
 
@@ -181,14 +185,14 @@
 
       .c-hero__text {
         display: block; /* el de Pinto es <a>: inline no respeta el padding */
-        padding: 1.5rem var(--pad);
+        padding: var(--ritmo-2) var(--pad) 0; /* pegado a su imagen, ritmo-2 */
         z-index: 2;
         transition: opacity var(--ease);
       }
 
       .c-hero__desc {
         line-height: 1.4;
-        margin-top: 0.3em;
+        margin-top: var(--ritmo-1);
       }
 
       /* ── MEDIA ────────────────────────────── */
@@ -360,7 +364,20 @@
 
       .c-pinto {
         width: 100%;
+        padding-block: var(--ritmo-4); /* sección ↔ sección */
         background: var(--color-bg);
+      }
+
+      /* Flujo de texto: párrafo ↔ párrafo ritmo-2; título ↔ su texto ritmo-1 */
+      .c-pinto__text > * + *,
+      .c-pinto__text2 > * + *,
+      .c-pinto__text3 > * + * {
+        margin-top: var(--ritmo-2);
+      }
+      .c-pinto__text > h3 + p,
+      .c-pinto__text2 > h3 + p,
+      .c-pinto__text3 > h3 + p {
+        margin-top: var(--ritmo-1);
       }
 
       .c-pinto__label {
@@ -371,9 +388,7 @@
         text-transform: uppercase;
       }
 
-      .c-pinto__heading {
-        margin-top: 0.4em;
-      }
+
 
       .c-pinto__grid > h3,
       .c-pinto__grid > div:first-child {
@@ -392,9 +407,7 @@
         }
       }
 
-      .c-pinto__desc {
-        margin-top: 0.6em;
-      }
+
 
       /* ── SLIDER ──────────────────────── */
 
@@ -469,7 +482,14 @@
       .c-pinto__grid {
         display: flex;
         flex-direction: column;
-        gap: var(--gap);
+        gap: var(--ritmo-3); /* bloque ↔ bloque */
+      }
+
+      /* Banda: en móvil se apila; sus imágenes no se tocan */
+      .c-pinto__band {
+        display: flex;
+        flex-direction: column;
+        gap: var(--ritmo-3);
       }
 
       .c-pinto__text {
@@ -590,12 +610,12 @@
         font-size: var(--font-size-body);
         font-weight: var(--font-weight-bold);
         text-transform: uppercase;
-        margin-bottom: 0.8em;
+        margin-bottom: var(--ritmo-1);
       }
       .site-footer__links {
         display: flex;
         flex-direction: column;
-        gap: 0.5em;
+        gap: var(--ritmo-1);
       }
       .site-footer__links a {
         font-size: var(--font-size-body);
@@ -608,7 +628,7 @@
       .site-footer__social {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--gap);
+        gap: var(--ritmo-1) var(--ritmo-3); /* si salta de línea, ítems de lista */
         align-items: center;
       }
       .site-footer__social a {
@@ -628,7 +648,7 @@
       }
       .site-footer__copy {
         font-size: var(--font-size-body);
-        margin-top: var(--gap);
+        margin-top: var(--ritmo-3);
       }
 
       /* ── DESKTOP ─────────────────────── */
@@ -640,7 +660,7 @@
           display: grid;
           grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
           grid-auto-rows: auto;
-          gap: var(--gap);
+          gap: var(--ritmo-3);
         }
 
         /* S1: col izquierda, ocupa 2 filas en flujo — no forzamos row number */
@@ -660,6 +680,7 @@
         /* Texto §2: col derecha, se auto-coloca bajo S2 */
         .c-pinto__text {
           grid-column: 2;
+          padding-right: var(--gap); /* el texto no toca el borde de la ventana */
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -672,7 +693,6 @@
           display: flex;
           flex-direction: column;
           justify-content: flex-end;
-          gap: 1.4em;
           max-width: 52ch;
           line-height: 1.7;
         }
@@ -686,8 +706,8 @@
         /* Band: rompe el flujo de 2 col — ancho total, sin gap interno */
         .c-pinto__band {
           grid-column: 1 / -1;
-          display: flex;
-          gap: 0;
+          flex-direction: row;
+          gap: 0; /* tríptico: en fila las imágenes van juntas a propósito */
         }
 
         .c-pinto__s5,
@@ -705,11 +725,11 @@
         }
         .c-pinto__text3 {
           grid-column: 2;
-          padding: var(--pad);
+          /* alineado al borde de su columna, como «Óleo sólido» */
+          padding: var(--gap) var(--gap) var(--gap) 0;
           display: flex;
           flex-direction: column;
           justify-content: center;
-          gap: 1.4em;
           line-height: 1.7;
         }
 

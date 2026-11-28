@@ -2,6 +2,21 @@
 
 ---
 
+## [2026-11-28] — Ritmo vertical
+
+Restaurar el estado previo: `git reset --hard pre-ritmo-vertical-20261128`.
+
+### Cambiado
+- Todo el aire vertical sale de cuatro niveles (`--ritmo-1..4` en `css/tokens.css`, del design system v3.3): título ↔ texto 8px; párrafo ↔ párrafo y texto ↔ su imagen ~21px; bloque ↔ bloque = `--gap`; sección ↔ sección = 2 × `--gap`.
+- Móvil: los párrafos y los títulos ya no se tocan; cada texto del hero queda pegado a su imagen y separado de la tarjeta siguiente; la banda apilada separa sus tres imágenes; hero → Pinto y Pinto → pie con aire de sección.
+- Escritorio: la última imagen ya no toca el pie; «Óleo sólido» no llega al borde de la ventana; «No salgo a predicar» se alinea al borde de su columna, como «Óleo sólido».
+- Redes del pie: si saltan de línea, 8px entre filas.
+
+### Pendiente
+- `css/tokens.css` de la web no está sincronizado con el del design system (v3.2 cambió pesos y tamaños); solo se ha copiado el bloque de ritmo.
+
+---
+
 ## [2026-11-28] — Auditoría: fallos de móvil y lote rápido
 
 Restaurar el estado previo: `git reset --hard pre-mejoras-auditoria-20261128`.

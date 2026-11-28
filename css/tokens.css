@@ -200,6 +200,22 @@
   --space-xl: var(--space-12);
   --space-2xl: var(--space-16);
 
+  /* RITMO VERTICAL — aire por proximidad
+     ------------------------------------------------------------
+     Cuatro niveles. Lo que va junto queda más cerca que lo que va
+     aparte: cada nivel es claramente mayor que el anterior. Todo
+     espacio vertical entre textos, imágenes y bloques usa uno de
+     estos cuatro; si no encaja ninguno, falla la agrupación.
+       1 → título ↔ su texto, ítems de una lista
+       2 → párrafo ↔ párrafo, texto ↔ su propia imagen
+       3 → bloque ↔ bloque (imagen, texto, slider): el gap de la rejilla
+       4 → sección ↔ sección (hero, contenido, pie)
+  */
+  --ritmo-1: var(--space-2);            /* 8px */
+  --ritmo-2: var(--space-5);            /* ~21px */
+  --ritmo-3: var(--gap);                /* 24px → 56px */
+  --ritmo-4: calc(var(--gap) * 2);      /* 48px → 112px */
+
   /* OFFSET PROPORCIONAL — respiración asimétrica en grids editoriales
      -----------------------------------------------------------------
      Escala derivada de φ (inversos). Valores porcentuales porque el
