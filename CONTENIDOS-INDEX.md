@@ -157,33 +157,6 @@ Sergio Forés — 2025
 
 ---
 
-## HISTORIA DE ORIGEN (contenido expandible / página interna futura)
+## HISTORIA DE ORIGEN, BIOS Y ELEVATOR PITCH
 
-**No va en el index pero queda documentado aquí para uso en secciones "Sobre mí" expandidas, colaboraciones, o presentaciones.**
-
-Pasé veinte años construyendo cosas para otros. Primero como diseñador gráfico, luego como desarrollador web, después como diseñador de interfaces y sistemas. Cada etapa era un paso más adentro: de lo visual a lo estructural, de lo estructural a lo cognitivo.
-
-A los cuarenta, la vida me paró en seco. Ese punto de inflexión me sacó de la inercia profesional y me puso frente a la pregunta que había evitado: ¿qué pasa si dedico la misma energía que dedicaba a construir para otros a construir lo mío?
-
-Lo que vino después fue una década de observación, introspección y producción. Volví a pintar — óleo sobre lino, proceso físico, sin atajos. Empecé a investigar cómo percibimos, cómo se conectan disciplinas que parecen separadas. De esa investigación nació 01234. Y descubrí que la inteligencia artificial, bien orquestada, podía funcionar como una extensión del taller — no como sustituto del pensamiento, sino como amplificador.
-
-Hoy tengo 50 años y opero en tres mundos a la vez. No es una carrera convencional y no intento que lo parezca. Es un taller con la puerta abierta.
-
----
-
-## BIOS ESCALABLES (referencia)
-
-**Micro (1 línea):**
-Fabrico mis pinturas, escribo mi código, destilo mi propio sistema de pensamiento.
-
-**Corta (3-4 líneas):**
-Sergio Forés Raga. Artista plástico, desarrollador y explorador de sistemas de pensamiento. Óleo sobre lino, web vanilla, inteligencia artificial como extensión del taller. Creador de 01234. Trabaja entre Blanes, Peñíscola y Mediona.
-
-**Completa (1 párrafo):**
-Sergio Forés Raga (Barcelona, 1975) es artista plástico, diseñador/desarrollador y explorador de sistemas cognitivos. Tras dos décadas en diseño gráfico y desarrollo web, un punto de inflexión vital a los cuarenta reorientó su práctica hacia el arte, la investigación personal y la producción creativa con inteligencia artificial. Pinta al óleo sobre lino belga, construye herramientas digitales sin frameworks, y lleva una década desarrollando 01234 — un sistema para reconocer los patrones presentes en cualquier proceso. Orquesta agentes de IA como extensión del taller, no como sustituto del pensamiento.
-
----
-
-## ELEVATOR PITCH (referencia)
-
-> Soy Sergio Forés, artista y constructor de sistemas. Hago tres cosas: pinto óleo sobre lino, orquesto inteligencia artificial para producir contenido, y desarrollo un sistema de pensamiento propio que llevo una década destilando. Si te interesa el cruce entre arte, tecnología y pensamiento profundo, eso es lo mío.
+Viven en [[sistema-narrativo]] (historia de origen, bios micro, corta y completa, elevator pitch): no se copian aquí.
