@@ -200,21 +200,37 @@
   --space-xl: var(--space-12);
   --space-2xl: var(--space-16);
 
-  /* RITMO VERTICAL — aire por proximidad
+  /* RITMO VERTICAL — módulo de línea de cuerpo
      ------------------------------------------------------------
-     Cuatro niveles. Lo que va junto queda más cerca que lo que va
-     aparte: cada nivel es claramente mayor que el anterior. Todo
-     espacio vertical entre textos, imágenes y bloques usa uno de
-     estos cuatro; si no encaja ninguno, falla la agrupación.
-       1 → título ↔ su texto, ítems de una lista
-       2 → párrafo ↔ párrafo, texto ↔ su propia imagen
-       3 → bloque ↔ bloque (imagen, texto, slider): el gap de la rejilla
-       4 → sección ↔ sección (hero, contenido, pie)
+     Una unidad: la línea real de <p> (1.1rem × 1.6 ≈ 28px). El aire
+     de texto va en fracciones de línea; el de un titular, en
+     proporción a su cuerpo; el aire entre objetos, en múltiplos de
+     línea. Cada escalón ≥ 1,6× el anterior:
+       0       → ítem ↔ ítem                          ¼ línea
+       1       → etiqueta → su lista                  ½ línea
+       titulo  → h3 → su texto                        0,618 del h3
+       titular → h2 en mayúsculas → su texto          0,75 del h2
+       2       → párrafo ↔ párrafo, texto ↔ su imagen 1 línea
+       3       → módulo ↔ módulo                      2 → 3 líneas, fluido
+       4       → sección ↔ sección                    2 módulos
   */
-  --ritmo-1: var(--space-2);            /* 8px */
-  --ritmo-2: var(--space-5);            /* ~21px */
-  --ritmo-3: var(--gap);                /* 24px → 56px */
-  --ritmo-4: calc(var(--gap) * 2);      /* 48px → 112px */
+  --font-size-text: 1.1rem;            /* cuerpo real de <p> */
+  --line-height-text: 1.6;
+  --line-height-heading: 1.3;          /* h3 */
+  --line-height-caps: 1.35;            /* h2 en mayúsculas, tracking 0.35em */
+  --line-height-display: 1.1;          /* nombre */
+  --linea: calc(var(--font-size-text) * var(--line-height-text));          /* ≈28px */
+  --ritmo-0: calc(var(--linea) / 4);   /* ≈7  ítem ↔ ítem; junta de la banda apilada en móvil */
+  --ritmo-1: calc(var(--linea) / 2);   /* ≈14 etiqueta → su lista */
+  --ritmo-titulo: calc(var(--font-size-heading) * 0.618);   /* h3 → su texto: 12,9 → 17,8 */
+  --ritmo-titular: calc(var(--font-size-heading) * 0.75);   /* h2 en mayúsculas → descripción: 15,6 → 21,6 */
+  --ritmo-2: var(--linea);             /* ≈28 p ↔ p; texto ↔ su imagen */
+  --ritmo-3: clamp(calc(var(--linea) * 2), 4.5vw, calc(var(--linea) * 3));  /* módulo: 56 → 84, fluido */
+  --ritmo-4: calc(var(--ritmo-3) * 2); /* sección: 113 → 169 */
+  --margen-texto: var(--gap);          /* borde izquierdo único del texto */
+  --rejilla-editorial: minmax(0, 55fr) minmax(0, 45fr);    /* pinto y pie */
+  --proporcion-desfase-s1: 10 / 3;     /* caja cuyo alto es el 30% de su ancho = el margin-top 30% de S1 */
+  --desfase: 30%;                      /* respiración asimétrica: el objeto baja el 30% del ancho de su columna */
 
   /* OFFSET PROPORCIONAL — respiración asimétrica en grids editoriales
      -----------------------------------------------------------------

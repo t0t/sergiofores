@@ -75,6 +75,8 @@
       }
 
       :root {
+        /* Alto del hero: llena la primera pantalla y crece con su contenido (propio de esta web) */
+        --hero-alto: 100svh;
         /* ── OVERRIDES sergiofores ───────────────────────
              Base: css/tokens.css (design system)
              Aquí solo lo que este proyecto necesita distinto.
@@ -132,27 +134,43 @@
         font-weight: var(--font-weight-bold);
         letter-spacing: var(--letter-spacing-display);
         text-transform: uppercase;
-        line-height: 1.1;
+        line-height: var(--line-height-display);
         color: var(--color-fg);
+      }
+
+      /* h2 en mayúsculas con tracking 0,35em: el interlineado crece con el tracking */
+      h2 {
+        line-height: var(--line-height-caps);
       }
 
       h3 {
         font-size: var(--font-size-heading);
         font-weight: var(--font-weight-bold);
-        line-height: 1.3;
+        line-height: var(--line-height-heading);
         color: var(--color-fg);
+      }
+
+      /* Titulares sin huérfanas */
+      h2,
+      h3 {
+        text-wrap: balance;
       }
 
       p,
       .site-footer a {
-        font-size: clamp(1.1rem, 1vw, 0.95rem);
-        line-height: 1.6;
+        font-size: var(--font-size-text);
+        line-height: var(--line-height-text);
         color: var(--color-fg);
+      }
+
+      /* Párrafos sin viudas */
+      p {
+        text-wrap: pretty;
       }
 
       .c-hero__name {
         position: relative;
-        padding: var(--ritmo-3) var(--pad);
+        padding: var(--ritmo-2) var(--margen-texto);
         /* mobile: 11 letras + tracking 0.35em ≈ 12em de ancho → cabe entero desde 320px */
         font-size: clamp(1.25rem, 7vw, 3rem);
         text-align: center;
@@ -163,12 +181,14 @@
 
       /* ── GRID ─────────────────────────────── */
 
-      /* Móvil: tarjetas apiladas (imagen + su texto), separadas por ritmo-4 */
+      /* Móvil: tarjetas apiladas (imagen + su texto), separadas por un módulo */
       .c-hero__grid {
         display: flex;
         flex-direction: column;
-        gap: var(--ritmo-4);
         transition: var(--ease);
+      }
+      .c-hero__cell + .c-hero__cell {
+        margin-top: var(--ritmo-3);
       }
 
       /* ── CELDAS ───────────────────────────── */
@@ -185,14 +205,14 @@
 
       .c-hero__text {
         display: block; /* el de Pinto es <a>: inline no respeta el padding */
-        padding: var(--ritmo-2) var(--pad) 0; /* pegado a su imagen, ritmo-2 */
+        padding: var(--ritmo-2) var(--margen-texto) 0; /* a una línea de su imagen */
         z-index: 2;
         transition: opacity var(--ease);
       }
 
       .c-hero__desc {
-        line-height: 1.4;
-        margin-top: var(--ritmo-1);
+        margin-top: var(--ritmo-titular);
+        text-wrap: balance; /* líneas equilibradas: ni palabra ni par de palabras colgando */
       }
 
       /* ── MEDIA ────────────────────────────── */
@@ -214,6 +234,11 @@
         object-fit: cover;
       }
 
+      /* Móvil: todas las tarjetas en formato cine 16/9 → ritmo regular */
+      .c-hero__media[data-mobile] img {
+        aspect-ratio: 16/9;
+      }
+
       /* ── PLACEHOLDER ──────────────────────── */
 
       .c-hero__placeholder {
@@ -230,62 +255,47 @@
       }
 
       /* ═══ ESTADOS DE HOVER ═══════════════════ */
+      /* Solo con ratón y en el 2×2: en móvil un toque no apaga los otros textos */
+      @media (width >= 48em) and (hover: hover) {
 
-      /* Percibo: text TL, square TR, landscape BL, landscape BR */
-      .c-hero__grid[data-active="percibo"] {
-      }
-      .c-hero__grid[data-active="percibo"] .c-hero__cell:not([data-area="percibo"]) .c-hero__media[data-src="percibo"] {
-        opacity: 1;
-      }
-      .c-hero__grid[data-active="percibo"] .c-hero__cell:not([data-area="percibo"]) .c-hero__text {
-        opacity: 0;
-      }
-
-      /* Pinto: portrait TL, landscape TR, text BL, square BR */
-      .c-hero__grid[data-active="pinto"] {
-      }
-      .c-hero__grid[data-active="pinto"] .c-hero__cell:not([data-area="pinto"]) .c-hero__media[data-src="pinto"] {
-        opacity: 1;
-      }
-      .c-hero__grid[data-active="pinto"] .c-hero__cell:not([data-area="pinto"]) .c-hero__text {
-        opacity: 0;
-      }
-
-      /* Creo: reel TL, text TR, landscape BL, landscape BR */
-      .c-hero__grid[data-active="creo"] {
-      }
-      .c-hero__grid[data-active="creo"] .c-hero__cell:not([data-area="creo"]) .c-hero__media[data-src="creo"] {
-        opacity: 1;
-      }
-      .c-hero__grid[data-active="creo"] .c-hero__cell:not([data-area="creo"]) .c-hero__text {
-        opacity: 0;
-      }
-
-      /* Tambien: landscape TL, landscape TR, square BL, text BR */
-      .c-hero__grid[data-active="tambien"] {
-      }
-      .c-hero__grid[data-active="tambien"] .c-hero__cell:not([data-area="tambien"]) .c-hero__media[data-src="tambien"] {
-        opacity: 1;
-      }
-      .c-hero__grid[data-active="tambien"] .c-hero__cell:not([data-area="tambien"]) .c-hero__text {
-        opacity: 0;
-      }
-
-      /* ── THIN (≥ 30em / 480px) — medio izq + texto der ── */
-
-      @media (width >= 30em) {
-        .c-hero__cell {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
+        /* Percibo: text TL, square TR, landscape BL, landscape BR */
+        .c-hero__grid[data-active="percibo"] {
         }
-        .c-hero__media[data-mobile] {
-          width: 40%;
-          flex-shrink: 0;
+        .c-hero__grid[data-active="percibo"] .c-hero__cell:not([data-area="percibo"]) .c-hero__media[data-src="percibo"] {
+          opacity: 1;
         }
-        .c-hero__text {
-          flex: 1;
-          padding: var(--pad);
+        .c-hero__grid[data-active="percibo"] .c-hero__cell:not([data-area="percibo"]) .c-hero__text {
+          opacity: 0;
+        }
+
+        /* Pinto: portrait TL, landscape TR, text BL, square BR */
+        .c-hero__grid[data-active="pinto"] {
+        }
+        .c-hero__grid[data-active="pinto"] .c-hero__cell:not([data-area="pinto"]) .c-hero__media[data-src="pinto"] {
+          opacity: 1;
+        }
+        .c-hero__grid[data-active="pinto"] .c-hero__cell:not([data-area="pinto"]) .c-hero__text {
+          opacity: 0;
+        }
+
+        /* Creo: reel TL, text TR, landscape BL, landscape BR */
+        .c-hero__grid[data-active="creo"] {
+        }
+        .c-hero__grid[data-active="creo"] .c-hero__cell:not([data-area="creo"]) .c-hero__media[data-src="creo"] {
+          opacity: 1;
+        }
+        .c-hero__grid[data-active="creo"] .c-hero__cell:not([data-area="creo"]) .c-hero__text {
+          opacity: 0;
+        }
+
+        /* Tambien: landscape TL, landscape TR, square BL, text BR */
+        .c-hero__grid[data-active="tambien"] {
+        }
+        .c-hero__grid[data-active="tambien"] .c-hero__cell:not([data-area="tambien"]) .c-hero__media[data-src="tambien"] {
+          opacity: 1;
+        }
+        .c-hero__grid[data-active="tambien"] .c-hero__cell:not([data-area="tambien"]) .c-hero__text {
+          opacity: 0;
         }
       }
 
@@ -299,12 +309,24 @@
           overflow: visible;
           height: auto;
         }
-        .c-hero {
-          height: 100svh;
+        /* Dos filas iguales, como el 2×2 original. Alto mínimo --hero-alto,
+           pero cada fila crece con su texto (min-content): nada se corta */
+        .c-hero__grid {
+          position: relative;
+          display: grid;
+          grid-template-columns: var(--col1, 1.2fr) var(--col2, 1fr);
+          grid-template-rows: repeat(2, minmax(min-content, 1fr));
+          min-height: var(--hero-alto);
+          gap: var(--gap);
+          padding: var(--pad);
         }
+        /* El nombre: capa centrada sobre la cruz del 2×2; las imágenes del
+           hover pasan por debajo */
         .c-hero__name {
           /* display tier — único elemento en este tamaño */
           position: absolute;
+          grid-row: 1 / -1;
+          grid-column: 1 / -1;
           top: 50%;
           left: 50%;
           transform: translate(-50%, -50%);
@@ -312,17 +334,18 @@
           font-size: var(--font-size-display);
           white-space: nowrap;
         }
-        .c-hero__grid {
-          display: grid;
-          grid-template-columns: var(--col1, 1.2fr) var(--col2, 1fr);
-          grid-template-rows: var(--row1, 1fr) var(--row2, 1fr);
-          height: 100%;
-          gap: var(--gap);
-          padding: var(--pad);
-        }
         .c-hero__cell {
-          display: block;
+          display: grid;
+          grid-template-rows: minmax(0, 1fr);
+          grid-template-columns: minmax(0, 1fr); /* pista fija: el 100% del texto es la celda, no el texto */
           position: relative;
+        }
+        .c-hero__cell[data-area="percibo"] { grid-area: 1 / 1; }
+        .c-hero__cell[data-area="creo"]    { grid-area: 1 / 2; }
+        .c-hero__cell[data-area="pinto"]   { grid-area: 2 / 1; }
+        .c-hero__cell[data-area="tambien"] { grid-area: 2 / 2; }
+        .c-hero__cell + .c-hero__cell {
+          margin-top: 0;
         }
         .c-hero__media,
         .c-hero__media[data-mobile] {
@@ -340,17 +363,31 @@
           max-width: none;
           object-fit: contain;
         }
+        /* Cada imagen se apoya en la esquina que mira a la cruz central:
+           el hueco visible entre imágenes es siempre el gap, en todo hover */
+        .c-hero__cell[data-area="percibo"] .c-hero__media > * {
+          object-position: right bottom;
+        }
+        .c-hero__cell[data-area="creo"] .c-hero__media > * {
+          object-position: left bottom;
+        }
+        .c-hero__cell[data-area="pinto"] .c-hero__media > * {
+          object-position: right top;
+        }
+        .c-hero__cell[data-area="tambien"] .c-hero__media > * {
+          object-position: left top;
+        }
         .c-hero__text {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          justify-content: center;
-          width: clamp(300px, 25vw, 420px);
-          padding: var(--pad);
+          position: relative;
+          justify-self: center;
+          align-self: center; /* centrado en su celda, como el diseño original */
+          box-sizing: content-box; /* la medida es la del texto; el --pad va por fuera */
+          /* Medida en ems del h2: crece con el titular, así cada titular
+             parte igual en todo ancho (la mitad más larga, «Cuento chistes»,
+             mide 14 em con su tracking). Cede ante la celda, nunca la rebasa */
+          width: calc(var(--font-size-heading) * 14.5);
+          max-width: calc(100% - 2 * var(--pad));
+          padding: var(--ritmo-3) var(--pad); /* nunca a menos de un módulo del canto */
           cursor:
             url("img/cursor-arrow.svg") 3 3,
             pointer;
@@ -368,7 +405,7 @@
         background: var(--color-bg);
       }
 
-      /* Flujo de texto: párrafo ↔ párrafo ritmo-2; título ↔ su texto ritmo-1 */
+      /* Flujo de texto: párrafo ↔ párrafo, una línea; h3 ↔ su texto, 0,618 del h3 */
       .c-pinto__text > * + *,
       .c-pinto__text2 > * + *,
       .c-pinto__text3 > * + * {
@@ -377,7 +414,22 @@
       .c-pinto__text > h3 + p,
       .c-pinto__text2 > h3 + p,
       .c-pinto__text3 > h3 + p {
-        margin-top: var(--ritmo-1);
+        margin-top: var(--ritmo-titulo);
+      }
+
+      /* Un único margen lateral para todo texto */
+      .c-pinto__text,
+      .c-pinto__text2,
+      .c-pinto__text3 {
+        padding-inline: var(--margen-texto);
+      }
+
+      /* Flujo de módulos: entre módulos, un módulo; texto ↔ su imagen, una línea */
+      .c-pinto__grid > * + * {
+        margin-top: var(--ritmo-3);
+      }
+      .c-pinto__grid > :is(.c-pinto__s1, .c-pinto__text, .c-pinto__text3) {
+        margin-top: var(--ritmo-2);
       }
 
       .c-pinto__label {
@@ -386,25 +438,6 @@
         color: var(--color-dim);
         letter-spacing: var(--letter-spacing-display);
         text-transform: uppercase;
-      }
-
-
-
-      .c-pinto__grid > h3,
-      .c-pinto__grid > div:first-child {
-        padding-left: var(--gap);
-      }
-
-      /* Respiración lateral en móvil — textos no quedan pegados al borde */
-      @media (width < 48em) {
-        .c-pinto__text,
-        .c-pinto__text2,
-        .c-pinto__text3,
-        .c-pinto__grid > h3,
-        .c-pinto__grid > div:first-child {
-          padding-left: var(--gap);
-          padding-right: var(--gap);
-        }
       }
 
 
@@ -482,24 +515,14 @@
       .c-pinto__grid {
         display: flex;
         flex-direction: column;
-        gap: var(--ritmo-3); /* bloque ↔ bloque */
       }
 
-      /* Banda: en móvil se apila; sus imágenes no se tocan */
+      /* Banda: apilada en móvil sigue siendo un grupo: junta de ítem (ritmo-0);
+         el grupo va a un módulo de S4 y de S3 */
       .c-pinto__band {
         display: flex;
         flex-direction: column;
-        gap: var(--ritmo-3);
-      }
-
-      .c-pinto__text {
-        padding: 0 var(--gap);
-      }
-
-      @media (width >= 48em) {
-        .c-pinto__text {
-          padding: 0;
-        }
+        gap: var(--ritmo-0);
       }
 
       /* Mobile: todas las imágenes en formato cine 16/9 */
@@ -597,25 +620,25 @@
 
       .site-footer {
         background: var(--color-gray-200);
-        padding: var(--gap);
+        padding: var(--ritmo-3) var(--margen-texto);
         font-size: var(--font-size-body);
         color: var(--color-fg);
       }
       .site-footer__grid {
         display: flex;
         flex-direction: column;
-        gap: var(--gap);
+        gap: var(--ritmo-3); /* bloque ↔ bloque: un módulo */
       }
       .site-footer__block h3 {
         font-size: var(--font-size-body);
         font-weight: var(--font-weight-bold);
         text-transform: uppercase;
-        margin-bottom: var(--ritmo-1);
+        margin-bottom: var(--ritmo-1); /* etiqueta → su lista: el doble que ítem ↔ ítem */
       }
       .site-footer__links {
         display: flex;
         flex-direction: column;
-        gap: var(--ritmo-1);
+        gap: var(--ritmo-0);
       }
       .site-footer__links a {
         font-size: var(--font-size-body);
@@ -625,11 +648,12 @@
       .site-footer__links a:hover {
         opacity: 0.6;
       }
+      /* Redes: la misma lista vertical que Webs (ítem ↔ ítem, ritmo-0) */
       .site-footer__social {
         display: flex;
-        flex-wrap: wrap;
-        gap: var(--ritmo-1) var(--ritmo-3); /* si salta de línea, ítems de lista */
-        align-items: center;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--ritmo-0);
       }
       .site-footer__social a {
         font-size: var(--font-size-body);
@@ -654,58 +678,89 @@
       /* ── DESKTOP ─────────────────────── */
 
       @media (width >= 48em) {
-        /* Grid fluye: columnas con minmax(0,fr) permiten ceder sin romper.
-       Filas auto-colocadas por el contenido — sin row numbers explícitos. */
+        /* Retícula editorial: cada columna fluye a su ritmo. La fila 3 es
+           flexible; la caja de S4 la ocupa sin imponer alto y la obra se
+           apoya en su base: la diferencia de alto entre columnas queda como
+           vacío asimétrico sobre S4, nunca entre un texto y su imagen */
         .c-pinto__grid {
           display: grid;
-          grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
-          grid-auto-rows: auto;
-          gap: var(--ritmo-3);
+          grid-template-columns: var(--rejilla-editorial);
+          grid-template-rows: auto auto 1fr auto auto auto;
+          grid-template-areas:
+            "s1    s2"
+            "s1    texto"
+            "s1    s4"
+            "largo s4"
+            "banda banda"
+            "s3    cierre";
+          column-gap: var(--gap);
+          align-items: start;
         }
 
-        /* S1: col izquierda, ocupa 2 filas en flujo — no forzamos row number */
-        .c-pinto__s1 {
-          grid-column: 1;
-          grid-row: span 2;
-          margin-top: 30%;
-          aspect-ratio: 1/1;
-        }
-
-        /* S2: col derecha, fluye al lado de S1 */
-        .c-pinto__s2 {
-          grid-column: 2;
-          aspect-ratio: 4/3;
-        }
-
-        /* Texto §2: col derecha, se auto-coloca bajo S2 */
-        .c-pinto__text {
-          grid-column: 2;
-          padding-right: var(--gap); /* el texto no toca el borde de la ventana */
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-
-        /* Texto libre: col izquierda — fluye cuando S1 termina su span */
-        .c-pinto__text2 {
-          grid-column: 1;
-          padding: var(--gap);
+        /* Entrada: ocupa exactamente el vacío del 30% de S1 y se apoya en
+           S1 a una línea */
+        .c-pinto__grid > .c-pinto__text2:first-child {
+          grid-area: s1;
+          align-self: start;
+          margin-top: 0;
+          aspect-ratio: var(--proporcion-desfase-s1);
           display: flex;
           flex-direction: column;
           justify-content: flex-end;
-          max-width: 52ch;
-          line-height: 1.7;
+          padding-bottom: var(--ritmo-2);
+          padding-right: 0; /* la junta de columnas ya la separa: más medida, cabe en el desfase */
+          max-width: none;
         }
 
-        /* S4: col derecha, fluye bajo el texto §2 */
+        /* S1: col izquierda, respira asimétrica: baja el 30% de su ancho */
+        .c-pinto__grid > .c-pinto__s1 {
+          grid-area: s1;
+          margin-top: var(--desfase);
+          aspect-ratio: 1/1;
+        }
+
+        /* S2: col derecha, arriba del todo */
+        .c-pinto__s2 {
+          grid-area: s2;
+          margin-top: 0;
+          aspect-ratio: 4/3;
+        }
+
+        /* Óleo sólido: pie de S2, al ras de su arista */
+        .c-pinto__text {
+          grid-area: texto;
+          padding-left: 0;
+        }
+
+        /* Texto largo: col izquierda, al menos un módulo bajo S1; acaba en
+           la base de S4 (si S4 es más alta, el vacío se abre sobre el texto) */
+        .c-pinto__text2 {
+          grid-area: largo;
+          align-self: end;
+          max-width: calc(52ch + var(--margen-texto));
+          padding-right: 0;
+        }
+
+        /* S4: obra en su 4/5 natural, apoyada en la base de su columna:
+           acaba en la línea del texto largo, a un módulo de la banda. Ocupa
+           siempre el ancho de su columna; el hueco hasta «Óleo sólido» es un
+           vacío asimétrico de al menos un módulo (el margin-top de la caja).
+           Si la obra es más alta que el texto largo, la retícula crece y el
+           vacío pasa a la columna 1, sobre el texto */
+        .c-pinto__s4-caja {
+          grid-area: s4;
+          align-self: stretch;
+          display: flex;
+          align-items: flex-end;
+        }
         .c-pinto__s4 {
-          grid-column: 2;
+          width: 100%; /* siempre al ancho de su columna: arista común con S2 y «Óleo sólido» */
           aspect-ratio: 4/5;
         }
 
-        /* Band: rompe el flujo de 2 col — ancho total, sin gap interno */
+        /* Banda: ancho total, sin gap interno */
         .c-pinto__band {
-          grid-column: 1 / -1;
+          grid-area: banda;
           flex-direction: row;
           gap: 0; /* tríptico: en fila las imágenes van juntas a propósito */
         }
@@ -718,49 +773,46 @@
           aspect-ratio: 4/3;
         }
 
-        /* S3: asimétrico — solo col izquierda, col derecha respira vacía */
+        /* S3: asimétrico — solo col izquierda */
         .c-pinto__s3 {
-          grid-column: 1;
+          grid-area: s3;
           aspect-ratio: 5/4;
         }
-        .c-pinto__text3 {
-          grid-column: 2;
-          /* alineado al borde de su columna, como «Óleo sólido» */
-          padding: var(--gap) var(--gap) var(--gap) 0;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          line-height: 1.7;
+        /* Cierre: al ras de su columna; baja el mismo desfase que S1
+           (30% del ancho de su columna) desde el techo de S3 */
+        .c-pinto__grid > .c-pinto__text3 {
+          grid-area: cierre;
+          align-self: start;
+          margin-top: calc(var(--ritmo-3) + var(--desfase)); /* el módulo de S3 + el desfase */
+          padding-left: 0;
         }
 
-        /* Footer: dos columnas en desktop */
+        /* Pie: misma retícula que pinto; «Redes» cae en la columna 2 */
+        .site-footer {
+          padding-inline: 0;
+        }
         .site-footer__grid {
-          flex-direction: row;
-          justify-content: space-between;
+          display: grid;
+          grid-template-columns: var(--rejilla-editorial);
+          column-gap: var(--gap);
         }
-        .site-footer {
-          min-height: 50vh;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
+        .site-footer__grid > :first-child,
+        .site-footer__copy {
+          padding-left: var(--margen-texto);
         }
-      }
-
-      /* Landscape: no aplicar 50vh */
-      @media (width >= 48em) and (max-height: 500px) {
-        .site-footer {
-          min-height: auto;
+        /* Columna 2: al ras de su arista y con margen hasta el canto */
+        .site-footer__grid > :last-child {
+          padding-right: var(--margen-texto);
         }
       }
     </style>
   </head>
   <body>
     <section class="c-hero" id="hero">
-      <!-- Nombre — capa flotante sobre el grid -->
-      <h1 class="c-hero__name">Sergiofores</h1>
-
-      <!-- Grid de 4 celdas -->
+      <!-- Grid de 4 celdas; el nombre es una capa que cruza su centro -->
       <div class="c-hero__grid" id="heroGrid">
+        <h1 class="c-hero__name">Sergiofores</h1>
+
         <!-- Top-left: PERCIBO -->
         <div class="c-hero__cell" data-area="percibo">
           <div class="c-hero__media c-hero__media--landscape" data-src="pinto" data-type="image" data-ar="1.75">
@@ -921,7 +973,8 @@
           <p>No pinto. Orquesto tránsitos de fase.</p>
         </div>
 
-        <!-- S4: slider inferior derecha (45% ancho, 50% alto) -->
+        <!-- S4: slider inferior derecha, 4/5 apoyado en la base de su columna -->
+        <div class="c-pinto__s4-caja">
         <div class="c-pinto__s4 c-pinto__slider" data-slider>
           <div class="c-pinto__track" data-track>
             <figure class="c-pinto__slide">
@@ -942,6 +995,7 @@
           </div>
           <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
           <button type="button" class="c-pinto__next" aria-label="Imagen siguiente"></button>
+        </div>
         </div>
 
         <!-- Banda de 3 sliders sin gap -->
@@ -1250,6 +1304,8 @@
       const grid = document.getElementById("heroGrid");
       const areas = ["percibo", "pinto", "creo", "tambien"];
       let leaveTimer = null;
+      // El hover solo existe en el 2×2 con ratón: un toque en móvil no apaga los textos
+      const hoverGrid = window.matchMedia("(width >= 48em) and (hover: hover)");
 
       function activate(area) {
         clearTimeout(leaveTimer);
@@ -1285,7 +1341,9 @@
         const text = cell.querySelector(".c-hero__text");
         if (!text) return;
 
-        text.addEventListener("mouseenter", () => activate(area));
+        text.addEventListener("mouseenter", () => {
+          if (hoverGrid.matches) activate(area);
+        });
         text.addEventListener("mouseleave", deactivate);
       });
 

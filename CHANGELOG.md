@@ -2,6 +2,18 @@
 
 ---
 
+## [2026-11-28] — Ritmo vertical v2: la línea de texto como unidad
+
+Restaurar el estado previo: `git reset --hard pre-ritmo-v2-20261128`.
+
+### Cambiado
+- Unidad única `--linea` (≈28px). Item ↔ item ¼ de línea; etiqueta → lista ½; h3 → texto 0,618 del h3; h2 → texto 0,75 del h2; párrafo ↔ párrafo y texto ↔ su imagen 1 línea; módulo ↔ módulo 2–3 líneas; sección ↔ sección 2 módulos.
+- Pinto: cada texto se apoya en el borde de su imagen; el único vacío grande es el desfase asimétrico deliberado.
+- Hero: textos centrados en su celda, títulos en dos líneas equilibradas, frase separada del título; nada se corta en 1366×768.
+- Móvil: Pinto con aire de sección arriba y abajo (el último texto ya no toca el pie); banda agrupada.
+
+---
+
 ## [2026-11-28] — Ritmo vertical
 
 Restaurar el estado previo: `git reset --hard pre-ritmo-vertical-20261128`.
