@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sergio Forés</title>
-    <meta name="description" content="Sergio Forés. Pinto con óleo sólido que fabrico a mano, me doy cuenta de 01234 y creo con la palabra." />
+    <meta name="description" content="Sergio Forés. Pinto cuatro campos de color, capa tras capa, me doy cuenta de 01234 y hago mis vídeos con la IA." />
     <link rel="canonical" href="https://www.sergiofores.es/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.sergiofores.es/" />
     <meta property="og:title" content="Sergio Forés" />
-    <meta property="og:description" content="Pinto con óleo sólido que fabrico a mano, me doy cuenta de 01234 y creo con la palabra." />
+    <meta property="og:description" content="Pinto cuatro campos de color, capa tras capa, me doy cuenta de 01234 y hago mis vídeos con la IA." />
     <meta property="og:image" content="https://www.sergiofores.es/img/og-sergiofores.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -190,6 +190,10 @@
       .c-hero__cell + .c-hero__cell {
         margin-top: var(--ritmo-3);
       }
+      /* Celda sin título: en la columna no hay nada que enseñar */
+      .c-hero__cell--vacia {
+        display: none;
+      }
 
       /* ── CELDAS ───────────────────────────── */
 
@@ -334,7 +338,8 @@
           font-size: var(--font-size-display);
           white-space: nowrap;
         }
-        .c-hero__cell {
+        .c-hero__cell,
+        .c-hero__cell--vacia {
           display: grid;
           grid-template-rows: minmax(0, 1fr);
           grid-template-columns: minmax(0, 1fr); /* pista fija: el 100% del texto es la celda, no el texto */
@@ -401,7 +406,7 @@
 
       .c-pinto {
         width: 100%;
-        padding-block: var(--ritmo-4); /* sección ↔ sección */
+        padding-block: var(--ritmo-4) var(--ritmo-3); /* arriba, sección ↔ sección; abajo, un módulo: el pie aporta el suyo */
         background: var(--color-bg);
       }
 
@@ -726,7 +731,7 @@
           aspect-ratio: 4/3;
         }
 
-        /* Óleo sólido: pie de S2, al ras de su arista */
+        /* Pie de S2 («Cuatro campos»), al ras de su arista */
         .c-pinto__text {
           grid-area: texto;
           padding-left: 0;
@@ -741,21 +746,19 @@
           padding-right: 0;
         }
 
-        /* S4: obra en su 4/5 natural, apoyada en la base de su columna:
-           acaba en la línea del texto largo, a un módulo de la banda. Ocupa
-           siempre el ancho de su columna; el hueco hasta «Óleo sólido» es un
-           vacío asimétrico de al menos un módulo (el margin-top de la caja).
-           Si la obra es más alta que el texto largo, la retícula crece y el
-           vacío pasa a la columna 1, sobre el texto */
+        /* S4: a un módulo de su pie de texto, como todo módulo, y hasta la
+           base de su columna: acaba en la línea del texto largo. Parte de su
+           4/5 y crece en alto lo que falte, sin abrir huecos de alto variable */
         .c-pinto__s4-caja {
           grid-area: s4;
           align-self: stretch;
           display: flex;
-          align-items: flex-end;
+          flex-direction: column;
         }
         .c-pinto__s4 {
-          width: 100%; /* siempre al ancho de su columna: arista común con S2 y «Óleo sólido» */
+          width: 100%; /* siempre al ancho de su columna: arista común con S2 y su texto */
           aspect-ratio: 4/5;
+          flex: 1 0 auto;
         }
 
         /* Banda: ancho total, sin gap interno */
@@ -815,99 +818,66 @@
 
         <!-- Top-left: PERCIBO -->
         <div class="c-hero__cell" data-area="percibo">
-          <div class="c-hero__media c-hero__media--landscape" data-src="pinto" data-type="image" data-ar="1.75">
-            <img width="1344" height="768" src="img/obras/bolas-2343.webp" alt="Bolas de óleo sólido" loading="lazy" />
+          <!-- data-src: el título cuyo hover la muestra; «movil»: tarjeta propia de la celda, solo en móvil -->
+          <div class="c-hero__media" data-src="pinto" data-type="image" data-ar="1.333">
+            <img width="1400" height="1050" src="img/obras/bolas-primarias.webp" alt="Bolas de óleo y cera azul, roja y amarilla sobre la mesa del estudio" loading="lazy" />
           </div>
-          <div
-            class="c-hero__media c-hero__media--reel"
-            data-src="creo"
-            data-type="reel"
-            data-audio="true"
-            data-ar="0.562"
-          >
-            <video src="img/dialogo_web.mp4" poster="img/dialogo-poster.webp" muted loop playsinline preload="none"></video>
+          <div class="c-hero__media" data-src="creo" data-type="reel" data-audio="true" data-ar="0.562">
+            <video src="img/dialogo_web.mp4" poster="img/dialogo-poster-real.webp" muted loop playsinline preload="none"></video>
           </div>
-          <div
-            class="c-hero__media c-hero__media--landscape"
-            data-src="tambien"
-            data-type="image"
-            data-ar="1.5"
-            data-mobile
-          >
-            <img width="1200" height="800" src="img/obras/gesto-primordial.webp" alt="Gesto primordial" loading="lazy" />
+          <div class="c-hero__media" data-src="movil" data-type="image" data-ar="1.782" data-mobile>
+            <img width="1600" height="898" src="img/obras/caja-01234.webp" alt="Caja de cartón con el diagrama de 01234: decir, pensar, sentir, hacer" loading="lazy" />
           </div>
           <div class="c-hero__text">
             <h2>Me doy cuenta de 01234</h2>
-            <p class="c-hero__desc">destilando mi propio<br />sistema cognitivo</p>
+            <p class="c-hero__desc">mi forma de mirar lo que Es</p>
           </div>
         </div>
 
         <!-- Top-right: CREO -->
         <div class="c-hero__cell" data-area="creo">
-          <div class="c-hero__media c-hero__media--square" data-src="percibo" data-type="image" data-ar="1.105">
-            <img width="2523" height="2283" src="img/o1234/grafico-metamodelo-3.svg" alt="Metamodelo 01234" loading="lazy" />
+          <div class="c-hero__media" data-src="percibo" data-type="image" data-ar="1.105">
+            <img width="2523" height="2283" src="img/o1234/grafico-metamodelo-3.svg" alt="Diagrama de 01234" loading="lazy" />
           </div>
-          <div class="c-hero__media c-hero__media--landscape" data-src="pinto" data-type="image" data-ar="1.333">
-            <img width="1600" height="1200" src="img/obras/bolas-oleo-solido.webp" alt="Bolas de óleo sólido" loading="lazy" />
+          <div class="c-hero__media" data-src="pinto" data-type="image" data-ar="1.333">
+            <img width="1400" height="1050" src="img/obras/bolas-mesa.webp" alt="Bolas de óleo y cera de muchos colores" loading="lazy" />
           </div>
-          <div
-            class="c-hero__media c-hero__media--landscape"
-            data-src="tambien"
-            data-type="image"
-            data-ar="1.5"
-            data-mobile
-          >
-            <img width="1200" height="800" src="img/obras/proceso-creativo.webp" alt="Mano escribiendo en barro" loading="lazy" />
+          <div class="c-hero__media" data-src="movil" data-type="image" data-ar="1.778" data-mobile>
+            <img width="1600" height="900" src="img/obras/caligrafia.webp" alt="Caligrafías en tinta negra colgadas en el estudio" loading="lazy" />
           </div>
           <div class="c-hero__text">
             <h2>Creo con la palabra</h2>
-            <p class="c-hero__desc">Orquestando y entrenando Agentes de IA</p>
+            <p class="c-hero__desc">hago mis vídeos con la IA</p>
           </div>
         </div>
 
         <!-- Bottom-left: PINTO -->
         <div class="c-hero__cell" data-area="pinto">
-          <div class="c-hero__media c-hero__media--landscape" data-src="percibo" data-type="video" data-ar="1.798">
-            <video src="img/proceso-cognitivo.webm" poster="img/proceso-cognitivo-poster.webp" muted loop playsinline preload="none"></video>
+          <div class="c-hero__media" data-src="percibo" data-type="image" data-ar="1.073">
+            <img width="1400" height="1305" src="img/obras/rotulo-01234.webp" alt="Las cifras 0+1234 en la pared del estudio" loading="lazy" />
           </div>
-          <div class="c-hero__media c-hero__media--landscape" data-src="creo" data-type="image" data-ar="1.5">
-            <img width="1200" height="800" src="img/obras/exploracion-tactil.webp" alt="Arena con relieve de huellas" loading="lazy" />
+          <div class="c-hero__media" data-src="creo" data-type="image" data-ar="0.747">
+            <img width="896" height="1200" src="img/obras/arbol-pincel.webp" alt="Pincel de caligrafía colgado junto al árbol de la vida" loading="lazy" />
           </div>
-          <div
-            class="c-hero__media c-hero__media--square"
-            data-src="tambien"
-            data-type="image"
-            data-ar="0.976"
-            data-mobile
-          >
-            <img width="1600" height="1639" src="img/obras/pinto-002.webp" alt="Obra en espacio" loading="lazy" />
+          <div class="c-hero__media" data-src="movil" data-type="image" data-ar="1.333" data-mobile>
+            <img width="1600" height="1200" src="img/obras/mano-bola.webp" alt="Mano que pinta con una bola de óleo azul sobre el lienzo" loading="lazy" />
           </div>
           <a href="#content-pinto" class="c-hero__text">
             <h2>Pinto</h2>
-            <p class="c-hero__desc">Fabricando mis pinturas</p>
+            <p class="c-hero__desc">cuatro campos de color</p>
           </a>
         </div>
 
-        <!-- Bottom-right: TAMBIEN -->
-        <div class="c-hero__cell" data-area="tambien">
-          <div class="c-hero__media c-hero__media--landscape" data-src="percibo" data-type="image" data-ar="1.5">
-            <img width="1200" height="800" src="img/obras/gesto-primordial.webp" alt="Gesto primordial" loading="lazy" />
+        <!-- Bottom-right: en blanco de momento; solo aloja las imágenes de los otros tres títulos -->
+        <div class="c-hero__cell c-hero__cell--vacia" data-area="tambien">
+          <div class="c-hero__media" data-src="percibo" data-type="image" data-ar="1">
+            <img width="1100" height="1100" src="img/obras/carta-ajuste.webp" alt="Carta de ajuste: un círculo partido en cuatro grises" loading="lazy" />
           </div>
-          <div class="c-hero__media c-hero__media--square" data-src="pinto" data-type="image" data-ar="0.976">
-            <img width="1600" height="1639" src="img/obras/pinto-002.webp" alt="Obra en espacio" loading="lazy" />
+          <div class="c-hero__media" data-src="pinto" data-type="image" data-ar="1.333">
+            <img width="1600" height="1200" src="img/obras/mano-bola.webp" alt="Mano que pinta con una bola de óleo azul sobre el lienzo" loading="lazy" />
           </div>
-          <div
-            class="c-hero__media c-hero__media--landscape"
-            data-src="creo"
-            data-type="image"
-            data-ar="1.798"
-            data-mobile
-          >
-            <img width="800" height="445" src="img/sergio-arte-plastica.webp" alt="Detalle de materia en relieve" loading="lazy" />
-          </div>
-          <div class="c-hero__text">
-            <h2>Cuento chistes sin gracia</h2>
-            <p class="c-hero__desc">(pero eso es otra historia...)</p>
+          <div class="c-hero__media" data-src="creo" data-type="image" data-ar="1.778">
+            <img width="1600" height="900" src="img/obras/caligrafia.webp" alt="Caligrafías en tinta negra colgadas en el estudio" loading="lazy" />
           </div>
         </div>
       </div>
@@ -921,26 +891,26 @@
           <p>lo peso con los dedos, lo siento en la piel</p>
         </div>
         <figure class="c-pinto__s1">
-          <img width="1440" height="1440" src="img/obras/pinto/s1-04.webp" alt="Composición amarillo azul" />
+          <img width="1440" height="1440" src="img/obras/pinto/s1-mano-bola.webp" alt="Mano con una bola de óleo violeta sobre el lienzo" />
         </figure>
 
         <!-- S2: slider derecha superior (45% ancho, 35% alto) -->
         <div class="c-pinto__s2 c-pinto__slider" data-slider>
           <div class="c-pinto__track" data-track>
             <figure class="c-pinto__slide">
-              <img width="1184" height="1184" src="img/obras/pinto/s2-01.webp" alt="Impasto rojo azul" loading="lazy" />
+              <img width="1184" height="1184" src="img/obras/pinto/s2-01.webp" alt="Cuadro de trazos azules y amarillos en una galería" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1411" src="img/obras/pinto/s2-02.webp" alt="Óleo rosa amarillo" loading="lazy" />
+              <img width="1440" height="1411" src="img/obras/pinto/s2-02.webp" alt="Trazos naranjas y azul celeste sobre blanco" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="896" height="1194" src="img/obras/pinto/s2-03.webp" alt="Composición rosa verde" loading="lazy" />
+              <img width="896" height="1194" src="img/obras/pinto/s2-03.webp" alt="Cuadro de trazos claros en una sala de hormigón con plantas" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1080" src="img/obras/pinto/s2-04.webp" alt="Impasto amarillo morado" loading="lazy" />
+              <img width="1440" height="1080" src="img/obras/pinto/s2-04.webp" alt="Detalle de trazos naranjas y azules sobre gris" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1920" src="img/obras/pinto/s2-05.webp" alt="Pintura rosa naranja" loading="lazy" />
+              <img width="1440" height="1920" src="img/obras/pinto/s2-05.webp" alt="Trazos morados y amarillos sobre gris claro" loading="lazy" />
             </figure>
           </div>
           <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
@@ -949,28 +919,29 @@
 
         <!-- Texto §2 — celda derecha media (45% ancho, 15% alto) -->
         <div class="c-pinto__text">
-          <h3 class="c-pinto__heading">Óleo sólido</h3>
-          <p class="c-pinto__desc">Proceso físico — fuego, presión, resistencia.<br />Campos de color puros.</p>
+          <h3 class="c-pinto__heading">Cuatro campos</h3>
+          <p class="c-pinto__desc">Uno casi gris; los otros, amarillo, magenta y azul.<br />Cada uno va teñido de los demás.</p>
         </div>
 
-        <!-- Texto libre col izquierda row 3 — reseña proceso pictórico, fuente: speech-obra-plastica y corpus teórico 01234 -->
+        <!-- Texto libre col izquierda row 3 — la obra vigente: encuentros, grises, 01234 (fuente: 2/PINTURA/pintura.md y 01234-nucleo.md) -->
         <div class="c-pinto__text2">
-          <h3>El color decide mientras se mueve.</h3>
-          <p>Lo que queda es lo que resistió.</p>
+          <h3>Los encuentros</h3>
+          <p>Mi búsqueda es ir hacia ellos.</p>
 
           <p>
-            Fabrico las pinturas antes de pintarlas. Bolas de óleo sólido — cera, pigmentos, resina, aceite — hechas a
-            mano en el estudio. No hay pincel. El color lo tengo en la palma, lo peso con los dedos, lo siento en la
-            piel antes de que toque el lino.
+            Un campo cambia con el que tiene al lado. Mis grises guardan un tono escondido, y el vecino lo despierta o lo
+            calla. Creo que un gris así está vivo, porque guarda dos colores dentro.
           </p>
 
           <p>
-            Luego viene el calor. Pistola industrial, espátula de acero. La espátula no dibuja: transmuta. Funde capas,
-            sella y fija color y forma al mismo tiempo. Debajo de todo están los grises — ese es el secreto que no se
-            ve.
+            Sello cada capa con calor y la superficie queda lisa, con un brillo sutil. En el lino quiero que el color
+            pierda materia y se acerque a la luz.
           </p>
 
-          <p>No pinto. Orquesto tránsitos de fase.</p>
+          <p>
+            El concepto de mis cuadros es 01234: el camino que hace cada uno, del lienzo vacío a la pintura terminada. Se
+            explica por pasos, pero en la tela pasa todo a la vez.
+          </p>
         </div>
 
         <!-- S4: slider inferior derecha, 4/5 apoyado en la base de su columna -->
@@ -978,19 +949,19 @@
         <div class="c-pinto__s4 c-pinto__slider" data-slider>
           <div class="c-pinto__track" data-track>
             <figure class="c-pinto__slide">
-              <img width="1024" height="1024" src="img/obras/pinto/s4-01.webp" alt="Impasto beige azul" loading="lazy" />
+              <img width="1024" height="1024" src="img/obras/pinto/s4-01.webp" alt="Cuadro rosa y gris en una pared de hormigón" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1440" src="img/obras/pinto/s4-02.webp" alt="Óleo azul amarillo" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s4-02.webp" alt="Trazos verdes y magenta sobre gris" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1440" src="img/obras/pinto/s4-03.webp" alt="Pintura amarillo azul" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s4-03.webp" alt="Trazos turquesa sobre gris claro" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1080" src="img/obras/pinto/s4-04.webp" alt="Impasto beige morado" loading="lazy" />
+              <img width="1440" height="1080" src="img/obras/pinto/s4-04.webp" alt="Detalle de trazos rojos, amarillos y azules" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="896" height="1139" src="img/obras/pinto/s4-05.webp" alt="Óleo beige azul" loading="lazy" />
+              <img width="896" height="1139" src="img/obras/pinto/s4-05.webp" alt="Cuadro vertical de trazos en un salón con planta" loading="lazy" />
             </figure>
           </div>
           <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
@@ -1003,19 +974,19 @@
           <div class="c-pinto__s5 c-pinto__slider" data-slider>
             <div class="c-pinto__track" data-track>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s5-01.webp" alt="Óleo amarillo verde" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s5-01.webp" alt="Cuadro amarillo y verde en una sala de hormigón" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s5-02.webp" alt="Tela gris morado" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s5-02.webp" alt="Trazos azules y morados sobre amarillo" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1440" src="img/obras/pinto/s5-03.webp" alt="Lienzo verde rojo" loading="lazy" />
+                <img width="1080" height="1440" src="img/obras/pinto/s5-03.webp" alt="Trazos morados y verdes sobre gris" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s5-04.webp" alt="Pintura beige naranja" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s5-04.webp" alt="Cuadro de trazos claros en un salón de madera" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s5-05.webp" alt="Óleo blanco multicolor" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s5-05.webp" alt="Cuadro gris claro en una sala de hormigón" loading="lazy" />
               </figure>
             </div>
             <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
@@ -1025,19 +996,19 @@
           <div class="c-pinto__s6 c-pinto__slider" data-slider>
             <div class="c-pinto__track" data-track>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1440" src="img/obras/pinto/s6-01.webp" alt="Composición pastel amarillo azul" loading="lazy" />
+                <img width="1080" height="1440" src="img/obras/pinto/s6-01.webp" alt="Trazos amarillos y azules sobre gris" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s6-02.webp" alt="Tela azul verde" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s6-02.webp" alt="Trazos morados y amarillos sobre verde pálido" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s6-03.webp" alt="Composición pastel azul" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s6-03.webp" alt="Trazos azules y turquesa sobre gris" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s6-04.webp" alt="Óleo textura multicolor" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s6-04.webp" alt="Trazos morados y verdes sobre naranja" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s6-05.webp" alt="Tela morado verde" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s6-05.webp" alt="Manchas moradas pequeñas sobre gris claro" loading="lazy" />
               </figure>
             </div>
             <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
@@ -1047,19 +1018,19 @@
           <div class="c-pinto__s7 c-pinto__slider" data-slider>
             <div class="c-pinto__track" data-track>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s7-01.webp" alt="Impasto verde rojo" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-01.webp" alt="Líneas rojas y amarillas sobre gris" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s7-02.webp" alt="Lienzo rojo naranja" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-02.webp" alt="Trazos de colores sobre gris claro" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s7-03.webp" alt="Óleo detalle multicolor" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-03.webp" alt="Dos pegotes de pintura verde y morada sobre una paleta" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s7-04.webp" alt="Pintura naranja amarillo" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-04.webp" alt="Trazos morados, amarillos y azules" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img width="1080" height="1080" src="img/obras/pinto/s7-05.webp" alt="Pintura pastel rosa amarillo" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-05.webp" alt="Cuadro de trazos en una sala de hormigón" loading="lazy" />
               </figure>
             </div>
             <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
@@ -1071,19 +1042,19 @@
         <div class="c-pinto__s3 c-pinto__slider" data-slider>
           <div class="c-pinto__track" data-track>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1440" src="img/obras/pinto/s3-01.webp" alt="Composición amarillo azul" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-01.webp" alt="Cuadro amarillo con una nube violeta" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1440" src="img/obras/pinto/s3-02.webp" alt="Pintura naranja rojo" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-02.webp" alt="Trazos turquesa, naranja y violeta sobre amarillo" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1440" src="img/obras/pinto/s3-03.webp" alt="Óleo rojo amarillo" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-03.webp" alt="Trazos verdes y azules sobre blanco" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1440" src="img/obras/pinto/s3-04.webp" alt="Óleo turquesa verde" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-04.webp" alt="Trazos verdes y morados en diagonal" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img width="1440" height="1440" src="img/obras/pinto/s3-05.webp" alt="Composición beige rojo" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-05.webp" alt="Trazos rojos, amarillos y azules sobre gris claro" loading="lazy" />
             </figure>
           </div>
           <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
@@ -1092,9 +1063,9 @@
 
         <!-- mas texto — col 2, misma fila que S3 -->
         <div class="c-pinto__text3">
-          <h3>No salgo a predicar</h3>
+          <h3>En el estudio</h3>
           <p>
-            pero trabajo con la puerta abierta.
+            Ahora tengo unos cincuenta cuadros curándose, a la espera de otra veladura. Todavía no toca enseñarlos.
           </p>
         </div>
       </div>
@@ -1118,7 +1089,7 @@
               <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
               <span>Obra</span>
             </a>
-            <a href="https://www.instagram.com/cuenta.01234/" target="_blank" rel="noopener" aria-label="Instagram Sistema 01234">
+            <a href="https://www.instagram.com/cuenta.01234/" target="_blank" rel="noopener" aria-label="Instagram 01234">
               <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
               <span>01234</span>
             </a>

@@ -2,6 +2,23 @@
 
 ---
 
+## [2026-11-28] — Textos al día, portada con fotos reales y espacios cuadrados
+
+Restaurar el estado previo: `git reset --hard pre-imagenes-20261128`.
+
+### Cambiado
+- Textos contrastados con el vault vigente (pintura.md, 01234-nucleo.md). Portada: «mi forma de mirar lo que Es», «hago mis vídeos con la IA», «cuatro campos de color». Pinto: «Cuatro campos», «Los encuentros», cierre «En el estudio». Fuera «Orquesto tránsitos de fase», «campos de color puros», «fuego, presión, resistencia», «No salgo a predicar». Meta, og y alt descriptivos.
+- Portada: las imágenes de IA pasan a fotos reales de estudio (bolas, rótulo 0+1234, caja 01234, caligrafía, pincel, carta de ajuste, mano con bola). El fotograma de espera del reel es uno real del vídeo. S1: mano con bola violeta. Los cuadros de los sliders se mantienen (no hay aún fotos de calidad de los cuatro campos).
+- Cuarto cuadrante en blanco: Sergio ya no diseña webs. La celda solo aloja las imágenes de los otros tres títulos y en móvil no se muestra.
+- Cada celda del hero lleva su tarjeta móvil propia (`data-src="movil"`): las imágenes del hover ya no dependen de las tarjetas.
+- Espacios: Pinto termina a un módulo del pie (antes se sumaban sección + relleno del pie); S4 empieza a un módulo de su texto y crece hasta la base de su columna (antes el hueco variaba 90–280px); títulos de cada fila del hero alineados.
+
+### Pendiente
+- Sin uso en `img/`: bolas-2343, bolas-oleo-solido, gesto-primordial, proceso-creativo, exploracion-tactil, sergio-arte-plastica, proceso-cognitivo (webm y póster), dialogo-poster. Borrar con OK de Sergio.
+- Cambiar los cuadros de los sliders por los de cuatro campos cuando haya fotos de calidad.
+
+---
+
 ## [2026-11-28] — Ritmo vertical v2: la línea de texto como unidad
 
 Restaurar el estado previo: `git reset --hard pre-ritmo-v2-20261128`.
