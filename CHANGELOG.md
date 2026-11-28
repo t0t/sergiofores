@@ -2,6 +2,26 @@
 
 ---
 
+## [2026-11-28] — Auditoría: fallos de móvil y lote rápido
+
+Restaurar el estado previo: `git reset --hard pre-mejoras-auditoria-20261128`.
+
+### Corregido
+- Móvil: el fundido del hero lo dejaba invisible a 400px de scroll y el hero apilado mide ~1.700px; el fundido solo actúa con el hero a pantalla completa (≥48em).
+- Móvil: el nombre se partía («SERGIOFORE / S») por `word-break: break-all`; ahora `nowrap` y tamaño que cabe desde 320px.
+- «Pinto» sin margen: su `.c-hero__text` es un `<a>` inline; `display: block` en base.
+- Botón TOP oculto por debajo de 48em: pisaba el texto.
+- Hover de «Creo»: la misma imagen salía dos veces. Entran `exploracion-tactil` y `proceso-creativo` (este, también en la tarjeta móvil de «Creo»). Alt corregidos.
+- Coma final en «Fabricando mis pinturas».
+
+### Mejorado
+- Sliders: botones reales (foco y teclado), flechas del teclado, deslizar en táctil y recálculo al cambiar el ancho.
+- Peso: banda s5–s7 reducida a 1080px de ancho (6,0 → 2,9 MB); vídeos con `preload="none"` y fotograma fijo. Primera vista móvil ~3,4 → ~1,2 MB.
+- `width`/`height` en las 41 imágenes: sin saltos de maquetación al cargar.
+- Meta descripción, canonical y Open Graph con `img/og-sergiofores.jpg` (1200×630).
+
+---
+
 ## [2026-04-12] — Sección pinto: responsive y sistema de naming
 
 ### Añadido

@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sergio Forés</title>
+    <meta name="description" content="Sergio Forés. Pinto con óleo sólido que fabrico a mano, me doy cuenta de 01234 y creo con la palabra." />
+    <link rel="canonical" href="https://www.sergiofores.es/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.sergiofores.es/" />
+    <meta property="og:title" content="Sergio Forés" />
+    <meta property="og:description" content="Pinto con óleo sólido que fabrico a mano, me doy cuenta de 01234 y creo con la palabra." />
+    <meta property="og:image" content="https://www.sergiofores.es/img/og-sergiofores.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -142,12 +153,12 @@
       .c-hero__name {
         position: relative;
         padding: 1.5rem var(--pad);
-        font-size: clamp(1.8rem, 8vw, 3rem); /* mobile: crece hasta desktop */
+        /* mobile: 11 letras + tracking 0.35em ≈ 12em de ancho → cabe entero desde 320px */
+        font-size: clamp(1.25rem, 7vw, 3rem);
         text-align: center;
+        white-space: nowrap;
         z-index: 10;
         pointer-events: none;
-        overflow-wrap: break-word;
-        word-break: break-all;
       }
 
       /* ── GRID ─────────────────────────────── */
@@ -169,6 +180,7 @@
       /* ── CONTENIDO TEXTO ──────────────────── */
 
       .c-hero__text {
+        display: block; /* el de Pinto es <a>: inline no respeta el padding */
         padding: 1.5rem var(--pad);
         z-index: 2;
         transition: opacity var(--ease);
@@ -417,6 +429,10 @@
         display: block;
       }
 
+      .c-pinto__slider {
+        touch-action: pan-y; /* el gesto horizontal lo gestiona el slider */
+      }
+
       .c-pinto__prev,
       .c-pinto__next {
         position: absolute;
@@ -424,6 +440,14 @@
         width: 50%;
         height: 100%;
         z-index: 2;
+        background: none;
+        border: 0;
+      }
+
+      .c-pinto__prev:focus-visible,
+      .c-pinto__next:focus-visible {
+        outline: 2px solid var(--color-fg);
+        outline-offset: -4px;
       }
 
       .c-pinto__prev {
@@ -540,6 +564,13 @@
 
       .c-scroll-top:hover {
         color: var(--color-dim);
+      }
+
+      /* Móvil: pisaba el texto; el sistema ya sube al tocar la barra de estado */
+      @media (width < 48em) {
+        .c-scroll-top {
+          display: none;
+        }
       }
 
       /* ═══ FOOTER ═══════════════════════════ */
@@ -713,7 +744,7 @@
         <!-- Top-left: PERCIBO -->
         <div class="c-hero__cell" data-area="percibo">
           <div class="c-hero__media c-hero__media--landscape" data-src="pinto" data-type="image" data-ar="1.75">
-            <img src="img/obras/bolas-2343.webp" alt="Bolas de óleo sólido" loading="lazy" />
+            <img width="1344" height="768" src="img/obras/bolas-2343.webp" alt="Bolas de óleo sólido" loading="lazy" />
           </div>
           <div
             class="c-hero__media c-hero__media--reel"
@@ -722,7 +753,7 @@
             data-audio="true"
             data-ar="0.562"
           >
-            <video src="img/dialogo_web.mp4" muted loop playsinline preload="auto"></video>
+            <video src="img/dialogo_web.mp4" poster="img/dialogo-poster.webp" muted loop playsinline preload="none"></video>
           </div>
           <div
             class="c-hero__media c-hero__media--landscape"
@@ -731,7 +762,7 @@
             data-ar="1.5"
             data-mobile
           >
-            <img src="img/obras/gesto-primordial.webp" alt="Gesto primordial" loading="lazy" />
+            <img width="1200" height="800" src="img/obras/gesto-primordial.webp" alt="Gesto primordial" loading="lazy" />
           </div>
           <div class="c-hero__text">
             <h2>Me doy cuenta de 01234</h2>
@@ -742,19 +773,19 @@
         <!-- Top-right: CREO -->
         <div class="c-hero__cell" data-area="creo">
           <div class="c-hero__media c-hero__media--square" data-src="percibo" data-type="image" data-ar="1.105">
-            <img src="img/o1234/grafico-metamodelo-3.svg" alt="Metamodelo 01234" loading="lazy" />
+            <img width="2523" height="2283" src="img/o1234/grafico-metamodelo-3.svg" alt="Metamodelo 01234" loading="lazy" />
           </div>
           <div class="c-hero__media c-hero__media--landscape" data-src="pinto" data-type="image" data-ar="1.333">
-            <img src="img/obras/bolas-oleo-solido.webp" alt="Bolas de óleo sólido" loading="lazy" />
+            <img width="1600" height="1200" src="img/obras/bolas-oleo-solido.webp" alt="Bolas de óleo sólido" loading="lazy" />
           </div>
           <div
             class="c-hero__media c-hero__media--landscape"
             data-src="tambien"
             data-type="image"
-            data-ar="1.798"
+            data-ar="1.5"
             data-mobile
           >
-            <img src="img/sergio-arte-plastica.webp" alt="Sergio y agentes IA" loading="lazy" />
+            <img width="1200" height="800" src="img/obras/proceso-creativo.webp" alt="Mano escribiendo en barro" loading="lazy" />
           </div>
           <div class="c-hero__text">
             <h2>Creo con la palabra</h2>
@@ -765,10 +796,10 @@
         <!-- Bottom-left: PINTO -->
         <div class="c-hero__cell" data-area="pinto">
           <div class="c-hero__media c-hero__media--landscape" data-src="percibo" data-type="video" data-ar="1.798">
-            <video src="img/proceso-cognitivo.webm" muted loop playsinline></video>
+            <video src="img/proceso-cognitivo.webm" poster="img/proceso-cognitivo-poster.webp" muted loop playsinline preload="none"></video>
           </div>
-          <div class="c-hero__media c-hero__media--landscape" data-src="creo" data-type="image" data-ar="1.798">
-            <img src="img/sergio-arte-plastica.webp" alt="Sergio Forés" loading="lazy" />
+          <div class="c-hero__media c-hero__media--landscape" data-src="creo" data-type="image" data-ar="1.5">
+            <img width="1200" height="800" src="img/obras/exploracion-tactil.webp" alt="Arena con relieve de huellas" loading="lazy" />
           </div>
           <div
             class="c-hero__media c-hero__media--square"
@@ -777,21 +808,21 @@
             data-ar="0.976"
             data-mobile
           >
-            <img src="img/obras/pinto-002.webp" alt="Obra en espacio" loading="lazy" />
+            <img width="1600" height="1639" src="img/obras/pinto-002.webp" alt="Obra en espacio" loading="lazy" />
           </div>
           <a href="#content-pinto" class="c-hero__text">
             <h2>Pinto</h2>
-            <p class="c-hero__desc">Fabricando mis pinturas,</p>
+            <p class="c-hero__desc">Fabricando mis pinturas</p>
           </a>
         </div>
 
         <!-- Bottom-right: TAMBIEN -->
         <div class="c-hero__cell" data-area="tambien">
           <div class="c-hero__media c-hero__media--landscape" data-src="percibo" data-type="image" data-ar="1.5">
-            <img src="img/obras/gesto-primordial.webp" alt="Gesto primordial" loading="lazy" />
+            <img width="1200" height="800" src="img/obras/gesto-primordial.webp" alt="Gesto primordial" loading="lazy" />
           </div>
           <div class="c-hero__media c-hero__media--square" data-src="pinto" data-type="image" data-ar="0.976">
-            <img src="img/obras/pinto-002.webp" alt="Obra en espacio" loading="lazy" />
+            <img width="1600" height="1639" src="img/obras/pinto-002.webp" alt="Obra en espacio" loading="lazy" />
           </div>
           <div
             class="c-hero__media c-hero__media--landscape"
@@ -800,7 +831,7 @@
             data-ar="1.798"
             data-mobile
           >
-            <img src="img/sergio-arte-plastica.webp" alt="Sergio Forés" loading="lazy" />
+            <img width="800" height="445" src="img/sergio-arte-plastica.webp" alt="Detalle de materia en relieve" loading="lazy" />
           </div>
           <div class="c-hero__text">
             <h2>Cuento chistes sin gracia</h2>
@@ -818,30 +849,30 @@
           <p>lo peso con los dedos, lo siento en la piel</p>
         </div>
         <figure class="c-pinto__s1">
-          <img src="img/obras/pinto/s1-04.webp" alt="Composición amarillo azul" />
+          <img width="1440" height="1440" src="img/obras/pinto/s1-04.webp" alt="Composición amarillo azul" />
         </figure>
 
         <!-- S2: slider derecha superior (45% ancho, 35% alto) -->
         <div class="c-pinto__s2 c-pinto__slider" data-slider>
           <div class="c-pinto__track" data-track>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s2-01.webp" alt="Impasto rojo azul" loading="lazy" />
+              <img width="1184" height="1184" src="img/obras/pinto/s2-01.webp" alt="Impasto rojo azul" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s2-02.webp" alt="Óleo rosa amarillo" loading="lazy" />
+              <img width="1440" height="1411" src="img/obras/pinto/s2-02.webp" alt="Óleo rosa amarillo" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s2-03.webp" alt="Composición rosa verde" loading="lazy" />
+              <img width="896" height="1194" src="img/obras/pinto/s2-03.webp" alt="Composición rosa verde" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s2-04.webp" alt="Impasto amarillo morado" loading="lazy" />
+              <img width="1440" height="1080" src="img/obras/pinto/s2-04.webp" alt="Impasto amarillo morado" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s2-05.webp" alt="Pintura rosa naranja" loading="lazy" />
+              <img width="1440" height="1920" src="img/obras/pinto/s2-05.webp" alt="Pintura rosa naranja" loading="lazy" />
             </figure>
           </div>
-          <div class="c-pinto__prev" aria-label="Anterior"></div>
-          <div class="c-pinto__next" aria-label="Siguiente"></div>
+          <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
+          <button type="button" class="c-pinto__next" aria-label="Imagen siguiente"></button>
         </div>
 
         <!-- Texto §2 — celda derecha media (45% ancho, 15% alto) -->
@@ -874,23 +905,23 @@
         <div class="c-pinto__s4 c-pinto__slider" data-slider>
           <div class="c-pinto__track" data-track>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s4-01.webp" alt="Impasto beige azul" loading="lazy" />
+              <img width="1024" height="1024" src="img/obras/pinto/s4-01.webp" alt="Impasto beige azul" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s4-02.webp" alt="Óleo azul amarillo" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s4-02.webp" alt="Óleo azul amarillo" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s4-03.webp" alt="Pintura amarillo azul" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s4-03.webp" alt="Pintura amarillo azul" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s4-04.webp" alt="Impasto beige morado" loading="lazy" />
+              <img width="1440" height="1080" src="img/obras/pinto/s4-04.webp" alt="Impasto beige morado" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s4-05.webp" alt="Óleo beige azul" loading="lazy" />
+              <img width="896" height="1139" src="img/obras/pinto/s4-05.webp" alt="Óleo beige azul" loading="lazy" />
             </figure>
           </div>
-          <div class="c-pinto__prev" aria-label="Anterior"></div>
-          <div class="c-pinto__next" aria-label="Siguiente"></div>
+          <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
+          <button type="button" class="c-pinto__next" aria-label="Imagen siguiente"></button>
         </div>
 
         <!-- Banda de 3 sliders sin gap -->
@@ -898,67 +929,67 @@
           <div class="c-pinto__s5 c-pinto__slider" data-slider>
             <div class="c-pinto__track" data-track>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s5-01.webp" alt="Óleo amarillo verde" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s5-01.webp" alt="Óleo amarillo verde" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s5-02.webp" alt="Tela gris morado" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s5-02.webp" alt="Tela gris morado" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s5-03.webp" alt="Lienzo verde rojo" loading="lazy" />
+                <img width="1080" height="1440" src="img/obras/pinto/s5-03.webp" alt="Lienzo verde rojo" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s5-04.webp" alt="Pintura beige naranja" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s5-04.webp" alt="Pintura beige naranja" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s5-05.webp" alt="Óleo blanco multicolor" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s5-05.webp" alt="Óleo blanco multicolor" loading="lazy" />
               </figure>
             </div>
-            <div class="c-pinto__prev" aria-label="Anterior"></div>
-            <div class="c-pinto__next" aria-label="Siguiente"></div>
+            <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
+            <button type="button" class="c-pinto__next" aria-label="Imagen siguiente"></button>
           </div>
 
           <div class="c-pinto__s6 c-pinto__slider" data-slider>
             <div class="c-pinto__track" data-track>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s6-01.webp" alt="Composición pastel amarillo azul" loading="lazy" />
+                <img width="1080" height="1440" src="img/obras/pinto/s6-01.webp" alt="Composición pastel amarillo azul" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s6-02.webp" alt="Tela azul verde" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s6-02.webp" alt="Tela azul verde" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s6-03.webp" alt="Composición pastel azul" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s6-03.webp" alt="Composición pastel azul" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s6-04.webp" alt="Óleo textura multicolor" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s6-04.webp" alt="Óleo textura multicolor" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s6-05.webp" alt="Tela morado verde" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s6-05.webp" alt="Tela morado verde" loading="lazy" />
               </figure>
             </div>
-            <div class="c-pinto__prev" aria-label="Anterior"></div>
-            <div class="c-pinto__next" aria-label="Siguiente"></div>
+            <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
+            <button type="button" class="c-pinto__next" aria-label="Imagen siguiente"></button>
           </div>
 
           <div class="c-pinto__s7 c-pinto__slider" data-slider>
             <div class="c-pinto__track" data-track>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s7-01.webp" alt="Impasto verde rojo" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-01.webp" alt="Impasto verde rojo" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s7-02.webp" alt="Lienzo rojo naranja" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-02.webp" alt="Lienzo rojo naranja" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s7-03.webp" alt="Óleo detalle multicolor" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-03.webp" alt="Óleo detalle multicolor" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s7-04.webp" alt="Pintura naranja amarillo" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-04.webp" alt="Pintura naranja amarillo" loading="lazy" />
               </figure>
               <figure class="c-pinto__slide">
-                <img src="img/obras/pinto/s7-05.webp" alt="Pintura pastel rosa amarillo" loading="lazy" />
+                <img width="1080" height="1080" src="img/obras/pinto/s7-05.webp" alt="Pintura pastel rosa amarillo" loading="lazy" />
               </figure>
             </div>
-            <div class="c-pinto__prev" aria-label="Anterior"></div>
-            <div class="c-pinto__next" aria-label="Siguiente"></div>
+            <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
+            <button type="button" class="c-pinto__next" aria-label="Imagen siguiente"></button>
           </div>
         </div>
 
@@ -966,23 +997,23 @@
         <div class="c-pinto__s3 c-pinto__slider" data-slider>
           <div class="c-pinto__track" data-track>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s3-01.webp" alt="Composición amarillo azul" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-01.webp" alt="Composición amarillo azul" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s3-02.webp" alt="Pintura naranja rojo" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-02.webp" alt="Pintura naranja rojo" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s3-03.webp" alt="Óleo rojo amarillo" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-03.webp" alt="Óleo rojo amarillo" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s3-04.webp" alt="Óleo turquesa verde" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-04.webp" alt="Óleo turquesa verde" loading="lazy" />
             </figure>
             <figure class="c-pinto__slide">
-              <img src="img/obras/pinto/s3-05.webp" alt="Composición beige rojo" loading="lazy" />
+              <img width="1440" height="1440" src="img/obras/pinto/s3-05.webp" alt="Composición beige rojo" loading="lazy" />
             </figure>
           </div>
-          <div class="c-pinto__prev" aria-label="Anterior"></div>
-          <div class="c-pinto__next" aria-label="Siguiente"></div>
+          <button type="button" class="c-pinto__prev" aria-label="Imagen anterior"></button>
+          <button type="button" class="c-pinto__next" aria-label="Imagen siguiente"></button>
         </div>
 
         <!-- mas texto — col 2, misma fila que S3 -->
@@ -1116,11 +1147,19 @@
         new ScrollNavigation();
 
         // ── FADE SCROLLING (Hero fade out) ────
+        // Solo con el hero a pantalla completa (≥48em). En móvil el hero apila
+        // las cuatro celdas y mide varias pantallas: el fundido las borraba.
         const hero = document.querySelector('.c-hero');
+        const heroFullscreen = window.matchMedia('(width >= 48em)');
         const fadeStartThreshold = 100;
         const fadeEndThreshold = 400;
 
+        heroFullscreen.addEventListener('change', () => {
+          if (!heroFullscreen.matches) hero.style.opacity = '';
+        });
+
         window.addEventListener('scroll', () => {
+          if (!heroFullscreen.matches) return;
           const scrollY = window.scrollY;
           let opacity = 1;
 
@@ -1137,7 +1176,9 @@
 
     <script>
       // ── SLIDERS c-pinto ──────────────────────────
-      document.querySelectorAll("[data-slider]").forEach((slider) => {
+      // Clic en mitades, teclado (flechas con foco dentro) y deslizar en táctil.
+      const SWIPE_MIN = 40; // px de recorrido horizontal para contar como gesto
+      const sliders = [...document.querySelectorAll("[data-slider]")].map((slider) => {
         const track = slider.querySelector("[data-track]");
         const slides = track.querySelectorAll(".c-pinto__slide");
         const total = slides.length;
@@ -1146,10 +1187,42 @@
         function goTo(n) {
           current = (n + total) % total;
           track.style.transform = `translateX(-${current * slider.offsetWidth}px)`;
+          slides.forEach((s, i) => s.setAttribute("aria-hidden", i !== current));
         }
 
         slider.querySelector(".c-pinto__prev").addEventListener("click", () => goTo(current - 1));
         slider.querySelector(".c-pinto__next").addEventListener("click", () => goTo(current + 1));
+
+        slider.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowLeft") goTo(current - 1);
+          if (e.key === "ArrowRight") goTo(current + 1);
+        });
+
+        let startX = null;
+        let startY = null;
+        slider.addEventListener("touchstart", (e) => {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        slider.addEventListener("touchend", (e) => {
+          if (startX === null) return;
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          startX = null;
+          if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return;
+          e.preventDefault(); // evita el clic de la mitad tocada
+          goTo(current + (dx < 0 ? 1 : -1));
+        });
+
+        goTo(0);
+        return () => goTo(current);
+      });
+
+      // El desplazamiento va en px: recalcular al cambiar el ancho.
+      let resizeFrame;
+      window.addEventListener("resize", () => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => sliders.forEach((refresh) => refresh()));
       });
     </script>
 
