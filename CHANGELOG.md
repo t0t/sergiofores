@@ -14,7 +14,7 @@ Restaurar el estado previo: `git reset --hard pre-imagenes-20261128`.
 - Espacios: Pinto termina a un módulo del pie (antes se sumaban sección + relleno del pie); S4 empieza a un módulo de su texto y crece hasta la base de su columna (antes el hueco variaba 90–280px); títulos de cada fila del hero alineados.
 
 ### Pendiente
-- Sin uso en `img/`: bolas-2343, bolas-oleo-solido, gesto-primordial, proceso-creativo, exploracion-tactil, sergio-arte-plastica, proceso-cognitivo (webm y póster), dialogo-poster. Borrar con OK de Sergio.
+- Borradas (sin uso): bolas-2343, bolas-oleo-solido, dialogo-poster, proceso-cognitivo-poster. Se quedan gesto-primordial, proceso-creativo, exploracion-tactil, sergio-arte-plastica y proceso-cognitivo.webm: las usa `data.js` de la web canvas archivada (`index_canvas.html`).
 - Cambiar los cuadros de los sliders por los de cuatro campos cuando haya fotos de calidad.
 
 ---
