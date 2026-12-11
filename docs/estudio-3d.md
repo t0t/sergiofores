@@ -20,10 +20,10 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 - La corredera entre los dos estudios y la cortina de la zona húmeda están corridas (cerradas).
 - **Arreglo del estudio** (`herramientas/arreglo_estudio.py`, solo en la web): sin butaca, en su rincón un taburete (uno de los de la cocina del modelo); sin lienzo ni tela en el suelo; los cinco cuadros que estaban apoyados en el suelo, apilados dentro de la zona húmeda contra el tabique oeste, y el rollo de lino al pie de las bobinas; de las cuatro mesas de ruedas quedan dos, juntas bajo el ventanal, con lo que llevan encima.
 
-## Cómo se ve
+## Cámara y movimiento
 
-- **Vista sólida** (`estudio3d/vista-solida.js`): todo el modelo en el gris mate del visor sólido de Blender, sin texturas ni brillos. Conservan su aspecto la luz, los cuadros, lo transparente (vidrios, botes) y el agua. Se compara con la vista de materiales añadiendo `?solida=0` a la dirección; se apaga del todo con `vistaSolida = False` en `herramientas/meta_web.py`.
 - **Solo primera persona:** no hay cámara detrás de Sergio ni tecla C.
+- **Una sola velocidad:** siempre al paso rápido; Shift no hace nada.
 
 ## Luz
 
@@ -39,10 +39,9 @@ Un solo sol, del norte, a 26° sobre el horizonte: el ángulo que más superfici
   - `vidrio.js`: vidrio por reflejo (Fresnel), tintado negro del ala norte y vidrio como pared.
   - `entrada-galeria.js`: las dos hojas de la entrada.
   - `corredera-estudios.js` y `cortina-zona-humeda.js`: corredera y cortina corridas.
-  - `vista-solida.js`: vista sólida.
-  - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja (no actúa en vista sólida).
+  - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
   - `cuadros.js`: cuadros a más resolución.
-- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único y solo primera persona.
+- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona y una sola velocidad.
 
 ## Actualizar tras cambiar el modelo
 
@@ -51,7 +50,7 @@ Un solo sol, del norte, a 26° sobre el horizonte: el ángulo que más superfici
 
 ## Controles
 
-W A S D o flechas, caminar · arrastrar, mirar · Shift, correr · Espacio, saltar · E, sentarse · M, menú · R, inicio. El menú es un único botón que se despliega al pasar el cursor. En móvil, mando táctil.
+W A S D o flechas, caminar · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio. El menú es un único botón que se despliega al pasar el cursor. En móvil, mando táctil.
 
 ## Medido el 11/12/2026
 

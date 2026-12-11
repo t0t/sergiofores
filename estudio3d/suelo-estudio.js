@@ -4,8 +4,7 @@
 const SALA = { min: [-2.39, 0.0, -8.77], max: [5.81, 2.5, -4.65] };   // Blender: x, z, y
 const PULIDO = { rugosidad: 0.34, fuerza: 0.55 };
 
-export default function ({ THREE, scene, meta }) {
-  if (meta.vistaSolidaActiva) return;   // en vista sólida (vista-solida.js) el suelo va mate como todo lo demás
+export default function ({ THREE, scene }) {
   const listo = () => document.getElementById('loadStatus')?.textContent.startsWith('Todo listo');
   (async () => {
     while (!listo()) await new Promise(r => setTimeout(r, 400));

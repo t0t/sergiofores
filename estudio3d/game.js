@@ -870,7 +870,7 @@ function updatePlayer(dt){
   let iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+touchMove.y;
   if(restBlock){ix=0;iz=0;}
   const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
-  const delta=advanceLocomotion(motion,{x:ix,z:iz,yaw,running:!!(keys.ShiftLeft||keys.ShiftRight),grounded},dt);
+  const delta=advanceLocomotion(motion,{x:ix,z:iz,yaw,running:!!(meta.velocidadUnica||keys.ShiftLeft||keys.ShiftRight),grounded},dt);
   const movement=V(delta.x,0,delta.z);
   const old=player.clone();if(movement.lengthSq()){pushMovables(movement);slideMove(movement);}depenetrate();
   const gy=floorAt(player);
