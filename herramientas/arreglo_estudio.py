@@ -7,12 +7,14 @@ no recoge (11/12/2026):
   suficiente» y «mueve las mesas a la sala húmeda detrás de la cortina»: de las cuatro quedan dos, con todo lo que
   llevan encima, juntas y en fila a lo largo de la cortina, con el frente al pasillo.
 - «Corre las cortinas de la zona húmeda de mi estudio»: la cortina queda corrida de punta a punta de su barra.
+- «Reemplaza el sofá stressless por un taburete»: la butaca se va con su bandeja y el portátil y en su sitio queda
+  uno de los taburetes de la cocina (pieza del propio modelo; la cocina no viaja). Por la tarde la butaca cambió en
+  el modelo (crema con pegotes de óleo) y Sergio confirmó el taburete para la web: «Vuelve al taburete».
 - Al final se quita todo lo que la web no enseña (herramientas/que_viaja.py), para que al hornear la luz no dé
   sombra ni rebote lo que luego no está.
 Lo demás que hacía este arreglo ya está en el modelo desde la tarde del 11/12 y se toma de él: el suelo sin telas ni
-lienzos, los cuadros colgados (la pila de lienzos bajó al almacén del sótano), el rollo de lino al pie del tabique de
-las bobinas y la butaca, que vuelve a la web en crema con pegotes de óleo y con su bandeja y el portátil (antes la
-sustituía un taburete de la cocina).
+lienzos, los cuadros colgados (la pila de lienzos bajó al almacén del sótano) y el rollo de lino al pie del tabique de
+las bobinas.
 Solo cambia nodos (se quita la malla o se recoloca); los índices de nodo no se mueven. Coordenadas de Blender.
 Uso: python3 herramientas/arreglo_estudio.py casa.glb salida.glb informe.json
 """
@@ -109,7 +111,17 @@ sur = cajas[co][0][1]; k = (cajas[ba][1][1] - .02 - sur) / (cajas[co][1][1] - su
 E = np.diag([1, k, 1, 1.]); E[1, 3] = sur - k * sur
 mover(co, E)
 
-# 4. Lo que la web no enseña, fuera también del horneado.
+# 4. Butaca fuera, con su bandeja y el portátil; en su sitio (el centro de su huella en el modelo), un taburete de la cocina.
+def rama(i): return [i] + [k for c in N[i].get('children', []) for k in rama(c)]
+bu = uno('butaca_stressless_estudio_sergio'); sitio = (cajas[bu][0] + cajas[bu][1]) / 2
+for k in rama(bu):
+    if 'mesh' in N[k]: quitar(k, 'butaca')
+ta = uno('taburete_cocina_1'); tlo, thi = cajas[ta]
+mover(ta, tras([sitio[0] - (tlo[0] + thi[0]) / 2, sitio[1] - (tlo[1] + thi[1]) / 2, -tlo[2]]))
+tlo, thi = cajas[ta]
+assert tlo[0] > 4.2 and thi[0] < 5.8 and tlo[1] > -8.7 and thi[1] < -7.3 and abs(tlo[2]) < .01, (tlo, thi)
+
+# 5. Lo que la web no enseña, fuera también del horneado.
 raiz = lambda i: raiz(padre[i]) if i in padre else i
 fuera = {}
 for i in con_malla:
@@ -120,5 +132,5 @@ for i in con_malla:
 cab = json.dumps(J, separators=(',', ':')).encode(); cab += b' ' * (-len(cab) % 4)
 with open(salida, 'wb') as f:
     f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(cab) + len(resto))); f.write(struct.pack('<II', len(cab), 0x4E4F534A)); f.write(cab); f.write(resto)
-json.dump({'quitados': sorted(f'{n} ({por})' for n, por in quitados.values()), 'movidos': movidos, 'no_viajan': fuera, 'mesas': [lo.round(3).tolist(), hi.round(3).tolist()]}, open(informe, 'w'), ensure_ascii=False, indent=1)
+json.dump({'quitados': sorted(f'{n} ({por})' for n, por in quitados.values()), 'movidos': movidos, 'no_viajan': fuera, 'mesas': [lo.round(3).tolist(), hi.round(3).tolist()], 'taburete': [tlo.round(3).tolist(), thi.round(3).tolist()]}, open(informe, 'w'), ensure_ascii=False, indent=1)
 print(f'arreglo: {len(quitados)} piezas fuera, {len(movidos)} recolocadas, {sum(fuera.values())} que la web no enseña')

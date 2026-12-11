@@ -1,5 +1,6 @@
 {
  "quitados": [
+  "bandeja_giratoria_stressless_estudio_sergio (butaca)",
   "bandeja_madera_bolas_oleo_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
   "bandeja_madera_bolas_oleo_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
   "bolas_oleo_solido_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
@@ -8,6 +9,7 @@
   "bote_aceite_linaza_01_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
   "bote_aceite_linaza_02_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
   "bote_aceite_linaza_02_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "butaca_stressless_estudio_sergio (butaca)",
   "espatula_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
   "lata_grande_balda_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
   "lata_grande_balda_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
@@ -16,8 +18,11 @@
   "lata_oleo_blanco_abierta_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
   "lata_oleo_carmin_abierta_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
   "lata_oleo_carmin_abierta_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "macbook_bandeja_stressless_estudio_sergio (butaca)",
   "mesa_trabajo_estudio_sergio_02 (mesa_trabajo_estudio_sergio_02)",
   "mesa_trabajo_estudio_sergio_04 (mesa_trabajo_estudio_sergio_04)",
+  "soporte_bandeja_stressless_estudio_sergio (butaca)",
+  "tablero_bandeja_stressless_estudio_sergio (butaca)",
   "tapa_lata_oleo_blanco_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
   "tapa_lata_oleo_blanco_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
   "tapa_lata_oleo_carmin_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
@@ -755,10 +760,36 @@
      2.41
     ]
    ]
+  },
+  "taburete_cocina_1": {
+   "antes": [
+    [
+     -0.052,
+     5.032,
+     0.001
+    ],
+    [
+     0.328,
+     5.412,
+     0.652
+    ]
+   ],
+   "despues": [
+    [
+     4.946,
+     -8.283,
+     0.0
+    ],
+    [
+     5.326,
+     -7.903,
+     0.651
+    ]
+   ]
   }
  },
  "no_viajan": {
-  "vaciado": 492,
+  "vaciado": 491,
   "lejos": 1190,
   "fuera": 40,
   "sotano": 1183,
@@ -774,6 +805,18 @@
    0.118,
    -6.241,
    1.03
+  ]
+ ],
+ "taburete": [
+  [
+   4.946,
+   -8.283,
+   0.0
+  ],
+  [
+   5.326,
+   -7.903,
+   0.651
   ]
  ]
 }
