@@ -15,7 +15,7 @@ m['pois'] = [
 m['doors'] = []
 m['doorsOnlyListed'] = True
 m['slidingWindows'] = {'names': []}          # la entrada de la galería la pone estudio3d/entrada-galeria.js
-m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'cortina-zona-humeda.js', 'suelo-estudio.js', 'cuadros.js']
+m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'cortina-zona-humeda.js', 'vista-solida.js', 'suelo-estudio.js', 'cuadros.js']
 m['slidingDoors'] = []; m['swingDoors'] = []; m['sectionalDoors'] = []
 m['entranceClimb'] = None; m['ladderClimbs'] = []
 m.pop('tvScreen', None)
@@ -65,6 +65,10 @@ m['pois'].append({'name': 'Techo', 'pos': [1.5, -6.6, 2.92], 'look': [2.5, 4.0, 
 m['jumpSpeed'] = 10.1
 gz = os.path.join(os.path.dirname(sys.argv[2]), 'house.glb.gz')
 if os.path.exists(gz): m['houseBytesGz'] = os.path.getsize(gz)
+# Sergio, 11/12/2026: «Sólo quiero la opción en primera persona» y «prueba a mostrar todo en vista de viewer sólida a
+# excepción de la luz y los cuadros» (estudio3d/vista-solida.js; se compara con ?solida=0 en la dirección).
+m['soloPrimeraPersona'] = True
+m['vistaSolida'] = True
 import time
 m['version'] = time.strftime('%Y%m%d%H%M')
 json.dump(m, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))

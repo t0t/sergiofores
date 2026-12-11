@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="estudio3d/tour.css?v=202612111314">
-  <link rel="stylesheet" href="estudio3d/web.css?v=202612111314">
+  <link rel="stylesheet" href="estudio3d/tour.css?v=202612111329">
+  <link rel="stylesheet" href="estudio3d/web.css?v=202612111329">
   <script type="importmap">{"imports":{"three":"./estudio3d/vendor/three/build/three.module.js","three/addons/":"./estudio3d/vendor/three/examples/jsm/","three-mesh-bvh":"./estudio3d/vendor/three-mesh-bvh/build/index.module.js"}}</script>
 </head>
 <body>
@@ -31,7 +31,7 @@
     </div>
   </main>
   <section id="hud" class="hud hidden" aria-label="Controles">
-    <div class="location"><span class="eyebrow">ESTÁS EN</span><h2 id="place">Patio</h2><p id="modeLabel">Siguiendo a Sergio</p></div>
+    <div class="location"><span class="eyebrow">ESTÁS EN</span><h2 id="place">Patio</h2><p id="modeLabel"></p></div>
     <aside class="map-panel"><div class="map-heading"><span>LA CASA</span><span id="explored">0 lugares</span></div><canvas id="minimap" width="440" height="320" aria-label="Mapa"></canvas><div class="map-footer"><span class="player-dot"></span> Sergio <span id="level">Planta principal</span></div></aside>
     <div class="keyhint"><span><kbd>W A S D</kbd> o flechas · caminar</span><span>Arrastrar · mirar</span><span><kbd>Shift</kbd> correr</span><span><kbd>E</kbd> sentarse</span></div>
     <div id="places" class="places panel hidden"><div class="panel-title"><h3>Lugares</h3><button id="closePlaces" aria-label="Cerrar lugares">×</button></div></div>
@@ -41,8 +41,8 @@
     <button id="touchCar" class="hidden" hidden aria-label="Coche">Conducir</button>
     <div class="touch-hint">Arrastra a la derecha para mirar</div>
   </section>
-  <div id="help" class="help panel hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="panel-title"><h2 id="helpTitle">Controles</h2><button id="closeHelp" aria-label="Cerrar ayuda">×</button></div><p>Camina con el teclado y arrastra sobre la escena para mirar. El ventanal de la galería se abre al acercarte.</p><dl><dt>W A S D / Flechas</dt><dd>Caminar</dd><dt>Shift</dt><dd>Correr</dd><dt>Espacio</dt><dd>Saltar; contra un muro del patio, sube al techo</dd><dt>E</dt><dd>Sentarse en el banco o en la butaca</dd><dt>C</dt><dd>Cambiar de cámara: detrás de Sergio o desde sus ojos</dd><dt>M</dt><dd>Abrir el menú</dd><dt>R</dt><dd>Volver al inicio</dd><dt>Esc</dt><dd>Cerrar paneles</dd></dl><div class="toolbar"><button id="cameraBtn" aria-pressed="false"><span>◉</span> Primera persona <kbd>C</kbd></button><button id="roofBtn" hidden aria-pressed="false"></button><button id="placesBtn" aria-expanded="false"><span>⌖</span> Lugares <kbd>M</kbd></button><button id="lightBtn" title="Cambiar la hora del sol"><span>☀</span> <span id="lightLabel">Día</span> <kbd>L</kbd></button><button id="resetBtn" title="Volver al inicio"><span>↻</span><span class="reset-label">Inicio</span><kbd>R</kbd></button></div></div>
+  <div id="help" class="help panel hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="panel-title"><h2 id="helpTitle">Controles</h2><button id="closeHelp" aria-label="Cerrar ayuda">×</button></div><p>Camina con el teclado y arrastra sobre la escena para mirar. El ventanal de la galería se abre al acercarte.</p><dl><dt>W A S D / Flechas</dt><dd>Caminar</dd><dt>Shift</dt><dd>Correr</dd><dt>Espacio</dt><dd>Saltar; contra un muro del patio, sube al techo</dd><dt>E</dt><dd>Sentarse en el banco o en el sillón colgante</dd><dt>M</dt><dd>Abrir el menú</dd><dt>R</dt><dd>Volver al inicio</dd><dt>Esc</dt><dd>Cerrar paneles</dd></dl><div class="toolbar"><button id="cameraBtn" aria-pressed="false"><span>◉</span> Primera persona <kbd>C</kbd></button><button id="roofBtn" hidden aria-pressed="false"></button><button id="placesBtn" aria-expanded="false"><span>⌖</span> Lugares <kbd>M</kbd></button><button id="lightBtn" title="Cambiar la hora del sol"><span>☀</span> <span id="lightLabel">Día</span> <kbd>L</kbd></button><button id="resetBtn" title="Volver al inicio"><span>↻</span><span class="reset-label">Inicio</span><kbd>R</kbd></button></div></div>
   <div id="toast" class="toast" role="status"></div>
-  <script type="module" src="./estudio3d/game.js?v=202612111314"></script>
+  <script type="module" src="./estudio3d/game.js?v=202612111329"></script>
 </body>
 </html>

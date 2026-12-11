@@ -1,15 +1,15 @@
 {
- "entrada": "/Users/a01234/CLAUDE-ESPACIO/almadrava-juego/build/luz/casa_luz.glb",
- "bytes_entrada": 372964064,
- "bytes_salida": 16021700,
- "bytes_gz": 12785734,
- "nodos_con_malla": 462,
+ "entrada": "/Users/a01234/CLAUDE-ESPACIO/sergiofores-estudio-3d/.trabajo/casa_luz.glb",
+ "bytes_entrada": 372959184,
+ "bytes_salida": 14341320,
+ "bytes_gz": 11426421,
+ "nodos_con_malla": 434,
  "triangulos": {
-  "casa": 273203,
+  "casa": 237562,
   "apoyo": 494
  },
- "triangulos_total": 273697,
- "notas_quitadas": 5416,
+ "triangulos_total": 238056,
+ "notas_quitadas": 5415,
  "huecos_estudio": [
   "jamba_ventanal_estudio_oeste_patio_1",
   "jamba_ventanal_estudio_oeste_patio_2",
@@ -37,13 +37,13 @@
   "ventanal_horizontal_pica"
  ],
  "interiores_vaciados": {
-  "objetos": 386,
-  "triangulos": 411163
+  "objetos": 385,
+  "triangulos": 407231
  },
- "mallas": 284,
- "materiales": 97,
- "texturas": 79,
- "imagenes": 79,
+ "mallas": 278,
+ "materiales": 95,
+ "texturas": 76,
+ "imagenes": 76,
  "quitado_mas_pesado": [
   [
    "GIRO_NORTE_QART",
@@ -62,12 +62,12 @@
    19804
   ],
   [
-   "MOVER_isla",
-   18663
-  ],
-  [
    "lavadora_lavanderia",
    15266
+  ],
+  [
+   "MOVER_isla",
+   14731
   ],
   [
    "enredadera_fachada_sur_garaje",

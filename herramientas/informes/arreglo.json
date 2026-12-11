@@ -1,0 +1,217 @@
+{
+ "quitados": [
+  "bandeja_madera_bolas_oleo_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "bandeja_madera_bolas_oleo_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "bolas_oleo_solido_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "bolas_oleo_solido_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "bote_aceite_linaza_01_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "bote_aceite_linaza_01_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "bote_aceite_linaza_02_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "bote_aceite_linaza_02_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "butaca_stressless_estudio_sergio (suelo despejado)",
+  "espatula_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "lata_grande_balda_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "lata_grande_balda_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "lata_grande_cerrada_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "lata_oleo_blanco_abierta_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "lata_oleo_blanco_abierta_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "lata_oleo_carmin_abierta_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "lata_oleo_carmin_abierta_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "lienzo_lino_en_proceso_estudio_sergio (suelo despejado)",
+  "mesa_trabajo_estudio_sergio_02 (mesa_trabajo_estudio_sergio_02)",
+  "mesa_trabajo_estudio_sergio_04 (mesa_trabajo_estudio_sergio_04)",
+  "tapa_lata_oleo_blanco_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "tapa_lata_oleo_blanco_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "tapa_lata_oleo_carmin_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "tapa_lata_oleo_carmin_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "tarro_aceite_linaza_balda_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "tarro_aceite_linaza_balda_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)",
+  "tela_proteccion_suelo_estudio_sergio (suelo despejado)",
+  "telas_lino_dobladas_balda_mesa_trabajo_02 (mesa_trabajo_estudio_sergio_02)",
+  "telas_lino_dobladas_balda_mesa_trabajo_04 (mesa_trabajo_estudio_sergio_04)"
+ ],
+ "movidos": {
+  "cuadro60_serie3_b_fachada_sergio_f3c2": {
+   "antes": [
+    [
+     2.65,
+     -8.73,
+     0.0
+    ],
+    [
+     3.95,
+     -8.475,
+     1.285
+    ]
+   ],
+   "despues": [
+    [
+     -2.185,
+     -7.85,
+     0.0
+    ],
+    [
+     -1.93,
+     -6.55,
+     1.285
+    ]
+   ]
+  },
+  "cuadro60_lienzo_gris_rosa_fachada_sergio_f1c2": {
+   "antes": [
+    [
+     2.65,
+     -8.695,
+     0.0
+    ],
+    [
+     3.95,
+     -8.44,
+     1.285
+    ]
+   ],
+   "despues": [
+    [
+     -2.15,
+     -7.85,
+     0.0
+    ],
+    [
+     -1.895,
+     -6.55,
+     1.285
+    ]
+   ]
+  },
+  "cuadro60_tela_amarillo_verde_fachada_sergio_f2c2": {
+   "antes": [
+    [
+     2.65,
+     -8.66,
+     0.0
+    ],
+    [
+     3.95,
+     -8.405,
+     1.285
+    ]
+   ],
+   "despues": [
+    [
+     -2.115,
+     -7.85,
+     0.0
+    ],
+    [
+     -1.86,
+     -6.55,
+     1.285
+    ]
+   ]
+  },
+  "cuadro60_emuna_fachada_sergio_f2c1": {
+   "antes": [
+    [
+     2.65,
+     -8.625,
+     0.0
+    ],
+    [
+     3.95,
+     -8.37,
+     1.285
+    ]
+   ],
+   "despues": [
+    [
+     -2.08,
+     -7.85,
+     0.0
+    ],
+    [
+     -1.825,
+     -6.55,
+     1.285
+    ]
+   ]
+  },
+  "cuadro60_oleo_azul_violeta_fachada_sergio_f2c3": {
+   "antes": [
+    [
+     -2.029,
+     -7.79,
+     0.0
+    ],
+    [
+     -1.774,
+     -6.49,
+     1.285
+    ]
+   ],
+   "despues": [
+    [
+     -2.029,
+     -7.79,
+     -0.0
+    ],
+    [
+     -1.774,
+     -6.49,
+     1.285
+    ]
+   ]
+  },
+  "rollo_lino_crudo_estudio_sergio": {
+   "antes": [
+    [
+     0.63,
+     -8.52,
+     0.002
+    ],
+    [
+     2.239,
+     -8.211,
+     0.172
+    ]
+   ],
+   "despues": [
+    [
+     -2.054,
+     -6.109,
+     0.002
+    ],
+    [
+     -0.446,
+     -5.8,
+     0.172
+    ]
+   ]
+  },
+  "taburete_cocina_1": {
+   "antes": [
+    [
+     -0.052,
+     5.032,
+     0.001
+    ],
+    [
+     0.328,
+     5.412,
+     0.652
+    ]
+   ],
+   "despues": [
+    [
+     4.83,
+     -8.11,
+     0.0
+    ],
+    [
+     5.21,
+     -7.73,
+     0.651
+    ]
+   ]
+  }
+ }
+}
