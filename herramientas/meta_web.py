@@ -15,7 +15,7 @@ m['pois'] = [
 m['doors'] = []
 m['doorsOnlyListed'] = True
 m['slidingWindows'] = {'names': []}          # la entrada de la galería la pone estudio3d/entrada-galeria.js
-m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'cortina-zona-humeda.js', 'suelo-estudio.js', 'cuadros.js']
+m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'agua-pisable.js', 'suelo-estudio.js', 'cuadros.js']
 m['slidingDoors'] = []; m['swingDoors'] = []; m['sectionalDoors'] = []
 m['entranceClimb'] = None; m['ladderClimbs'] = []
 m.pop('tvScreen', None)
@@ -32,18 +32,23 @@ def sin_notas(o):
     return o
 for k in ('sourceFile', 'sourceCopy', 'sourceSHA256', 'sourceBytes', 'architectureSourceBlend', 'actualizacionDesdeBlend', 'optimization'): m.pop(k, None)
 m = sin_notas(m)
-# Sol (Sergio, 11/12/2026): «con un tipo de luz solar exterior es suficiente, debe venir del norte e incidir con
-# el ángulo idóneo para que llegue al interior del estudio lo máximo posible». Una sola luz, sin horas.
-# El ángulo está medido sobre el modelo (rayos desde suelo y paredes del estudio hacia el sol, de 8° a 50°):
-# con el sol en el norte exacto, a 26° sobre el horizonte baña más superficie que a ninguna otra altura: todo el
-# fondo de la sala hasta tocar el muro sur. Más bajo, lo tapa el peto norte del patio; más alto, no llega al fondo.
-# Dirección en ejes de three.js (x, arriba, −y de Blender). El cielo gira con él: giro = acimut − 124,277°.
-SOL = {'acimut': 0.0, 'altura': 26.0, 'direccion': [0.0, 0.43837, -0.89879], 'giro_cielo': -124.277,
-       'intensidad': 4.6, 'color': [1, 0.879, 0.716]}
+# Sol (Sergio, 11/12/2026): «con un tipo de luz solar exterior es suficiente» y, después de probarlo del norte,
+# «la luz la quiero desde el sur». Una sola luz, sin horas. Sus datos viven en herramientas/sol.json, de donde los
+# toma también el horneado (herramientas/hornear_luz.sh). Sur exacto, a 48°: desde el sur no hay altura que meta
+# sol directo en el estudio (herramientas/medir_sol.py: como mucho 1,6 m² con el sol a menos de 10°), así que la
+# sala queda con luz de norte, la del ventanal; 48° es la altura del sol que trae pintado el cielo HDR (mediodía
+# de equinoccio), con lo que sol y cielo coinciden y el patio queda soleado salvo los 3 m junto al estudio.
+# Dirección en ejes de three.js (x, arriba, −y de Blender). El cielo gira con el sol: giro = acimut − el del sol del HDR.
+import math
+_s = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sol.json')))
+_az, _al = math.radians(_s['acimut']), math.radians(_s['altura'])
+SOL = {'acimut': _s['acimut'], 'altura': _s['altura'], 'giro_cielo': round(_s['acimut'] - _s['acimut_del_sol_del_hdr'], 3),
+       'direccion': [round(math.sin(_az) * math.cos(_al), 5) + 0.0, round(math.sin(_al), 5), round(-math.cos(_az) * math.cos(_al), 5) + 0.0],
+       'intensidad': _s['intensidad'], 'color': _s['color']}
 m['photographicEnvironment']['sunDirection'] = SOL['direccion']
 m['photographicEnvironment']['skyRotationDeg'] = SOL['giro_cielo']
-m['lightPresets'] = [{'id': 'norte', 'name': 'Sol del norte', 'sunDirection': SOL['direccion'], 'skyRotationDeg': SOL['giro_cielo'],
-                      'sun': SOL['intensidad'], 'sunColorLinear': SOL['color'], 'clipHdrSun': 10, 'lightmap': 'luz.webp'}]
+m['lightPresets'] = [{'id': 'sol', 'name': 'Sol', 'sunDirection': SOL['direccion'], 'skyRotationDeg': SOL['giro_cielo'],
+                      'sun': SOL['intensidad'], 'sunColorLinear': SOL['color'], 'clipHdrSun': _s['recorte_hdr'], 'lightmap': 'luz.webp'}]
 m.pop('lightPresetsNote', None)
 m['additionalAssets'] = {k: v for k, v in (m.get('additionalAssets') or {}).items() if not k.startswith('lightmap_')}
 # La luz horneada con ese sol (herramientas/hornear_luz.sh la deja en herramientas/luz/luz.json y assets/luz.webp).

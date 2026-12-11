@@ -1,8 +1,8 @@
 {
  "entrada": "/Users/a01234/CLAUDE-ESPACIO/sergiofores-estudio-3d/.trabajo/casa_luz.glb",
- "bytes_entrada": 372959184,
- "bytes_salida": 14341320,
- "bytes_gz": 11426421,
+ "bytes_entrada": 372616516,
+ "bytes_salida": 14341456,
+ "bytes_gz": 11426708,
  "nodos_con_malla": 434,
  "triangulos": {
   "casa": 237562,
@@ -10,140 +10,14 @@
  },
  "triangulos_total": 238056,
  "notas_quitadas": 5415,
- "huecos_estudio": [
-  "jamba_ventanal_estudio_oeste_patio_1",
-  "jamba_ventanal_estudio_oeste_patio_2",
-  "jamba_ventanal_estudio_patio_1",
-  "jamba_ventanal_estudio_patio_2",
-  "jamba_ventanal_horizontal_estudio_sergio_1",
-  "jamba_ventanal_horizontal_estudio_sergio_2",
-  "jamba_ventanal_horizontal_pica_1",
-  "jamba_ventanal_horizontal_pica_2",
-  "marco_inferior_ventanal_estudio_oeste_patio",
-  "marco_inferior_ventanal_estudio_patio",
-  "marco_inferior_ventanal_horizontal_estudio_sergio",
-  "marco_inferior_ventanal_horizontal_pica",
-  "marco_superior_ventanal_estudio_oeste_patio",
-  "marco_superior_ventanal_estudio_patio",
-  "marco_superior_ventanal_horizontal_estudio_sergio",
-  "marco_superior_ventanal_horizontal_pica",
-  "montante_ventanal_estudio_oeste_patio_1",
-  "montante_ventanal_estudio_patio_1",
-  "montante_ventanal_estudio_patio_2",
-  "travesano_seguridad_ventanal_horizontal_estudio_sergio",
-  "travesano_seguridad_ventanal_horizontal_pica",
-  "ventanal_estudio_patio",
-  "ventanal_horizontal_estudio_sergio",
-  "ventanal_horizontal_pica"
- ],
+ "huecos_estudio": [],
  "interiores_vaciados": {
-  "objetos": 385,
-  "triangulos": 407231
+  "objetos": 0,
+  "triangulos": 0
  },
  "mallas": 278,
  "materiales": 95,
  "texturas": 76,
  "imagenes": 76,
- "quitado_mas_pesado": [
-  [
-   "GIRO_NORTE_QART",
-   2320845
-  ],
-  [
-   "despensa_pasillo",
-   42590
-  ],
-  [
-   "mueble_bajo_ventanal_norte_comedor",
-   26316
-  ],
-  [
-   "estante_wc_superior_bano_principal",
-   19804
-  ],
-  [
-   "lavadora_lavanderia",
-   15266
-  ],
-  [
-   "MOVER_isla",
-   14731
-  ],
-  [
-   "enredadera_fachada_sur_garaje",
-   12888
-  ],
-  [
-   "cama_doble_roble_dormitorio_principal",
-   11656
-  ],
-  [
-   "panel_pladur_lavabo_L",
-   11610
-  ],
-  [
-   "MOVER_mueble_salon_tv",
-   8571
-  ],
-  [
-   "mueble_cocina_techo",
-   7991
-  ],
-  [
-   "mampara_pladur_ducha_bano_pasillo",
-   7669
-  ],
-  [
-   "coche_tesla",
-   7517
-  ],
-  [
-   "jardin_ventanal_distribuidor_oeste",
-   6354
-  ],
-  [
-   "cordyline_red_star_jardin_este",
-   6000
-  ],
-  [
-   "cordyline_red_star_jardin_este.001",
-   6000
-  ],
-  [
-   "strelitzia_nicolai_patio_bano_principal",
-   5999
-  ],
-  [
-   "strelitzia_nicolai_patio_servicio",
-   5999
-  ],
-  [
-   "cama_teo",
-   5977
-  ],
-  [
-   "mesa_comedor",
-   5504
-  ],
-  [
-   "cama_otto",
-   5185
-  ],
-  [
-   "terreno_natural_retranqueos_sur_oeste_qart",
-   4500
-  ],
-  [
-   "modulo_corredero_limpieza_lavanderia",
-   3448
-  ],
-  [
-   "armario_multiusos_bano",
-   3330
-  ],
-  [
-   "plato_ducha",
-   2376
-  ]
- ]
+ "quitado_mas_pesado": []
 }

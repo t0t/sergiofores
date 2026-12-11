@@ -8,7 +8,7 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 
 ## Hasta dónde anda Sergio
 
-- Abajo: el patio (zona chill) y su estudio. Todo vidrio es pared; el salón, los dormitorios, el parking y el estudio de Noelia no se pisan.
+- Abajo: el patio (zona chill) y su estudio. El agua de la piscina se pisa: no se hunde (`estudio3d/agua-pisable.js`). Todo vidrio es pared; el salón, los dormitorios, el parking y el estudio de Noelia no se pisan.
 - Arriba: solo la franja sur del techo, la que queda sobre los estudios. Se sube de un salto contra el muro sur del patio (el salto alcanza 3,9 m; dentro, la cabeza hace tope en el techo).
 - El borde de lo permitido es una pared invisible (`meta.confinamiento`, en `herramientas/meta_web.py`).
 
@@ -18,27 +18,29 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 - **No viaja:** sótano, coche, terreno, jardín, árboles, vallas, calle, placas solares y los muebles de todas las estancias que no se usan (ala norte, dormitorios, baños, garaje, estudio de Noelia).
 - Los cristales del ala norte van tintados en negro. Los ventanales del estudio no llevan cristal ni marco; los dos únicos vidrios del ala de estudios son las hojas de la entrada, con dos bisagras cada una.
 - La corredera entre los dos estudios y la cortina de la zona húmeda están corridas (cerradas).
-- **Arreglo del estudio** (`herramientas/arreglo_estudio.py`, solo en la web): sin butaca, en su rincón un taburete (uno de los de la cocina del modelo); sin lienzo ni tela en el suelo; los cinco cuadros que estaban apoyados en el suelo, apilados dentro de la zona húmeda contra el tabique oeste, y el rollo de lino al pie de las bobinas; de las cuatro mesas de ruedas quedan dos, juntas bajo el ventanal, con lo que llevan encima.
+- **Arreglo del estudio** (`herramientas/arreglo_estudio.py`, solo en la web). La sala queda con los cuadros colgados y un taburete (uno de los de la cocina del modelo) en el rincón de la butaca, que no viaja. Detrás de la cortina, en la zona húmeda: las dos mesas de ruedas que quedan de las cuatro, en fila junto a la cortina con lo que llevan encima; los cinco cuadros que estaban apoyados en el suelo, apilados contra el tabique oeste; y el rollo de lino, al pie de las bobinas. Sin lienzo ni tela en el suelo.
+- Qué viaja y qué no lo deciden las reglas de `herramientas/que_viaja.py`, las mismas para hornear la luz y para preparar la descarga.
 
 ## Cámara y movimiento
 
-- **Solo primera persona:** no hay cámara detrás de Sergio ni tecla C.
+- **Solo primera persona:** no hay cámara detrás de Sergio ni tecla C, ni vista aérea con la tecla T.
 - **Una sola velocidad:** siempre al paso rápido; Shift no hace nada.
 
 ## Luz
 
-Un solo sol, del norte, a 26° sobre el horizonte: el ángulo que más superficie del estudio baña (medido con rayos sobre el modelo, de 8° a 50°). La luz rebotada está horneada con ese sol y con el estudio ya arreglado (`herramientas/hornear_luz.sh`, unos 5 min); el sol directo y su sombra van en vivo. Dentro del estudio la exposición se abre (zona propia). No hay cambio de hora.
+Un solo sol, del sur, a 48° sobre el horizonte (`herramientas/sol.json`). Desde el sur no hay altura que meta sol directo en el estudio (`herramientas/medir_sol.py`: como mucho 1,6 m² con el sol a menos de 10°), así que la sala queda con luz de norte, la del ventanal. 48° es la altura del sol que trae el cielo HDR, mediodía de equinoccio: sol y cielo coinciden y el patio queda soleado salvo los 3 m pegados al estudio. La luz rebotada está horneada con ese sol, con el estudio ya arreglado y solo con lo que viaja (`herramientas/hornear_luz.sh`, unos 4 min); el sol directo y su sombra van en vivo. Dentro del estudio la exposición se abre (zona propia). No hay cambio de hora.
 
 ## De dónde sale
 
 - **Modelo:** el .blend vigente de Almadrava (`casa-almadrava-propuesta-qart.blend`), a través del tour de la casa (`/Users/a01234/CLAUDE-ESPACIO/almadrava-juego`), del que solo se lee.
 - **Recorte:** `herramientas/recortar_zonas.py` parte del modelo del tour ya arreglado y con su luz (`.trabajo/casa_luz.glb`, que deja `hornear_luz.sh` y no se guarda en git), se queda con lo de arriba, quita las notas internas del modelo y da a cada pieza sus propios datos. Después lo comprime el compresor del tour. De 2,9 millones de triángulos a 274.000.
-- **Metadatos:** `herramientas/meta_web.py`: lugares, sol, luz horneada, confinamiento, salto, módulos del estudio y versión de los datos (va también en las direcciones de `index.html`).
+- **Metadatos:** `herramientas/meta_web.py`: lugares, sol (de `sol.json`), luz horneada, confinamiento, salto, módulos del estudio y versión de los datos (va también en las direcciones de `index.html`).
 - **Cuadros:** viajan a 768 px en el modelo; `herramientas/cuadros.py` los saca a 1.536 px y `estudio3d/cuadros.js` los cambia ya dentro, sin alargar la carga.
 - **Motor:** copia del visor del tour en `estudio3d/`. Lo propio de la web va en módulos aparte, que `game.js` carga según `meta.modulosEstudio`:
   - `vidrio.js`: vidrio por reflejo (Fresnel), tintado negro del ala norte y vidrio como pared.
   - `entrada-galeria.js`: las dos hojas de la entrada.
-  - `corredera-estudios.js` y `cortina-zona-humeda.js`: corredera y cortina corridas.
+  - `corredera-estudios.js`: corredera corrida.
+  - `agua-pisable.js`: el agua de la piscina, como suelo.
   - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
   - `cuadros.js`: cuadros a más resolución.
 - Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona y una sola velocidad.

@@ -1109,7 +1109,7 @@ window.addEventListener('keydown',e=>{
   // Keep a brief press until the next simulation step even if keyup arrives
   // first on a slow frame. resetKeys also clears this one-shot request.
   if(e.code==='Space')keys.jumpRequested=true;
-  if(e.code==='KeyC')cameraMode();if(e.code==='KeyT')setRoof(!openHouse);if(e.code==='KeyM')togglePlaces();if(e.code==='KeyR')spawn(POIS[0]);
+  if(e.code==='KeyC')cameraMode();if(e.code==='KeyT'&&!meta.soloPrimeraPersona)setRoof(!openHouse);if(e.code==='KeyM')togglePlaces();if(e.code==='KeyR')spawn(POIS[0]);
   if(e.code==='KeyX')releaseClimb();if(e.code==='KeyE'&&!carAction())toggleSeat();if(e.code==='KeyL')nextLightPreset();
 });window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',resetKeys);
 document.addEventListener('visibilitychange',()=>{resetKeys();lastFrame=performance.now();});

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Hornea la luz de la casa de la web con su sol único (norte, 26°; ver herramientas/meta_web.py). Del tour solo se lee.
+# Hornea la luz de la casa de la web con su sol único (herramientas/sol.json). Del tour solo se lee.
 #   1. arregla el estudio sobre el modelo del tour (herramientas/arreglo_estudio.py: qué se quita y qué se recoloca),
 #   2. le hace las UV de luz y hornea con la cadena del tour (pipeline/luz_*.py),
 #   3. deja estudio3d/assets/luz.webp, herramientas/luz/luz.json (escala y sondas) y el modelo con sus UV de luz
@@ -9,7 +9,9 @@ set -e
 RAIZ=${0:A:h:h}; J=${ALMADRAVA_JUEGO:-/Users/a01234/CLAUDE-ESPACIO/almadrava-juego}
 C=${1:-$(mktemp -d)}; mkdir -p "$C"
 B=/Applications/Blender.app/Contents/MacOS/Blender
-SOL=0,0.43837,-0.89879; ISOL=4.6; ICIELO=0.3; MUESTRAS=1024; GIRO=-124.277; COLOR=1,0.879,0.716; RECORTE=10
+read SOL ISOL ICIELO MUESTRAS GIRO COLOR RECORTE <<< $(python3 -c "
+import json,math;s=json.load(open('$RAIZ/herramientas/sol.json'));a,e=math.radians(s['acimut']),math.radians(s['altura'])
+print(f'{math.sin(a)*math.cos(e):.5f},{math.sin(e):.5f},{-math.cos(a)*math.cos(e):.5f}',s['intensidad'],s['intensidad_cielo'],s['muestras'],round(s['acimut']-s['acimut_del_sol_del_hdr'],3),','.join(map(str,s['color'])),s['recorte_hdr'])")
 W="$RAIZ/.trabajo"; mkdir -p "$W" "$RAIZ/herramientas/informes"
 python3 "$RAIZ/herramientas/arreglo_estudio.py" "$J/build/casa.glb" "$C/casa_web.glb" "$RAIZ/herramientas/informes/arreglo.json"
 python3 "$J/pipeline/luz_uv.py" "$C/casa_web.glb" "$C" > "$C/uv.log"

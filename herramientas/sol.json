@@ -1,0 +1,10 @@
+{
+ "acimut": 180,
+ "altura": 48,
+ "intensidad": 4.6,
+ "intensidad_cielo": 0.3,
+ "color": [1, 0.879, 0.716],
+ "recorte_hdr": 10,
+ "muestras": 1024,
+ "acimut_del_sol_del_hdr": 124.277
+}
