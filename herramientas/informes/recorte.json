@@ -1,26 +1,61 @@
 {
- "entrada": "/Users/a01234/CLAUDE-ESPACIO/almadrava-juego/dist/assets/house.glb",
- "bytes_entrada": 87930128,
- "bytes_salida": 28716908,
- "bytes_gz": 16607183,
- "nodos_con_malla": 588,
+ "entrada": "/Users/a01234/CLAUDE-ESPACIO/almadrava-juego/build/luz/casa_luz.glb",
+ "bytes_entrada": 372964064,
+ "bytes_salida": 16021700,
+ "bytes_gz": 12785734,
+ "nodos_con_malla": 462,
  "triangulos": {
-  "envolvente": 37998,
-  "zonas": 315249
+  "casa": 273203,
+  "apoyo": 494
  },
- "triangulos_total": 353247,
- "mallas": 365,
- "materiales": 119,
- "texturas": 89,
- "imagenes": 89,
+ "triangulos_total": 273697,
+ "notas_quitadas": 5416,
+ "huecos_estudio": [
+  "jamba_ventanal_estudio_oeste_patio_1",
+  "jamba_ventanal_estudio_oeste_patio_2",
+  "jamba_ventanal_estudio_patio_1",
+  "jamba_ventanal_estudio_patio_2",
+  "jamba_ventanal_horizontal_estudio_sergio_1",
+  "jamba_ventanal_horizontal_estudio_sergio_2",
+  "jamba_ventanal_horizontal_pica_1",
+  "jamba_ventanal_horizontal_pica_2",
+  "marco_inferior_ventanal_estudio_oeste_patio",
+  "marco_inferior_ventanal_estudio_patio",
+  "marco_inferior_ventanal_horizontal_estudio_sergio",
+  "marco_inferior_ventanal_horizontal_pica",
+  "marco_superior_ventanal_estudio_oeste_patio",
+  "marco_superior_ventanal_estudio_patio",
+  "marco_superior_ventanal_horizontal_estudio_sergio",
+  "marco_superior_ventanal_horizontal_pica",
+  "montante_ventanal_estudio_oeste_patio_1",
+  "montante_ventanal_estudio_patio_1",
+  "montante_ventanal_estudio_patio_2",
+  "travesano_seguridad_ventanal_horizontal_estudio_sergio",
+  "travesano_seguridad_ventanal_horizontal_pica",
+  "ventanal_estudio_patio",
+  "ventanal_horizontal_estudio_sergio",
+  "ventanal_horizontal_pica"
+ ],
+ "interiores_vaciados": {
+  "objetos": 386,
+  "triangulos": 411163
+ },
+ "mallas": 284,
+ "materiales": 97,
+ "texturas": 79,
+ "imagenes": 79,
  "quitado_mas_pesado": [
   [
    "GIRO_NORTE_QART",
-   2282685
+   2320845
   ],
   [
    "despensa_pasillo",
    42590
+  ],
+  [
+   "mueble_bajo_ventanal_norte_comedor",
+   26316
   ],
   [
    "estante_wc_superior_bano_principal",
@@ -28,11 +63,15 @@
   ],
   [
    "MOVER_isla",
-   18267
+   18663
   ],
   [
    "lavadora_lavanderia",
    15266
+  ],
+  [
+   "enredadera_fachada_sur_garaje",
+   12888
   ],
   [
    "cama_doble_roble_dormitorio_principal",
@@ -40,15 +79,15 @@
   ],
   [
    "panel_pladur_lavabo_L",
-   11290
+   11610
   ],
   [
    "MOVER_mueble_salon_tv",
-   8663
+   8571
   ],
   [
-   "enredadera_fachada_sur_garaje",
-   7892
+   "mueble_cocina_techo",
+   7991
   ],
   [
    "mampara_pladur_ducha_bano_pasillo",
@@ -100,19 +139,11 @@
   ],
   [
    "armario_multiusos_bano",
-   3318
+   3330
   ],
   [
    "plato_ducha",
    2376
-  ],
-  [
-   "silla_otto",
-   2308
-  ],
-  [
-   "silla_teo",
-   2308
   ]
  ]
 }

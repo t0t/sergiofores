@@ -11,6 +11,9 @@ import { createPostprocess } from './postproceso.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // Web de Sergio Forés: los modelos y texturas cuelgan de este módulo, no de la página que lo carga.
 const ASSETS=new URL('./assets/',import.meta.url).href;
+// Web de Sergio Forés: versión de los datos (meta.version) en la dirección de lo que cambia, para que el navegador
+// no sirva copias viejas del modelo, la luz o los módulos del estudio.
+const VER=()=>meta?.version?'?v='+meta.version:'';
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -250,6 +253,28 @@ function mergeStaticForDraw(root){
   }
   smallPieces.push(...smallCells);
   return {before,after,ms:Math.round(performance.now()-t0)};
+}
+const headRay=new THREE.Raycaster(),upward=new THREE.Vector3(0,1,0);
+// Web de Sergio Forés (11/12/2026): «Sergio NO puede moverse más allá de la zona del estudio, chill y techo» y
+// «no debe poder caminar más allá de la zona sur del techo». meta.confinamiento, en metros de Blender:
+//   suelo: zonas pisables abajo (patio y estudio); cada una, un rectángulo y, si la lleva, una diagonal que la
+//          recorta por el norte (y ≤ a + b·x: la fachada del salón);
+//   cubierta: lo pisable arriba (la franja sur) · hueco: el aire sobre el patio, por donde se sube y se baja; lleva
+//          la misma diagonal, porque la cubierta del salón vuela sobre ese triángulo y no se pisa.
+// El borde es una pared invisible, también en el aire: un paso que saldría de lo permitido no se da.
+function allowedAt(x,y,h){
+  const K=meta.confinamiento,en=z=>x>=z.rect[0]&&x<=z.rect[2]&&y>=z.rect[1]&&y<=z.rect[3]&&(!z.diagonal||y<=z.diagonal[0]+z.diagonal[1]*x);
+  return h>=K.alturaCubierta?en(K.cubierta)||en(K.hueco):K.suelo.some(en);
+}
+function confine(old){
+  if(!meta.confinamiento||allowedAt(player.x,-player.z,player.y))return false;
+  if(old&&allowedAt(old.x,-old.z,old.y)){
+    // Se intenta conservar el avance en un eje (deslizar a lo largo del borde); si no, no se mueve.
+    if(allowedAt(player.x,-old.z,player.y)){player.z=old.z;return false;}
+    if(allowedAt(old.x,-player.z,player.y)){player.x=old.x;return false;}
+    if(allowedAt(old.x,-old.z,player.y)){player.x=old.x;player.z=old.z;return false;}
+  }
+  recoverSafeGround();return true;
 }
 function floorAt(p,reach=12){
   groundRay.set(V(p.x,p.y+stepHeight+.04,p.z),downward);groundRay.near=0;groundRay.far=reach;
@@ -851,7 +876,12 @@ function updatePlayer(dt){
   const gy=floorAt(player);
   const canStep=gy!==null&&vy<=0&&player.y-gy<.24&&gy-player.y<=stepHeight+.025;
   if(canStep){player.y=gy+.008;vy=0;grounded=true;}
-  else{vy-=13*dt;player.y+=vy*dt;grounded=false;if(gy!==null&&player.y<gy){player.y=gy+.008;vy=0;grounded=true;}}
+  else{vy-=13*dt;
+    // Web de Sergio Forés: con el salto alto hace falta tope de cabeza, o dentro de casa atravesaría el techo.
+    if(vy>0){headRay.set(V(player.x,player.y+1.2,player.z),upward);headRay.near=0;headRay.far=.62+vy*dt;
+      if(headRay.intersectObjects(colliders,false).some(h=>!h.object.userData.doorOpen&&!h.object.userData.movable))vy=0;}
+    player.y+=vy*dt;grounded=false;if(gy!==null&&player.y<gy){player.y=gy+.008;vy=0;grounded=true;}}
+  if(confine(old))return;
   if(wantsJump&&grounded){vy=meta.jumpSpeed??4.6;player.y+=.04;grounded=false;keys.Space=false;jumpArmed=.8;}
   if(tryClimb())return;
   unsupportedTime=gy===null?unsupportedTime+dt:0;
@@ -1058,18 +1088,20 @@ function updateHUD(){
 }
 function cameraMode(){firstPerson=!firstPerson;openHouse=false;setRoof(false);$('cameraBtn').setAttribute('aria-pressed',String(firstPerson));$('cameraBtn').innerHTML=`<span>◉</span> ${firstPerson?'Seguir a Sergio':'Primera persona'} <kbd>C</kbd>`;$('modeLabel').textContent=firstPerson?'Desde los ojos de Sergio':'Siguiendo a Sergio';updateCamera(.1,true);}
 function setRoof(value){if(openHouse!==value)sunFar.shadow.needsUpdate=true;openHouse=value;for(const m of roofs)m.visible=!value;$('roofBtn').setAttribute('aria-pressed',String(value));$('modeLabel').textContent=value?'Casa abierta · puedes seguir caminando':firstPerson?'Desde los ojos de Sergio':'Siguiendo a Sergio';}
-function togglePlaces(){const hidden=$('places').classList.toggle('hidden');if(!hidden)$('help').classList.add('hidden');$('placesBtn').setAttribute('aria-expanded',String(!hidden));resetKeys();if(hidden)canvas.focus();}
+// Web de Sergio Forés: los lugares viven en el menú único (se despliega al pasar el cursor; M o un toque lo fijan).
+function togglePlaces(force){const open=$('menu').classList.toggle('abierto',force);$('menuBtn').setAttribute('aria-expanded',String(open));if(open)$('help').classList.add('hidden');resetKeys();if(!open)canvas.focus();}
+$('menuBtn').onclick=()=>togglePlaces();document.addEventListener('pointerdown',e=>{if($('menu').classList.contains('abierto')&&!$('menu').contains(e.target))togglePlaces(false);});
 function resetKeys(){for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0;resetLocomotion(motion);gaitPhase=0;lastGaitDistance=0;accumulator=0;}
 $('start').onclick=()=>{if(!ready)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');spawn(POIS[0],true);canvas.focus();};
 $('cameraBtn').onclick=cameraMode;$('roofBtn').onclick=()=>setRoof(!openHouse);
-$('placesBtn').onclick=()=>{$('help').classList.add('hidden');togglePlaces();};$('closePlaces').onclick=togglePlaces;$('placesTop')?.addEventListener('click',()=>{$('help').classList.add('hidden');togglePlaces();});
+$('placesBtn').onclick=()=>{$('help').classList.add('hidden');togglePlaces();};$('closePlaces').onclick=()=>togglePlaces(false);$('placesTop')?.addEventListener('click',()=>{$('help').classList.add('hidden');togglePlaces();});
 $('resetBtn').onclick=()=>spawn(POIS[0]);
 $('helpBtn').onclick=()=>{const hidden=$('help').classList.toggle('hidden');if(!hidden){$('places').classList.add('hidden');$('placesBtn').setAttribute('aria-expanded','false');}resetKeys();if(hidden)canvas.focus();};$('closeHelp').onclick=()=>$('help').classList.add('hidden');
 $('lightBtn').onclick=()=>nextLightPreset();
 for(const id of ['cameraBtn','roofBtn','resetBtn','lightBtn','closeHelp','closePlaces'])$(id).addEventListener('click',()=>{$('help').classList.add('hidden');canvas.focus();});
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('Amplía la ventana para ver la casa a pantalla completa');}finally{canvas.focus();}};
 window.addEventListener('keydown',e=>{
-  if(e.code==='Escape'){$('help').classList.add('hidden');$('places').classList.add('hidden');$('placesBtn').setAttribute('aria-expanded','false');resetKeys();if(playing)canvas.focus();return;}
+  if(e.code==='Escape'){$('help').classList.add('hidden');$('menu').classList.remove('abierto');$('places').classList.add('hidden');$('placesBtn').setAttribute('aria-expanded','false');resetKeys();if(playing)canvas.focus();return;}
   if(!playing||e.target.matches('input,select,textarea')||(e.code==='Space'&&e.target.matches('button')))return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(e.code==='Space'&&e.repeat)return;
@@ -1577,10 +1609,11 @@ function configureArchitectureLighting(){
   sun.color.set('#fff8ec');sun.intensity=2.6;
   sun.shadow.normalBias=.015;sun.shadow.bias=-.00015;
 }
+function setProgress(p){p=Math.max(0,Math.min(100,p));$('progress').style.width=p.toFixed(1)+'%';const n=$('loadPct');if(n)n.textContent=Math.round(p)+' %';$('intro').style.setProperty('--carga',(p/100).toFixed(3));}
 async function load(){
   try{
     const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    meta=window.__ASSETS__?.meta??await fetch(ASSETS+'house-meta.json').then(r=>{if(!r.ok)throw Error('Metadatos no disponibles');return r.json();});
+    meta=window.__ASSETS__?.meta??await fetch(ASSETS+'house-meta.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Metadatos no disponibles');return r.json();});
     configureArchitectureLighting();
     if(post)Object.assign(post.config,meta.postprocess??{});
     floor.visible=!meta.environmentBuiltIn;
@@ -1590,11 +1623,14 @@ async function load(){
     if(window.__ASSETS__){
       houseBytes=await decodeInlineAsset(window.__ASSETS__,'house');
     }else{
-      const response=await fetch(ASSETS+'house.glb.gz');
+      const response=await fetch(ASSETS+'house.glb.gz'+VER());
       if(!response.ok)throw Error('Modelo de casa no disponible');
-      houseBytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      // Barra de carga con el avance real de la descarga del modelo, que es casi todo el peso (Sergio, 11/12/2026).
+      const total=+response.headers.get('content-length')||meta.houseBytesGz||20e6;let got=0;
+      const counted=response.body.pipeThrough(new TransformStream({transform(chunk,c){got+=chunk.byteLength;setProgress(3+72*Math.min(1,got/total));c.enqueue(chunk);}}));
+      houseBytes=await new Response(counted.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
     }
-    $('progress').style.width='45%';$('loadStatus').textContent='Preparando las estancias…';
+    setProgress(78);$('loadStatus').textContent='Preparando las estancias…';
     const house=await loader.parseAsync(houseBytes,'');
     // The tour keeps its own camera and lighting when replacing the scene.
     house.scene.traverse(object=>{if(object.isLight)object.visible=false;});
@@ -1627,7 +1663,7 @@ async function load(){
     if(meta.lightmap?.asset){
       $('loadStatus').textContent='Preparando la luz horneada…';
       const bytes=window.__ASSETS__?.lightmap?await decodeInlineAsset(window.__ASSETS__,'lightmap')
-        :await fetch(ASSETS+meta.lightmap.asset).then(r=>{if(!r.ok)throw Error('Luz horneada no disponible');return r.arrayBuffer();});
+        :await fetch(ASSETS+meta.lightmap.asset+VER()).then(r=>{if(!r.ok)throw Error('Luz horneada no disponible');return r.arrayBuffer();});
       const url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
       let map;try{map=await new THREE.TextureLoader().loadAsync(url);}finally{URL.revokeObjectURL(url);}
       Object.assign(map,{flipY:false,colorSpace:THREE.SRGBColorSpace,channel:1,anisotropy:Math.min(4,renderer.capabilities.getMaxAnisotropy()),needsUpdate:true});
@@ -1652,7 +1688,13 @@ async function load(){
     for(const spec of meta.swingDoors??[]){const d=doors.find(x=>matchesSourceName(x.mesh,spec.name));if(d)makeSwingDoor(d,spec);else console.warn('Puerta batiente no encontrada:',spec.name);}
     for(const spec of meta.slidingDoors??[]){const ds=doors.filter(x=>matchesSourceName(x.mesh,spec.name));for(const d of ds)makeSlidingDoor(d,spec);if(!ds.length)console.warn('Corredera no encontrada:',spec.name);}   // every primitive of the leaf (frame and glass) slides together
     const landscape=meta.environmentBuiltIn?{stats:{source:'model'}}:createEnvironment({THREE,scene,meta,groundMeshes:groundColliders});
-    $('loadStatus').textContent='Preparando a Sergio…';$('progress').style.width='72%';
+    // Web de Sergio Forés: mejoras propias del estudio, cada una en su módulo y en este orden (luz, materiales,
+    // cuadros). Un módulo que falta o falla no impide entrar: se avisa en consola y se sigue.
+    for(const nombre of meta.modulosEstudio??[]){
+      try{const mod=await import(new URL('./'+nombre,import.meta.url).href+VER());await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight});}
+      catch(error){console.warn('Módulo del estudio no aplicado:',nombre,error);}
+    }
+    $('loadStatus').textContent='Preparando a Sergio…';setProgress(90);
     let person;
     if(window.__ASSETS__)person=await loader.parseAsync(await decodeInlineAsset(window.__ASSETS__,'sergio'),'');
     else if(meta.avatarAsset?.endsWith('.gz')){
@@ -1672,13 +1714,15 @@ async function load(){
     if(mantle){mantleAction=mixer.clipAction(mantle).play();mantleAction.setEffectiveWeight(0);}
     for(const [clip,set] of [['LookAround',a=>lookAction=a],['SitDown',a=>sitDownAction=a],['Sit',a=>sitAction=a],['ChairDown',a=>chairDownAction=a],['ChairSit',a=>chairSitAction=a],['EggDown',a=>eggDownAction=a],['EggSit',a=>eggSitAction=a],['LoungeDownL',a=>loungeDownActions.left=a],['LoungeDownR',a=>loungeDownActions.right=a],['LoungeLie',a=>loungeLieAction=a]]){const c=person.animations.find(x=>x.name===clip);if(c){const a=mixer.clipAction(c).play();a.setEffectiveWeight(0);set(a);}}
     avatar.traverse(o=>{if(o.userData.rest?.chair)seatInfo={...seatInfo,...o.userData.rest.chair};if(o.userData.rest?.lounge)loungeInfo={...loungeInfo,...o.userData.rest.lounge};if(o.userData.rest?.egg)eggInfo={...eggInfo,...o.userData.rest.egg};});
-    for(const [i,p]of POIS.entries()){const button=document.createElement('button');button.textContent=p.name;button.dataset.place=i;button.onclick=()=>{spawn(p);togglePlaces();canvas.focus();};$('placeList').append(button);}
+    for(const [i,p]of POIS.entries()){const button=document.createElement('button');button.textContent=p.name;button.dataset.place=i;button.onclick=()=>{spawn(p);togglePlaces(false);button.blur();canvas.focus();};$('placeList').append(button);}
     setupBroadphase();mergeScatteredPlants();setupSmallPieces();sunFar.shadow.needsUpdate=true;
-    spawn(POIS[0],true);ready=true;$('progress').style.width='100%';$('start').disabled=false;$('start').textContent='Entrar';$('loadStatus').textContent='Captando los reflejos…';
+    spawn(POIS[0],true);ready=true;setProgress(100);$('start').disabled=false;$('start').textContent='Entrar';$('loadStatus').textContent='Captando los reflejos…';
     sunFar.shadow.needsUpdate=true;reflections=captureReflections();if(!/sinfundir/.test(location.search))staticDraw=mergeStaticForDraw(house.scene);   // ?sinfundir: compare
     lightPresets=meta.lightPresets??[];daySun={intensity:sun.intensity,color:sun.color.clone()};
     if(lightPresets[0]&&meta.lightmap)lightPresets[0].lightmapIntensity=meta.lightmap.intensity;
     if(!lightPresets.length)$('lightBtn').classList.add('hidden');
+    // Web de Sergio Forés: un solo sol; se aplica entero (cielo girado y su sol recortado) y no hay botón de horas.
+    if(lightPresets.length===1){$('lightBtn').classList.add('hidden');await setLightPreset(0,true);}
     $('loadStatus').textContent='Todo listo. La casa te espera.';
     sunFar.shadow.needsUpdate=true;   // con todo cargado: la capa lejana se pinta una vez
     window.__almadrava={_car:()=>car&&{...car.state,pos:car.state.pos.toArray(),wheels:car.wheels,driving,near:carNear},_carAction:()=>carAction(),_carState:()=>car?.state,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_louvres:()=>louvres.map(L=>({name:L.mesh.name,slats:L.slats.length,angle:+L.angle.toFixed(2),array:L.mesh.geometry.attributes.position.array.constructor.name,normalized:L.mesh.geometry.attributes.position.normalized,axes:L.slats.map(s=>s.axis.toArray().map(v=>+v.toFixed(3)))})),_faders:()=>viewFaders.length,_doors:()=>doors.filter(d=>d.sectional||d.sliding||/escalera_sur/.test(d.mesh.name)).map(d=>({name:d.mesh.name,travel:d.sectional?.travel??d.sliding?.travel,open:d.mesh.userData.doorOpen,opacity:+d.material.opacity.toFixed(2),center:d.center.toArray().map(v=>+v.toFixed(2)),world:d.mesh.getWorldPosition(V()).toArray().map(v=>+v.toFixed(2)),visible:d.mesh.visible,parent:d.mesh.parent?.name,type:d.mesh.type})),lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,climbing:climbView?.phase??null,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};

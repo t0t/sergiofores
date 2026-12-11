@@ -6,9 +6,30 @@ body{font-family:'Montserrat',var(--font-primary);background:var(--color-bg,#f0f
 .intro::before,.intro::after{content:none}
 .intro-content{display:flex;flex-direction:column;align-items:center;gap:var(--ritmo-3,3.5rem);text-align:center;max-width:none;margin:0}
 .intro h1{margin:0;padding-left:var(--letter-spacing-display,.35em);font-family:'Montserrat',var(--font-primary);font-weight:var(--font-weight-bold,700);font-size:clamp(1.25rem,7vw,3rem);white-space:nowrap;line-height:var(--line-height-display,1.1);letter-spacing:var(--letter-spacing-display,.35em);text-transform:uppercase;color:inherit}
-.intro .primary{font-family:inherit;font-weight:500;font-size:var(--text-interfaz,.8125rem);letter-spacing:var(--letter-spacing-caps,.1em);text-transform:uppercase;color:var(--color-fg,#111);background:none;border:1px solid currentColor;border-radius:0;padding:.9em 2.2em;box-shadow:none}
+.intro .primary{font-family:inherit;font-weight:500;font-size:var(--font-size-body,.8125rem);letter-spacing:var(--letter-spacing-caps,.1em);text-transform:uppercase;color:var(--color-fg,#111);background:none;border:1px solid currentColor;border-radius:0;padding:.9em 2.2em;box-shadow:none}
 .intro .primary:hover:not(:disabled){background:var(--color-fg,#111);color:var(--color-bg,#f0f0f0);transform:none}
 .intro .primary:disabled{border-color:transparent;opacity:.6}
 .tour-active .map-panel,.map-panel{display:none!important}
-.panel,.toast,.top-actions button{font-family:'Montserrat',var(--font-primary)}
+.panel,.toast{font-family:'Montserrat',var(--font-primary)}
 @media(min-width:48em){.intro h1{font-size:var(--font-size-display)}}
+/* Carga: una línea que se llena y su porcentaje; al terminar deja sitio al botón. */
+.carga{display:flex;flex-direction:column;align-items:center;gap:var(--ritmo-1,.875rem);width:min(18rem,60vw)}
+.carga .loading-track{display:block;width:100%;height:1px;margin:0;background:color-mix(in srgb,var(--color-fg,#111) 18%,transparent);border-radius:0;overflow:visible}
+.carga #progress{display:block;height:1px;width:0;background:var(--color-fg,#111);transition:width .25s linear;box-shadow:none;border-radius:0}
+.carga p{margin:0;font-size:var(--font-size-body,.8125rem);font-weight:500;letter-spacing:var(--letter-spacing-caps,.1em);text-transform:uppercase;color:var(--color-fg,#111);font-variant-numeric:tabular-nums}
+.intro #start:disabled{display:none}
+.intro:has(#start:not(:disabled)) .carga{display:none}
+/* Menú: un único botón arriba a la derecha; al pasar el cursor (o con foco, o fijado con un toque o la M)
+   despliega los lugares y, debajo, controles y pantalla completa. Solo existe dentro del estudio. */
+.topbar,.tour-active .topbar{display:flex;justify-content:flex-end;padding:var(--gap,2rem)}
+.menu{display:none;position:relative;pointer-events:auto;font-family:'Montserrat',var(--font-primary);color:#fff}
+.tour-active .menu{display:block}
+.menu button,.menu #placeList button{display:block;width:100%;margin:0;padding:var(--ritmo-0,.4375rem) 0;background:none;border:0;border-radius:0;box-shadow:none;color:inherit;font-family:inherit;font-size:var(--font-size-body,.8125rem);font-weight:var(--font-weight-medium,500);letter-spacing:var(--letter-spacing-caps,.1em);text-transform:uppercase;text-align:right;white-space:nowrap;text-shadow:0 1px 12px #0009;cursor:pointer;opacity:.72;transition:opacity .2s}
+.menu button:hover,.menu button:focus-visible{opacity:1;transform:none}
+.menu .menu-boton{opacity:1}
+.menu-lista{display:none;flex-direction:column;position:absolute;top:100%;right:0;padding-top:var(--ritmo-0,.4375rem)}
+.menu:hover .menu-lista,.menu:focus-within .menu-lista,.menu.abierto .menu-lista{display:flex}
+.menu #placeList{display:flex;flex-direction:column;margin:0 0 var(--ritmo-1,.875rem);padding:0;gap:0}
+.menu #placeList button::before,.menu #placeList button::after{content:none}
+@media(max-width:48em){.topbar,.tour-active .topbar{padding:var(--ritmo-1,.875rem)}}
+.menu #placeList button:hover{background:none}

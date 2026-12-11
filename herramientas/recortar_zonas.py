@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Recorta el glb del tour de Almadrava a lo que enseña la web: el patio (zona chill con la paella y
-entrada a la galería) y el estudio de Sergio, más la envolvente de la casa para que el patio quede cerrado.
+"""Recorta el glb del tour de Almadrava a lo que enseña la web: la casa sobre rasante y lo que la rodea de cerca.
 
 Trabaja sobre el JSON del glb, sin descodificar mallas ni texturas: quita la malla de los nodos que no
 entran, descarta lo que ya nadie usa y compacta el búfer. La compresión meshopt, los UV de la luz horneada
@@ -12,15 +11,39 @@ import sys, json, struct, re, gzip, collections
 
 ENT, SAL, INF = sys.argv[1:4]
 
-# --- Zonas, en coordenadas de Blender (x, y, z) en metros ---------------------------------------------
-PATIO_Y_ESTUDIOS = (-3.75, -8.96, 8.45, 4.45)      # x0, y0, x1, y1: patio entero + ala de estudios
+# --- Qué se enseña, en coordenadas de Blender (x, y, z) en metros --------------------------------------
+# Sergio (11/12/2026): «se puede mostrar el resto de la casa»; el personaje solo anda por el patio, su estudio y
+# el techo. Y: «el terreno de la zona norte y elementos no visibles ni transitables como los árboles deberían
+# desaparecer para no cargar tanto el peso de la web». Viaja la casa sobre rasante y la meseta en la que se
+# apoya. Fuera: sótano, coche, terreno, jardín, árboles, vallas y calle; y lo que hay dentro del garaje y del ala
+# norte, que no se ve desde ningún sitio al que se llega.
 CASA = (-8.2, -9.3, 13.9, 10.0)                    # huella de la casa
-ARQ = re.compile(r'muro|fachada|tabique|solera|techo|cubierta|peto|ventanal|jamba|marco|montante|machon|antepecho|'
-                 r'suelo|vaso|agua|borde|fondo|dintel|pilar|corredera|puerta|hoja|visera|lama|brisol|umbral|'
-                 r'pavimento|forjado|losa|alero|remate|albardilla|vierteaguas|zocalo|celosia|guia_', re.I)
-NO_ARQ = re.compile(r'^(mueble|MOVER_|silla|pica_|armario|mesa|lampara|foco|estanter|cortina|varilla|sofa|cama)|'
-                    r'mata_|matorral|planta_|enredadera|canas|olivo|pino|arbol|cesped|hierba|grass|coche|tesla', re.I)
-FUERA = re.compile(r'coche_tesla|paisaje_mdt|escalera_sotano', re.I)
+APOYO = re.compile(r'^(suelo_meseta_casa|plataforma_aplanamiento|solera_acceso_exterior)', re.I)
+FUERA = re.compile(r'coche_tesla|escalera_sotano|relleno_bajo_|^calle_|^terreno_|^valla_|^pino_|^seto_|^placas?_solar', re.I)
+# Huecos del estudio (Sergio, 11/12/2026): «quita los marcos negros de los ventanales del estudio y también los
+# cristales, los únicos 2 cristales serán los de la entrada a los estudios». El ventanal al patio, la rendija alta
+# del sur y la de la pica quedan como huecos limpios en el muro. De la entrada se va la perfilería; su vidrio
+# viaja porque estudio3d/entrada-galeria.js toma de él el material de las dos hojas.
+HUECOS = re.compile(r'^(?:(?:ventanal|jamba_ventanal|marco_(?:inferior|superior)_ventanal|montante_ventanal|travesano_seguridad_ventanal)'
+                    r'_(?:estudio_patio|horizontal_estudio_sergio|horizontal_pica)'
+                    r'|(?:jamba_ventanal|marco_(?:inferior|superior)_ventanal|montante_ventanal)_estudio_oeste_patio)(?:_\d+)?$', re.I)
+# Ala norte (salón, comedor, cocina y servicios): «elimina en la web los muebles del salón, recuerda que toda esa
+# parte no se usará en la web» (Sergio, 11/12/2026). Queda la arquitectura; sus cristales van tintados en negro
+# (estudio3d/vidrio.js), así que dentro no se ve nada. La fachada del salón al patio es una diagonal:
+# pasa por (−3,4; 4,4) y (8,3; 1,3), es decir y = 3,55 − 0,27·x.
+ARQ = re.compile(r'muro|fachada|tabique|solera|techo|cubierta|peto|ventanal|ventana|jamba|marco|montante|machon|antepecho|'
+                 r'suelo|dintel|pilar|corredera|puerta|hoja_|fijo_|visera|lama|brisol|umbral|pavimento|forjado|losa|alero|remate|'
+                 r'albardilla|vierteaguas|zocalo|celosia|guia_|acabado', re.I)
+NO_ARQ = re.compile(r'planta_|mueble|armario|estante|encimera|isla_|cama_|sofa|mesa_|silla|lampara|cortina|espejo|alfombra|cuadro|nevera|puerta_armario|hoja_armario', re.I)
+# Interiores que no se usan (Sergio, 11/12/2026): «quita las placas solares de la web también y los muebles de las
+# habitaciones, baño, etc. que no se van a usar en la web». Solo conservan su contenido el patio y el estudio de
+# Sergio; del resto de estancias queda la arquitectura (muros, suelos, puertas, ventanas).
+PATIO = (-3.75, -4.65, 8.45, 4.6); ESTUDIO = (-2.42, -8.8, 5.84, -4.4)
+def se_usa(c):
+    en = lambda r: r[0] <= c[0] <= r[2] and r[1] <= c[1] <= r[3]
+    return en(ESTUDIO) or (en(PATIO) and c[1] < 3.55 - 0.27 * c[0] + 0.45)
+def interior_sin_uso(c, lo, hi):
+    return CASA[0] <= c[0] <= CASA[2] and CASA[1] <= c[1] <= CASA[3] and lo[2] < 2.6 and not se_usa(c)   # lo que arranca por debajo de la cubierta
 
 # --- Lectura ------------------------------------------------------------------------------------------
 raw = open(ENT, 'rb').read()
@@ -71,19 +94,19 @@ def raiz(i):
 def tris(mi): return sum((A[p['indices']]['count'] if 'indices' in p else A[p['attributes']['POSITION']]['count']) // 3 for p in M[mi]['primitives'])
 
 # --- Qué se queda -------------------------------------------------------------------------------------
-quedan, motivo = set(), collections.Counter()
+quedan, motivo, vaciado, huecos = set(), collections.Counter(), collections.Counter(), []
 for i, n in enumerate(N):
     if 'mesh' not in n: continue
     lo, hi = caja(i); c = [(lo[k] + hi[k]) / 2 for k in range(3)]
     nombre = n.get('name', '') + ' ' + N[raiz(i)].get('name', '')
     if hi[2] < -0.3 and not re.search(r'piscina', nombre): continue          # sótano
     if FUERA.search(nombre): continue
-    P = PATIO_Y_ESTUDIOS
-    lado = max(hi[0] - lo[0], hi[1] - lo[1])
-    if P[0] <= c[0] <= P[2] and P[1] <= c[1] <= P[3] and lado < 16:
-        quedan.add(i); motivo['zonas'] += tris(n['mesh']); continue
-    if ARQ.search(nombre) and not NO_ARQ.search(nombre) and CASA[0] <= c[0] <= CASA[2] and CASA[1] <= c[1] <= CASA[3] and c[2] > -0.5:
-        quedan.add(i); motivo['envolvente'] += tris(n['mesh'])
+    propio = n.get('name', '')
+    if HUECOS.search(propio): huecos.append(propio); continue
+    if interior_sin_uso(c, lo, hi) and (NO_ARQ.search(propio) or not ARQ.search(propio)): vaciado[propio] += tris(n['mesh']); continue
+    dentro = CASA[0] <= c[0] <= CASA[2] and CASA[1] <= c[1] <= CASA[3]
+    if not dentro and not APOYO.search(propio): continue
+    quedan.add(i); motivo['casa' if dentro else 'apoyo'] += tris(n['mesh'])
 
 quitados = collections.Counter()
 for i, n in enumerate(N):
@@ -152,6 +175,49 @@ for i in J['images']:
     if 'bufferView' in i: i['bufferView'] = bm[i['bufferView']]
 J['bufferViews'] = [BV[i] for i in sorted(bm)]
 
+# --- Fuera las notas internas del modelo: solo viajan las propiedades que el motor lee ----------------------
+PROPIAS = {'vegetation', 'gameVegetation', 'gameCategory', 'sourceName', 'name', 'rest', 'fenceCollider', 'walkableTerrain',
+           'decorative', 'poolWater', 'poolBasin', 'ripples', 'gravelMacro', 'architecture', 'textureRepeatMeters',
+           'obra', 'escaneado', 'categoria', 'mapaLuz'}
+notas = 0
+for grupo in ('nodes', 'meshes', 'materials', 'scenes', 'textures', 'images'):
+    for o in J.get(grupo, []):
+        e = o.get('extras')
+        if not isinstance(e, dict): continue
+        limpio = {k: v for k, v in e.items() if k in PROPIAS and '/Users/' not in json.dumps(v)}
+        notas += len(e) - len(limpio)
+        if limpio: o['extras'] = limpio
+        else: del o['extras']
+J.pop('extras', None)
+if isinstance(J.get('asset'), dict): J['asset'] = {k: v for k, v in J['asset'].items() if k in ('version', 'minVersion')}
+
+# --- Vistas compartidas: cada accesor se lleva solo sus bytes ------------------------------------------------
+# Lo que el tour añadió sin comprimir vive en vistas enormes compartidas por cientos de mallas: con que quedara
+# una, viajaba la vista entera (12 MB tras quitar el entorno). Cada accesor pasa a su propia vista ajustada.
+BIN = bytearray(BIN)
+TAM = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}; NUM = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT2': 4, 'MAT3': 9, 'MAT4': 16}
+viejas, nuevas, donde, partidas = J['bufferViews'], [], {}, {}
+def conserva(i):
+    if i not in donde: donde[i] = len(nuevas); nuevas.append(viejas[i])
+    return donde[i]
+for a in J['accessors']:
+    assert 'sparse' not in a, 'accesor disperso: no previsto'
+    if 'bufferView' not in a: continue
+    v = viejas[a['bufferView']]; el = TAM[a['componentType']] * NUM[a['type']]; paso = v.get('byteStride', el)
+    if 'EXT_meshopt_compression' in (v.get('extensions') or {}) or (a.get('byteOffset', 0) == 0 and paso == el and a['count'] * el == v['byteLength']):
+        a['bufferView'] = conserva(a['bufferView']); continue
+    ini = v.get('byteOffset', 0) + a.get('byteOffset', 0); k = (ini, a['count'], el, paso, v.get('target'))
+    if k not in partidas:
+        datos = BIN[ini:ini + a['count'] * el] if paso == el else b''.join(BIN[ini + j * paso:ini + j * paso + el] for j in range(a['count']))
+        while len(BIN) % 4: BIN.append(0)
+        nv = {'buffer': 0, 'byteOffset': len(BIN), 'byteLength': len(datos)}
+        if 'target' in v: nv['target'] = v['target']
+        BIN.extend(datos); partidas[k] = len(nuevas); nuevas.append(nv)
+    a['bufferView'] = partidas[k]; a.pop('byteOffset', None)
+for im in J['images']:
+    if 'bufferView' in im: im['bufferView'] = conserva(im['bufferView'])
+J['bufferViews'] = nuevas
+
 # --- Compactar el búfer 0 (los datos reales; el otro búfer es el respaldo vacío de meshopt) ------------
 nuevo = bytearray(); visto = {}
 def copia(off, ln):
@@ -185,7 +251,7 @@ gz = gzip.compress(out, 9); open(SAL + '.gz', 'wb').write(gz)
 
 inf = dict(entrada=ENT, bytes_entrada=len(raw), bytes_salida=len(out), bytes_gz=len(gz),
            nodos_con_malla=len(quedan), triangulos=dict(motivo), triangulos_total=sum(motivo.values()),
-           mallas=len(J['meshes']), materiales=len(J['materials']), texturas=len(J['textures']), imagenes=len(J['images']),
+           notas_quitadas=notas, huecos_estudio=sorted(huecos), interiores_vaciados=dict(objetos=len(vaciado), triangulos=sum(vaciado.values())), mallas=len(J['meshes']), materiales=len(J['materials']), texturas=len(J['textures']), imagenes=len(J['images']),
            quitado_mas_pesado=quitados.most_common(25))
 json.dump(inf, open(INF, 'w'), indent=1, ensure_ascii=False)
 print(json.dumps({k: v for k, v in inf.items() if k != 'quitado_mas_pesado'}, ensure_ascii=False))
