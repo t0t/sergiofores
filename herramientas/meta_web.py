@@ -8,7 +8,7 @@ m['sceneLabel'] = 'Sergio Forés · Estudio'
 m['pois'] = [
     {'name': 'Zona chill',  'pos': [3.3, -2.0, 0.02],  'look': [2.2, -2.9, 0.4]},
     {'name': 'Entrada de la galería', 'pos': [-1.6, -3.1, 0.02], 'look': [-1.1, -6.0, 1.2]},
-    {'name': 'Estudio',     'pos': [3.0, -7.2, 0.02],  'look': [3.0, -5.0, 1.2]},
+    {'name': 'Estudio',     'pos': [1.6, -5.4, 0.02],  'look': [4.6, -8.6, 1.3]},   # de cara a los cuadros, no al ventanal
 ]
 # Solo se abre la entrada de la galería; el resto de puertas de la casa quedan cerradas: Sergio (11/12/2026) no
 # quiere que el personaje entre en el salón, las habitaciones juveniles, el parking ni el estudio de Noelia.
@@ -61,8 +61,10 @@ if os.path.exists(luz):
 # debe de poder caminar más allá de la zona sur del techo». Abajo: el patio (donde está la zona chill), recortado
 # por la fachada en diagonal del salón, y su estudio. Arriba: solo la franja sur de la cubierta, la que queda
 # sobre los estudios, con medio metro de retiro del borde exterior; «hueco» es el aire sobre el patio.
+# La cubierta va en dos zonas porque el tejado no es un rectángulo: sobre el garaje (x > 6,1) empieza en y −8,0 y
+# acaba en x 11,6. Con un solo rectángulo, saltando el peto por ese lado se caía fuera de la casa.
 m['confinamiento'] = {'suelo': [{'rect': [-3.6, -4.7, 8.3, 4.6], 'diagonal': [3.55, -0.27]}, {'rect': [-2.45, -8.9, 5.9, -4.4]}],
-                      'cubierta': {'rect': [-7.5, -8.5, 13.2, -4.34]}, 'hueco': {'rect': [-3.44, -4.36, 8.14, 4.4], 'diagonal': [3.1, -0.27]}, 'alturaCubierta': 2.4}
+                      'cubierta': [{'rect': [-7.5, -8.5, 6.1, -4.34]}, {'rect': [6.1, -8.0, 11.55, -4.34]}], 'hueco': {'rect': [-3.44, -4.36, 8.14, 4.4], 'diagonal': [3.1, -0.27]}, 'alturaCubierta': 2.4}
 m['pois'].append({'name': 'Techo', 'pos': [1.5, -6.6, 2.92], 'look': [2.5, 4.0, 2.0]})
 
 # Salto: Sergio (11/12/2026) quiere subir a la cubierta de un salto. El borde del hueco del patio está a 3,2 m;

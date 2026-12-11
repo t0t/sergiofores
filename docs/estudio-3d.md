@@ -9,7 +9,7 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 ## Hasta dónde anda Sergio
 
 - Abajo: el patio (zona chill) y su estudio. El agua de la piscina se pisa: no se hunde (`estudio3d/agua-pisable.js`). Todo vidrio es pared; el salón, los dormitorios, el parking y el estudio de Noelia no se pisan.
-- Arriba: solo la franja sur del techo, la que queda sobre los estudios. Se sube de un salto contra el muro sur del patio (el salto alcanza 3,9 m; dentro, la cabeza hace tope en el techo).
+- Arriba: solo la franja sur del techo, la que queda sobre los estudios y el garaje; va en dos zonas porque el tejado no es un rectángulo, y así el borde invisible coincide con el peto también saltando. Se sube de un salto contra el muro sur del patio (el salto alcanza 3,9 m; dentro, la cabeza hace tope en el techo).
 - El borde de lo permitido es una pared invisible (`meta.confinamiento`, en `herramientas/meta_web.py`).
 
 ## Qué viaja y qué no
@@ -21,10 +21,21 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 - **Arreglo del estudio** (`herramientas/arreglo_estudio.py`, solo en la web). La sala queda con los cuadros colgados y un taburete (uno de los de la cocina del modelo) en el rincón de la butaca, que no viaja. Detrás de la cortina, en la zona húmeda: las dos mesas de ruedas que quedan de las cuatro, en fila junto a la cortina con lo que llevan encima; los cinco cuadros que estaban apoyados en el suelo, apilados contra el tabique oeste; y el rollo de lino, al pie de las bobinas. Sin lienzo ni tela en el suelo.
 - Qué viaja y qué no lo deciden las reglas de `herramientas/que_viaja.py`, las mismas para hornear la luz y para preparar la descarga.
 
+## Carga y avisos
+
+- Si el navegador no puede abrir el estudio (sin WebGL 2 o sin descompresión), la portada lo dice, no descarga nada y ofrece la web clásica. Si falla una descarga o el motor no arranca, lo dice y ofrece recargar. Lo decide un script corto en `index.html`, antes del motor.
+- Tras la portada, que es opaca, no se dibuja: solo unos fotogramas al terminar la carga, para que entrar no dé tirón.
+- Al entrar sale una vez cómo moverse (teclado o mando táctil, según el aparato). «Pulsa E para sentarte» solo sale donde E sienta de verdad.
+- Si el aparato pierde la imagen (móvil al volver de segundo plano), se avisa y la página se recarga sola.
+- La ayuda cuenta el teclado o el mando táctil según con qué se maneje. Sin pantalla completa en el navegador (iPhone), su botón no sale.
+- El estado de la carga lo oye un lector de pantalla; la barra dice su avance.
+
 ## Cámara y movimiento
 
 - **Solo primera persona:** no hay cámara detrás de Sergio ni tecla C, ni vista aérea con la tecla T.
 - **Una sola velocidad:** siempre al paso rápido; Shift no hace nada.
+- Los atajos del navegador (Cmd o Ctrl con una letra) no mueven nada en la web.
+- El lugar «Estudio» abre de cara a los cuadros.
 
 ## Luz
 
@@ -33,7 +44,7 @@ Un solo sol, del sur, a 48° sobre el horizonte (`herramientas/sol.json`). Desde
 ## De dónde sale
 
 - **Modelo:** el .blend vigente de Almadrava (`casa-almadrava-propuesta-qart.blend`), a través del tour de la casa (`/Users/a01234/CLAUDE-ESPACIO/almadrava-juego`), del que solo se lee.
-- **Recorte:** `herramientas/recortar_zonas.py` parte del modelo del tour ya arreglado y con su luz (`.trabajo/casa_luz.glb`, que deja `hornear_luz.sh` y no se guarda en git), se queda con lo de arriba, quita las notas internas del modelo y da a cada pieza sus propios datos. Después lo comprime el compresor del tour. De 2,9 millones de triángulos a 274.000.
+- **Recorte:** `herramientas/recortar_zonas.py` parte del modelo del tour ya arreglado y con su luz (`.trabajo/casa_luz.glb`, que deja `hornear_luz.sh` y no se guarda en git), se queda con lo de arriba, quita las notas internas del modelo y da a cada pieza sus propios datos. Después lo comprime el compresor del tour. De 2,9 millones de triángulos a 235.500.
 - **Metadatos:** `herramientas/meta_web.py`: lugares, sol (de `sol.json`), luz horneada, confinamiento, salto, módulos del estudio y versión de los datos (va también en las direcciones de `index.html`).
 - **Cuadros:** viajan a 768 px en el modelo; `herramientas/cuadros.py` los saca a 1.536 px y `estudio3d/cuadros.js` los cambia ya dentro, sin alargar la carga.
 - **Motor:** copia del visor del tour en `estudio3d/`. Lo propio de la web va en módulos aparte, que `game.js` carga según `meta.modulosEstudio`:
@@ -43,7 +54,7 @@ Un solo sol, del sur, a 48° sobre el horizonte (`herramientas/sol.json`). Desde
   - `agua-pisable.js`: el agua de la piscina, como suelo.
   - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
   - `cuadros.js`: cuadros a más resolución.
-- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona y una sola velocidad.
+- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona, una sola velocidad, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada.
 
 ## Actualizar tras cambiar el modelo
 
@@ -56,13 +67,16 @@ W A S D o flechas, caminar · arrastrar, mirar · Espacio, saltar · E, sentarse
 
 ## Medido el 11/12/2026
 
-- Descarga antes de entrar: unos 20 MB (modelo 12,4; Sergio 3,0; paisaje 1,8; cielo 1,4; metadatos 1,3; luz 0,4). Los cuadros finos, 5,9 MB más, llegan después.
-- 8–10 ms por fotograma en estudio, patio y techo (Apple M2 Max, 1638 × 1228). Sin medir en móvil real.
-- 520 llamadas de dibujo.
+- Descarga antes de entrar: unos 17 MB (modelo 10,5; Sergio 3,0; paisaje 1,8; cielo 1,4; luz 0,2; metadatos 0,2). Los cuadros finos, 5,6 MB más, llegan después.
+- 6–10 ms por fotograma en estudio, patio y techo (Apple M2 Max). El primer fotograma tras la carga cuesta cerca de 1 s y se da tras la portada; entrar, 10 ms. Sin medir en móvil real.
+- Entre 300 y 600 llamadas de dibujo según el sitio.
 
 ## Pendiente conocido
 
 - Materiales del estudio: techo, paredes, madera de las mesas y linos siguen con color plano o tesela repetida; el listón (`docs/referencia/estudio-liston-de-calidad.webp`) pide texturas que el modelo no tiene.
 - Luz horneada a 4 cm por texel y 8 bits: se nota al abrir la exposición dentro del estudio.
 - Por los cristales claros del patio (dormitorios, estudio de Noelia) se ven las estancias vacías.
-- Las sondas de luz de toda la casa viajan en los metadatos (1,3 MB) aunque solo se usan las del patio y el estudio.
+- Desde lo alto de un salto se ve la mitad baja de la foto del paisaje donde estaban el terreno, la calle y los vecinos, que no viajan. A pie no se nota. Devolver el terreno pegado a la casa (unos 0,7 MB) o bajar el salto en la cubierta lo decide Sergio.
+- La página no enlaza a nada (ni a `clasica.html`, salvo cuando el estudio no puede abrirse) y lleva `noindex`. Qué página es la portada del dominio y qué enlaces lleva se decide antes de publicar.
+- Móvil: sin probar en un teléfono real. Las texturas viajan sin compresión de GPU (unos 400 MB de memoria gráfica calculados); pasarlas a KTX2 está por hacer.
+- La primera vista (zona chill) no enseña la entrada de la galería, que queda detrás de las plantas.

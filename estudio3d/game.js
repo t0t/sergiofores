@@ -47,6 +47,8 @@ const canvas = $('game');
 // Con postproceso, el suavizado lo hace el búfer HDR (MSAA); ?nopost vuelve al render directo.
 const wantPost=!/[?&]nopost\b/.test(location.search);
 const renderer = new THREE.WebGLRenderer({canvas,antialias:!wantPost,powerPreference:'high-performance'});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Se ha perdido la imagen. Recargando…',60000);});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
@@ -67,7 +69,7 @@ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-27,right:27,top:25,bottom:-25,near:1,far:90});
 sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;
 scene.add(sun,sun.target);
-const sunFar=new THREE.DirectionalLight('#ffffff',0);sunFar.castShadow=true;sunFar.shadow.autoUpdate=false;scene.add(sunFar,sunFar.target);
+const sunFar=new THREE.DirectionalLight('#ffffff',0);sunFar.castShadow=true;sunFar.shadow.autoUpdate=false;scene.add(sunFar,sunFar.target);sunFar.shadow.needsUpdate=true;
 const floor=new THREE.Mesh(new THREE.CircleGeometry(180,96),new THREE.MeshStandardMaterial({color:'#a6ab8e',roughness:1}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-4.5;floor.receiveShadow=true;scene.add(floor);
 
@@ -100,7 +102,7 @@ let car=null,driving=false,carNear=false,carShadowAt=null,carReverseView=false; 
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const b2t=p=>V(p[0],p[2],-p[1]);
 
-function toast(text){$('toast').textContent=text;$('toast').classList.add('visible');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').classList.remove('visible'),2800);}
+function toast(text,ms=2800){$('toast').textContent=text;$('toast').classList.add('visible');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').classList.remove('visible'),ms);}
 // Broadphase (Sergio, 10/12/2026: «va muy lento el juego»): about 1.800 colliders and some 200 rays per step,
 // each ray tested every mesh in the scene, 20–28 ms a step. A ray that stays within BROAD_R of the last refresh
 // point tests only what lies there; doors, sliding leaves, chairs and the car are always in.
@@ -259,12 +261,12 @@ const headRay=new THREE.Raycaster(),upward=new THREE.Vector3(0,1,0);
 // «no debe poder caminar más allá de la zona sur del techo». meta.confinamiento, en metros de Blender:
 //   suelo: zonas pisables abajo (patio y estudio); cada una, un rectángulo y, si la lleva, una diagonal que la
 //          recorta por el norte (y ≤ a + b·x: la fachada del salón);
-//   cubierta: lo pisable arriba (la franja sur) · hueco: el aire sobre el patio, por donde se sube y se baja; lleva
+//   cubierta: lo pisable arriba (la franja sur), en una o varias zonas · hueco: el aire sobre el patio, por donde se sube y se baja; lleva
 //          la misma diagonal, porque la cubierta del salón vuela sobre ese triángulo y no se pisa.
 // El borde es una pared invisible, también en el aire: un paso que saldría de lo permitido no se da.
 function allowedAt(x,y,h){
   const K=meta.confinamiento,en=z=>x>=z.rect[0]&&x<=z.rect[2]&&y>=z.rect[1]&&y<=z.rect[3]&&(!z.diagonal||y<=z.diagonal[0]+z.diagonal[1]*x);
-  return h>=K.alturaCubierta?en(K.cubierta)||en(K.hueco):K.suelo.some(en);
+  return h>=K.alturaCubierta?[].concat(K.cubierta).some(en)||en(K.hueco):K.suelo.some(en);
 }
 function confine(old){
   if(!meta.confinamiento||allowedAt(player.x,-player.z,player.y))return false;
@@ -295,7 +297,7 @@ function recoverSafeGround(){
   climbMotion=climbView=null;climbBlend=0;jumpArmed=0;climbCooldown=.6;
   resetLocomotion(motion,yaw);gaitPhase=0;lastGaitDistance=0;accumulator=0;
   if(avatar)avatar.position.copy(player);
-  updateCamera(.1,true);toast('De vuelta al último apoyo seguro');
+  updateCamera(.1,true);toast('De vuelta a suelo firme');
 }
 function canStand(p){for(let i=0;i<8;i++){const a=i*Math.PI/4;const d=V(Math.cos(a),0,Math.sin(a));for(const h of [.65,1.35])if(hitsAt(V(p.x,p.y+h,p.z),d,radius+.025).length)return false;}return true;}
 function spawn(poi,silent=false){
@@ -637,6 +639,11 @@ function releaseClimb(){
   climbMotion=null;jumpArmed=0;climbCooldown=.7;vy=-.5;grounded=false;toast('Te has soltado');
 }
 function seatBoxes(){return seatBoxCache??=seatMeshes.map(mesh=>({mesh,box:new THREE.Box3().setFromObject(mesh)}));}
+const seatProbe={x:1e9,z:1e9,y:1e9,ok:false};
+function seatHere(){
+  if(Math.hypot(player.x-seatProbe.x,player.z-seatProbe.z)>.1||Math.abs(player.y-seatProbe.y)>.1)Object.assign(seatProbe,{x:player.x,z:player.z,y:player.y,ok:!!(findHangingSeat()??findLounger()??findSeat())});
+  return seatProbe.ok;
+}
 function nearbySeats(reach){
   return seatBoxes().filter(({box})=>Math.hypot(Math.max(box.min.x-player.x,0,player.x-box.max.x),Math.max(box.min.z-player.z,0,player.z-box.max.z))<reach&&box.min.y<player.y+.9&&box.max.y>player.y+.25);
 }
@@ -820,7 +827,7 @@ function updateRest(dt,input){
 // The garage Tesla: E (or Conducir) gets in beside it, E again gets out once it has stopped.
 function setupCar(root){
   const meshes=[];root.traverse(m=>{if(m.isMesh&&/coche_tesla/.test(meshName(m))&&!/pivote|cargador|conector|cable/.test(meshName(m)))meshes.push(m);});
-  if(!meshes.length){console.warn('Coche no encontrado');return;}
+  if(!meshes.length)return;   // la web no lleva coche
   car=createCar({THREE,scene,meshes,lists:[colliders,cameraColliders,groundColliders,climbTops,viewFaders],groundColliders,hitsAt});
 }
 function carCanEnter(){return !driving&&!!car&&!seat&&!climbMotion&&grounded&&car.distanceTo(player)<CAR.enterReach&&Math.abs(player.y-car.state.base)<1.3;}
@@ -1072,7 +1079,7 @@ function updateHUD(){
   if(nearCar&&!carNear)toast(matchMedia('(pointer:coarse)').matches?'Toca Conducir para subir al coche':'Pulsa E para subir al coche');
   carNear=nearCar;
   $('touchCar').classList.toggle('hidden',!(nearCar||driving));$('touchCar').textContent=driving?'Bajar':'Conducir';
-  const near=!driving&&!nearCar&&!seat&&!climbMotion&&grounded&&['stand','look'].includes(rest.state)&&!!chairDownAction&&nearbySeats(.8).length>0;
+  const near=!driving&&!nearCar&&!seat&&!climbMotion&&grounded&&['stand','look'].includes(rest.state)&&!!chairDownAction&&nearbySeats(.8).length>0&&seatHere();
   if(near&&!seatNear){const lie=loungerNear();toast(matchMedia('(pointer:coarse)').matches?(lie?'Toca Tumbarse para tumbarte':'Toca Sentarse para sentarte'):(lie?'Pulsa E para tumbarte':'Pulsa E para sentarte'));}
   seatNear=near;
   $('touchSit').classList.toggle('hidden',!(near||(seat&&rest.state!=='chairUp')));$('touchSit').textContent=seat?'Levantarse':near&&loungerNear()?'Tumbarse':'Sentarse';
@@ -1092,15 +1099,18 @@ function setRoof(value){if(openHouse!==value)sunFar.shadow.needsUpdate=true;open
 function togglePlaces(force){const open=$('menu').classList.toggle('abierto',force);$('menuBtn').setAttribute('aria-expanded',String(open));if(open)$('help').classList.add('hidden');resetKeys();if(!open)canvas.focus();}
 $('menuBtn').onclick=()=>togglePlaces();document.addEventListener('pointerdown',e=>{if($('menu').classList.contains('abierto')&&!$('menu').contains(e.target))togglePlaces(false);});
 function resetKeys(){for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0;resetLocomotion(motion);gaitPhase=0;lastGaitDistance=0;accumulator=0;}
-$('start').onclick=()=>{if(!ready)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');spawn(POIS[0],true);canvas.focus();};
+$('start').onclick=()=>{if(!ready)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');spawn(POIS[0],true);canvas.tabIndex=0;canvas.focus();
+  toast(matchMedia('(pointer:coarse)').matches?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · arrastra para mirar',7000);};
 $('cameraBtn').onclick=cameraMode;$('roofBtn').onclick=()=>setRoof(!openHouse);
 $('placesBtn').onclick=()=>{$('help').classList.add('hidden');togglePlaces();};$('closePlaces').onclick=()=>togglePlaces(false);$('placesTop')?.addEventListener('click',()=>{$('help').classList.add('hidden');togglePlaces();});
 $('resetBtn').onclick=()=>spawn(POIS[0]);
-$('helpBtn').onclick=()=>{const hidden=$('help').classList.toggle('hidden');if(!hidden){$('places').classList.add('hidden');$('placesBtn').setAttribute('aria-expanded','false');}resetKeys();if(hidden)canvas.focus();};$('closeHelp').onclick=()=>$('help').classList.add('hidden');
+$('helpBtn').onclick=()=>{const hidden=$('help').classList.toggle('hidden');if(!hidden){$('places').classList.add('hidden');$('placesBtn').setAttribute('aria-expanded','false');$('menu').classList.remove('abierto');$('closeHelp').focus();}resetKeys();if(hidden)canvas.focus();};$('closeHelp').onclick=()=>$('help').classList.add('hidden');
 $('lightBtn').onclick=()=>nextLightPreset();
 for(const id of ['cameraBtn','roofBtn','resetBtn','lightBtn','closeHelp','closePlaces'])$(id).addEventListener('click',()=>{$('help').classList.add('hidden');canvas.focus();});
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('Amplía la ventana para ver la casa a pantalla completa');}finally{canvas.focus();}};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast('Pantalla completa no disponible');}finally{canvas.focus();}};
+if(!document.documentElement.requestFullscreen)$('fullscreen').hidden=true;
 window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.code==='Escape'){$('help').classList.add('hidden');$('menu').classList.remove('abierto');$('places').classList.add('hidden');$('placesBtn').setAttribute('aria-expanded','false');resetKeys();if(playing)canvas.focus();return;}
   if(!playing||e.target.matches('input,select,textarea')||(e.code==='Space'&&e.target.matches('button')))return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
@@ -1609,8 +1619,9 @@ function configureArchitectureLighting(){
   sun.color.set('#fff8ec');sun.intensity=2.6;
   sun.shadow.normalBias=.015;sun.shadow.bias=-.00015;
 }
-function setProgress(p){p=Math.max(0,Math.min(100,p));$('progress').style.width=p.toFixed(1)+'%';const n=$('loadPct');if(n)n.textContent=Math.round(p)+' %';$('intro').style.setProperty('--carga',(p/100).toFixed(3));}
+function setProgress(p){p=Math.max(0,Math.min(100,p));$('progress').style.width=p.toFixed(1)+'%';const n=$('loadPct');if(n)n.textContent=Math.round(p)+' %';$('progress').closest('[role=progressbar]')?.setAttribute('aria-valuenow',Math.round(p));$('intro').style.setProperty('--carga',(p/100).toFixed(3));}
 async function load(){
+  window.__estudioArranca=true;if(window.__estudioFallo)return;
   try{
     const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     meta=window.__ASSETS__?.meta??await fetch(ASSETS+'house-meta.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Metadatos no disponibles');return r.json();});
@@ -1725,10 +1736,10 @@ async function load(){
     if(lightPresets.length===1){$('lightBtn').classList.add('hidden');await setLightPreset(0,true);}
     // Web de Sergio Forés (11/12/2026): «Sólo quiero la opción en primera persona». Sin cámara detrás de Sergio ni tecla C.
     if(meta.soloPrimeraPersona){firstPerson=true;$('cameraBtn').hidden=true;$('modeLabel').textContent='';}
-    $('loadStatus').textContent='Todo listo. La casa te espera.';
+    $('loadStatus').textContent='Todo listo. El estudio te espera.';window.__estudioListo=true;coverFrames=8;
     sunFar.shadow.needsUpdate=true;   // con todo cargado: la capa lejana se pinta una vez
     window.__almadrava={_car:()=>car&&{...car.state,pos:car.state.pos.toArray(),wheels:car.wheels,driving,near:carNear},_carAction:()=>carAction(),_carState:()=>car?.state,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_louvres:()=>louvres.map(L=>({name:L.mesh.name,slats:L.slats.length,angle:+L.angle.toFixed(2),array:L.mesh.geometry.attributes.position.array.constructor.name,normalized:L.mesh.geometry.attributes.position.normalized,axes:L.slats.map(s=>s.axis.toArray().map(v=>+v.toFixed(3)))})),_faders:()=>viewFaders.length,_doors:()=>doors.filter(d=>d.sectional||d.sliding||/escalera_sur/.test(d.mesh.name)).map(d=>({name:d.mesh.name,travel:d.sectional?.travel??d.sliding?.travel,open:d.mesh.userData.doorOpen,opacity:+d.material.opacity.toFixed(2),center:d.center.toArray().map(v=>+v.toFixed(2)),world:d.mesh.getWorldPosition(V()).toArray().map(v=>+v.toFixed(2)),visible:d.mesh.visible,parent:d.mesh.parent?.name,type:d.mesh.type})),lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,climbing:climbView?.phase??null,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
-  }catch(error){console.error(error);$('loadStatus').textContent='No se ha podido cargar el estudio. Recarga la página para volver a intentarlo.';$('start').textContent='Recargar';$('start').disabled=false;$('start').onclick=()=>location.reload();}
+  }catch(error){console.error(error);window.__sinEstudio('No se ha podido cargar el estudio');}
 }
 // Still water at rest; it moves only while Sergio is in it and settles a few seconds after he leaves (Sergio, 05/12).
 function updatePoolWater(dt){
@@ -1744,8 +1755,10 @@ function updatePoolWater(dt){
     if(material.userData.poolWater===true&&material.normalMap)material.normalMap.offset.set((time*.006)%1,(time*.003)%1);
   }
 }
+let coverFrames=0;
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-lastFrame)/1000,MAX_FRAME_TIME);lastFrame=now;elapsed+=dt;
   if(document.hidden)return;
+  if(!playing){if(!ready||coverFrames<=0)return;coverFrames--;}
   accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);cullSmallPieces(dt);updateLouvres(dt);updatePoolWater(dt);photographicEnvironment?.update(camera);updateSunShadow();updateBakedAmbient(dt);renderMirror();if(post)post.render();else renderer.render(scene,camera);
   if(playing&&now-lastHUD>200){updateHUD();lastHUD=now;}frame++;
 }load();requestAnimationFrame(animate);

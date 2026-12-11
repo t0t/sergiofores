@@ -12,7 +12,9 @@ import re
 # norte, que no se ve desde ningún sitio al que se llega.
 CASA = (-8.2, -9.3, 13.9, 10.0)                    # huella de la casa
 APOYO = re.compile(r'^(suelo_meseta_casa|plataforma_aplanamiento|solera_acceso_exterior)', re.I)
-FUERA = re.compile(r'coche_tesla|escalera_sotano|relleno_bajo_|^calle_|^terreno_|^valla_|^pino_|^seto_|^placas?_solar', re.I)
+# La enredadera del garaje nace en el terreno, que no viaja: sin esta regla quedaban tres matas sueltas en lo alto.
+FUERA = re.compile(r'coche_tesla|escalera_sotano|relleno_bajo_|^calle_|^terreno_|^valla_|^pino_|^seto_|^placas?_solar'
+                   r'|^sotano_|dintel_instalaciones|enredadera_fachada_sur_garaje', re.I)
 # Huecos del estudio (Sergio, 11/12/2026): «quita los marcos negros de los ventanales del estudio y también los
 # cristales, los únicos 2 cristales serán los de la entrada a los estudios». El ventanal al patio, la rendija alta
 # del sur y la de la pica quedan como huecos limpios en el muro. De la entrada se va la perfilería; su vidrio
@@ -45,7 +47,8 @@ def destino(propio, raiz, lo, hi):
     if hi[2] < -0.3 and not re.search(r'piscina', nombre): return 'sotano'
     if FUERA.search(nombre): return 'fuera'
     if HUECOS.search(propio): return 'hueco'
-    if interior_sin_uso(c, lo, hi) and (NO_ARQ.search(propio) or not ARQ.search(propio)): return 'vaciado'
+    # El mueble manda sobre sus piezas: lo que cuelga de un mueble se va con él aunque su nombre suene a obra.
+    if interior_sin_uso(c, lo, hi) and (NO_ARQ.search(nombre) or not ARQ.search(propio)): return 'vaciado'
     dentro = CASA[0] <= c[0] <= CASA[2] and CASA[1] <= c[1] <= CASA[3]
     if not dentro and not APOYO.search(propio): return 'lejos'
     return 'casa' if dentro else 'apoyo'
