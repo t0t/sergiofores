@@ -27,7 +27,7 @@ m['lightmap']['zonas'] = [{'rect': [-2.45, -8.95, 5.9, -4.45], 'adaptation': 0.8
 m['reflections'] = {**(m.get('reflections') or {}), 'zones': [{'name': 'interior', 'place': 'Estudio'}, {'name': 'patio', 'place': 'Zona chill'}]}
 # Fuera las notas internas: no viajan en una web.
 def sin_notas(o):
-    if isinstance(o, dict): return {k: sin_notas(v) for k, v in o.items() if not k.lower().startswith(('nota', 'cita', 'fuente', 'source'))}
+    if isinstance(o, dict): return {k: sin_notas(v) for k, v in o.items() if not (k.lower().startswith(('nota', 'cita', 'fuente', 'source')) or k.lower().endswith('note'))}
     if isinstance(o, list): return [sin_notas(v) for v in o]
     return o
 for k in ('sourceFile', 'sourceCopy', 'sourceSHA256', 'sourceBytes', 'architectureSourceBlend', 'actualizacionDesdeBlend', 'optimization'): m.pop(k, None)
