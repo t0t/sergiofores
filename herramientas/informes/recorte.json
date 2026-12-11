@@ -1,0 +1,118 @@
+{
+ "entrada": "/Users/a01234/CLAUDE-ESPACIO/almadrava-juego/dist/assets/house.glb",
+ "bytes_entrada": 87930128,
+ "bytes_salida": 28716908,
+ "bytes_gz": 16607183,
+ "nodos_con_malla": 588,
+ "triangulos": {
+  "envolvente": 37998,
+  "zonas": 315249
+ },
+ "triangulos_total": 353247,
+ "mallas": 365,
+ "materiales": 119,
+ "texturas": 89,
+ "imagenes": 89,
+ "quitado_mas_pesado": [
+  [
+   "GIRO_NORTE_QART",
+   2282685
+  ],
+  [
+   "despensa_pasillo",
+   42590
+  ],
+  [
+   "estante_wc_superior_bano_principal",
+   19804
+  ],
+  [
+   "MOVER_isla",
+   18267
+  ],
+  [
+   "lavadora_lavanderia",
+   15266
+  ],
+  [
+   "cama_doble_roble_dormitorio_principal",
+   11656
+  ],
+  [
+   "panel_pladur_lavabo_L",
+   11290
+  ],
+  [
+   "MOVER_mueble_salon_tv",
+   8663
+  ],
+  [
+   "enredadera_fachada_sur_garaje",
+   7892
+  ],
+  [
+   "mampara_pladur_ducha_bano_pasillo",
+   7669
+  ],
+  [
+   "coche_tesla",
+   7517
+  ],
+  [
+   "jardin_ventanal_distribuidor_oeste",
+   6354
+  ],
+  [
+   "cordyline_red_star_jardin_este",
+   6000
+  ],
+  [
+   "cordyline_red_star_jardin_este.001",
+   6000
+  ],
+  [
+   "strelitzia_nicolai_patio_bano_principal",
+   5999
+  ],
+  [
+   "strelitzia_nicolai_patio_servicio",
+   5999
+  ],
+  [
+   "cama_teo",
+   5977
+  ],
+  [
+   "mesa_comedor",
+   5504
+  ],
+  [
+   "cama_otto",
+   5185
+  ],
+  [
+   "terreno_natural_retranqueos_sur_oeste_qart",
+   4500
+  ],
+  [
+   "modulo_corredero_limpieza_lavanderia",
+   3448
+  ],
+  [
+   "armario_multiusos_bano",
+   3318
+  ],
+  [
+   "plato_ducha",
+   2376
+  ],
+  [
+   "silla_otto",
+   2308
+  ],
+  [
+   "silla_teo",
+   2308
+  ]
+ ]
+}

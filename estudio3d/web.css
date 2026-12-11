@@ -1,0 +1,14 @@
+/* Capa de la web sobre el estilo del tour: la entrada sigue la portada de sergiofores.es
+   (fondo claro, Montserrat 500, nombre en mayúsculas con el interletrado de display). */
+[hidden]{display:none!important}
+body{font-family:'Montserrat',var(--font-primary);background:var(--color-bg,#f0f0f0)}
+.intro{background:var(--color-bg,#f0f0f0);color:var(--color-fg,#111);backdrop-filter:none;display:grid;place-items:center;padding:var(--gap,2rem)}
+.intro::before,.intro::after{content:none}
+.intro-content{display:flex;flex-direction:column;align-items:center;gap:var(--ritmo-3,3.5rem);text-align:center;max-width:none;margin:0}
+.intro h1{margin:0;padding-left:var(--letter-spacing-display,.35em);font-family:'Montserrat',var(--font-primary);font-weight:var(--font-weight-bold,700);font-size:clamp(1.25rem,7vw,3rem);white-space:nowrap;line-height:var(--line-height-display,1.1);letter-spacing:var(--letter-spacing-display,.35em);text-transform:uppercase;color:inherit}
+.intro .primary{font-family:inherit;font-weight:500;font-size:var(--text-interfaz,.8125rem);letter-spacing:var(--letter-spacing-caps,.1em);text-transform:uppercase;color:var(--color-fg,#111);background:none;border:1px solid currentColor;border-radius:0;padding:.9em 2.2em;box-shadow:none}
+.intro .primary:hover:not(:disabled){background:var(--color-fg,#111);color:var(--color-bg,#f0f0f0);transform:none}
+.intro .primary:disabled{border-color:transparent;opacity:.6}
+.tour-active .map-panel,.map-panel{display:none!important}
+.panel,.toast,.top-actions button{font-family:'Montserrat',var(--font-primary)}
+@media(min-width:48em){.intro h1{font-size:var(--font-size-display)}}

@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Recorta el glb del tour de Almadrava a lo que enseña la web: el patio (zona chill con la paella y
+entrada a la galería) y el estudio de Sergio, más la envolvente de la casa para que el patio quede cerrado.
+
+Trabaja sobre el JSON del glb, sin descodificar mallas ni texturas: quita la malla de los nodos que no
+entran, descarta lo que ya nadie usa y compacta el búfer. La compresión meshopt, los UV de la luz horneada
+y los nombres de los nodos quedan intactos.
+
+Uso: recortar_zonas.py entrada.glb salida.glb informe.json
+"""
+import sys, json, struct, re, gzip, collections
+
+ENT, SAL, INF = sys.argv[1:4]
+
+# --- Zonas, en coordenadas de Blender (x, y, z) en metros ---------------------------------------------
+PATIO_Y_ESTUDIOS = (-3.75, -8.96, 8.45, 4.45)      # x0, y0, x1, y1: patio entero + ala de estudios
+CASA = (-8.2, -9.3, 13.9, 10.0)                    # huella de la casa
+ARQ = re.compile(r'muro|fachada|tabique|solera|techo|cubierta|peto|ventanal|jamba|marco|montante|machon|antepecho|'
+                 r'suelo|vaso|agua|borde|fondo|dintel|pilar|corredera|puerta|hoja|visera|lama|brisol|umbral|'
+                 r'pavimento|forjado|losa|alero|remate|albardilla|vierteaguas|zocalo|celosia|guia_', re.I)
+NO_ARQ = re.compile(r'^(mueble|MOVER_|silla|pica_|armario|mesa|lampara|foco|estanter|cortina|varilla|sofa|cama)|'
+                    r'mata_|matorral|planta_|enredadera|canas|olivo|pino|arbol|cesped|hierba|grass|coche|tesla', re.I)
+FUERA = re.compile(r'coche_tesla|paisaje_mdt|escalera_sotano', re.I)
+
+# --- Lectura ------------------------------------------------------------------------------------------
+raw = open(ENT, 'rb').read()
+assert raw[:4] == b'glTF'
+jl = struct.unpack_from('<I', raw, 12)[0]
+J = json.loads(raw[20:20 + jl])
+bo = 20 + jl
+bl = struct.unpack_from('<I', raw, bo)[0]
+BIN = raw[bo + 8: bo + 8 + bl]
+N, M, A, BV = J['nodes'], J['meshes'], J['accessors'], J['bufferViews']
+assert not J.get('skins') and not J.get('animations'), 'escena con huesos o animación: no previsto'
+
+padre = {c: i for i, n in enumerate(N) for c in n.get('children', [])}
+
+def mat4(n):
+    if 'matrix' in n:
+        m = n['matrix']; return [[m[c * 4 + r] for c in range(4)] for r in range(4)]
+    x, y, z, w = n.get('rotation', [0, 0, 0, 1]); sx, sy, sz = n.get('scale', [1, 1, 1]); t = n.get('translation', [0, 0, 0])
+    r = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+         [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+         [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+    return [[r[0][0] * sx, r[0][1] * sy, r[0][2] * sz, t[0]], [r[1][0] * sx, r[1][1] * sy, r[1][2] * sz, t[1]],
+            [r[2][0] * sx, r[2][1] * sy, r[2][2] * sz, t[2]], [0, 0, 0, 1]]
+
+def mul(a, b): return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
+_w = {}
+def mundo(i):
+    if i not in _w: _w[i] = mul(mundo(padre[i]), mat4(N[i])) if i in padre else mat4(N[i])
+    return _w[i]
+
+def caja(i):
+    """Caja del nodo en coordenadas de Blender (x, -z, y de glTF)."""
+    W = mundo(i); lo = [1e9] * 3; hi = [-1e9] * 3
+    for p in M[N[i]['mesh']]['primitives']:
+        a = A[p['attributes']['POSITION']]
+        for cx in (a['min'][0], a['max'][0]):
+            for cy in (a['min'][1], a['max'][1]):
+                for cz in (a['min'][2], a['max'][2]):
+                    g = [W[r][0] * cx + W[r][1] * cy + W[r][2] * cz + W[r][3] for r in range(3)]
+                    b = (g[0], -g[2], g[1])
+                    for k in range(3): lo[k] = min(lo[k], b[k]); hi[k] = max(hi[k], b[k])
+    return lo, hi
+
+def raiz(i):
+    while i in padre: i = padre[i]
+    return i
+
+def tris(mi): return sum((A[p['indices']]['count'] if 'indices' in p else A[p['attributes']['POSITION']]['count']) // 3 for p in M[mi]['primitives'])
+
+# --- Qué se queda -------------------------------------------------------------------------------------
+quedan, motivo = set(), collections.Counter()
+for i, n in enumerate(N):
+    if 'mesh' not in n: continue
+    lo, hi = caja(i); c = [(lo[k] + hi[k]) / 2 for k in range(3)]
+    nombre = n.get('name', '') + ' ' + N[raiz(i)].get('name', '')
+    if hi[2] < -0.3 and not re.search(r'piscina', nombre): continue          # sótano
+    if FUERA.search(nombre): continue
+    P = PATIO_Y_ESTUDIOS
+    lado = max(hi[0] - lo[0], hi[1] - lo[1])
+    if P[0] <= c[0] <= P[2] and P[1] <= c[1] <= P[3] and lado < 16:
+        quedan.add(i); motivo['zonas'] += tris(n['mesh']); continue
+    if ARQ.search(nombre) and not NO_ARQ.search(nombre) and CASA[0] <= c[0] <= CASA[2] and CASA[1] <= c[1] <= CASA[3] and c[2] > -0.5:
+        quedan.add(i); motivo['envolvente'] += tris(n['mesh'])
+
+quitados = collections.Counter()
+for i, n in enumerate(N):
+    if 'mesh' in n and i not in quedan:
+        quitados[N[raiz(i)].get('name', '')] += tris(n['mesh']); del n['mesh']
+
+# --- Descartar lo que ya nadie usa y renumerar ----------------------------------------------------------
+def renum(usados): return {old: new for new, old in enumerate(sorted(usados))}
+
+mm = renum({n['mesh'] for n in N if 'mesh' in n})
+for n in N:
+    if 'mesh' in n: n['mesh'] = mm[n['mesh']]
+J['meshes'] = [M[i] for i in sorted(mm)]
+
+usa_mat, usa_acc = set(), set()
+for m in J['meshes']:
+    for p in m['primitives']:
+        usa_acc.update(p['attributes'].values())
+        if 'indices' in p: usa_acc.add(p['indices'])
+        if 'material' in p: usa_mat.add(p['material'])
+        for t in p.get('targets', []): usa_acc.update(t.values())
+ma = renum(usa_mat); ac = renum(usa_acc)
+for m in J['meshes']:
+    for p in m['primitives']:
+        p['attributes'] = {k: ac[v] for k, v in p['attributes'].items()}
+        if 'indices' in p: p['indices'] = ac[p['indices']]
+        if 'material' in p: p['material'] = ma[p['material']]
+        if 'targets' in p: p['targets'] = [{k: ac[v] for k, v in t.items()} for t in p['targets']]
+J['accessors'] = [A[i] for i in sorted(ac)]
+J['materials'] = [J['materials'][i] for i in sorted(ma)]
+
+def texturas(o, fn):
+    """Aplica fn a cada referencia de textura ({'index': n}) dentro de un material, extensiones incluidas."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if isinstance(v, dict) and 'index' in v and k.lower().endswith('texture'): v['index'] = fn(v['index'])
+            else: texturas(v, fn)
+    elif isinstance(o, list):
+        for v in o: texturas(v, fn)
+
+usa_tex = set(); texturas(J['materials'], lambda t: (usa_tex.add(t), t)[1])
+tx = renum(usa_tex); texturas(J['materials'], lambda t: tx[t])
+T = J.get('textures', []); J['textures'] = [T[i] for i in sorted(tx)]
+
+def fuentes(t):
+    yield t, 'source'
+    for e in (t.get('extensions') or {}).values():
+        if isinstance(e, dict) and 'source' in e: yield e, 'source'
+usa_img = {d[k] for t in J['textures'] for d, k in fuentes(t) if k in d}
+usa_smp = {t['sampler'] for t in J['textures'] if 'sampler' in t}
+im = renum(usa_img); sm = renum(usa_smp)
+for t in J['textures']:
+    for d, k in fuentes(t):
+        if k in d: d[k] = im[d[k]]
+    if 'sampler' in t: t['sampler'] = sm[t['sampler']]
+I = J.get('images', []); J['images'] = [I[i] for i in sorted(im)]
+if 'samplers' in J: J['samplers'] = [J['samplers'][i] for i in sorted(sm)]
+
+usa_bv = {a['bufferView'] for a in J['accessors'] if 'bufferView' in a} | {i['bufferView'] for i in J['images'] if 'bufferView' in i}
+for a in J['accessors']:
+    assert 'sparse' not in a, 'accessor disperso: no previsto'
+bm = renum(usa_bv)
+for a in J['accessors']:
+    if 'bufferView' in a: a['bufferView'] = bm[a['bufferView']]
+for i in J['images']:
+    if 'bufferView' in i: i['bufferView'] = bm[i['bufferView']]
+J['bufferViews'] = [BV[i] for i in sorted(bm)]
+
+# --- Compactar el búfer 0 (los datos reales; el otro búfer es el respaldo vacío de meshopt) ------------
+nuevo = bytearray(); visto = {}
+def copia(off, ln):
+    k = (off, ln)
+    if k not in visto:
+        while len(nuevo) % 4: nuevo.append(0)
+        visto[k] = len(nuevo); nuevo.extend(BIN[off:off + ln])
+    return visto[k]
+for v in J['bufferViews']:
+    e = (v.get('extensions') or {}).get('EXT_meshopt_compression')
+    if e:
+        assert e['buffer'] == 0
+        e['byteOffset'] = copia(e.get('byteOffset', 0), e['byteLength'])
+    else:
+        assert v['buffer'] == 0, 'vista sin comprimir fuera del búfer 0'
+        v['byteOffset'] = copia(v.get('byteOffset', 0), v['byteLength'])
+while len(nuevo) % 4: nuevo.append(0)
+J['buffers'][0]['byteLength'] = len(nuevo)
+# El respaldo de meshopt solo declara tamaño: basta con que cubra la vista más lejana.
+for bi, b in enumerate(J['buffers']):
+    if bi == 0: continue
+    fin = max([v.get('byteOffset', 0) + v['byteLength'] for v in J['bufferViews'] if v['buffer'] == bi] or [0])
+    assert fin <= b['byteLength']
+
+# --- Escritura ----------------------------------------------------------------------------------------
+js = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode()
+js += b' ' * (-len(js) % 4)
+out = b'glTF' + struct.pack('<II', 2, 28 + len(js) + len(nuevo)) + struct.pack('<I', len(js)) + b'JSON' + js + struct.pack('<I', len(nuevo)) + b'BIN\x00' + bytes(nuevo)
+open(SAL, 'wb').write(out)
+gz = gzip.compress(out, 9); open(SAL + '.gz', 'wb').write(gz)
+
+inf = dict(entrada=ENT, bytes_entrada=len(raw), bytes_salida=len(out), bytes_gz=len(gz),
+           nodos_con_malla=len(quedan), triangulos=dict(motivo), triangulos_total=sum(motivo.values()),
+           mallas=len(J['meshes']), materiales=len(J['materials']), texturas=len(J['textures']), imagenes=len(J['images']),
+           quitado_mas_pesado=quitados.most_common(25))
+json.dump(inf, open(INF, 'w'), indent=1, ensure_ascii=False)
+print(json.dumps({k: v for k, v in inf.items() if k != 'quitado_mas_pesado'}, ensure_ascii=False))
