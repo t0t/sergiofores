@@ -13,14 +13,16 @@ import re
 CASA = (-8.2, -9.3, 13.9, 10.0)                    # huella de la casa
 APOYO = re.compile(r'^(suelo_meseta_casa|plataforma_aplanamiento|solera_acceso_exterior)', re.I)
 # La enredadera del garaje nace en el terreno, que no viaja: sin esta regla quedaban tres matas sueltas en lo alto.
-FUERA = re.compile(r'coche_tesla|escalera_sotano|relleno_bajo_|^calle_|^terreno_|^valla_|^pino_|^seto_|^placas?_solar'
+# El relleno de tierra al pie de la celosía del ventanal sur es terreno: sin el resto quedaba una losa de campo en el aire.
+FUERA = re.compile(r'coche_tesla|escalera_sotano|relleno_bajo_|^relleno_terreno_|^calle_|^terreno_|^valla_|^pino_|^seto_|^placas?_solar'
                    r'|^sotano_|dintel_instalaciones|enredadera_fachada_sur_garaje', re.I)
 # Huecos del estudio (Sergio, 11/12/2026): «quita los marcos negros de los ventanales del estudio y también los
-# cristales, los únicos 2 cristales serán los de la entrada a los estudios». El ventanal al patio, la rendija alta
-# del sur y la de la pica quedan como huecos limpios en el muro. De la entrada se va la perfilería; su vidrio
-# viaja porque estudio3d/entrada-galeria.js toma de él el material de las dos hojas.
-HUECOS = re.compile(r'^(?:(?:ventanal|jamba_ventanal|marco_(?:inferior|superior)_ventanal|montante_ventanal|travesano_seguridad_ventanal)'
-                    r'_(?:estudio_patio|horizontal_estudio_sergio|horizontal_pica)'
+# cristales, los únicos 2 cristales serán los de la entrada a los estudios». El ventanal al patio (sobre su
+# antepecho) y el ventanal grande del sur quedan como huecos limpios en el muro; del sur viaja la celosía de
+# cortén, que no es marco ni vidrio. De la entrada se va la perfilería fija; sus dos hojas viajan porque
+# estudio3d/entrada-galeria.js toma de ellas el material del vidrio.
+HUECOS = re.compile(r'^(?:(?:ventanal|jamba_ventanal|marco_(?:inferior|superior)_ventanal|montante_ventanal|travesano_seguridad_ventanal)_estudio_patio'
+                    r'|ventanal_sur_estudio_sergio'
                     r'|(?:jamba_ventanal|marco_(?:inferior|superior)_ventanal|montante_ventanal)_estudio_oeste_patio)(?:_\d+)?$', re.I)
 # Ala norte (salón, comedor, cocina y servicios): «elimina en la web los muebles del salón, recuerda que toda esa
 # parte no se usará en la web» (Sergio, 11/12/2026). Queda la arquitectura; sus cristales van tintados en negro

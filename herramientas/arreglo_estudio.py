@@ -1,17 +1,18 @@
 """Arreglo del estudio para la web, sobre el modelo del tour (del que solo se lee) y antes de hornear la luz.
 
-Sergio, 11/12/2026: «reemplaza el sofá stressless por un taburete y quita los papeles o lienzos que hay sobre el
-suelo, mueve y coloca los cuadros que no están colgados dentro de la zona húmeda. Elimina las mesas de ruedas que
-estén repetidas, con una o dos mesas con sus elementos de pintura […] es suficiente».
+El estudio viene del .blend tal como Sergio lo deja; aquí solo quedan las órdenes suyas para la web que el modelo
+no recoge (11/12/2026):
 
-- Butaca fuera; en su rincón, uno de los taburetes de la cocina (pieza del propio modelo; la cocina no viaja).
-- Fuera el lienzo en proceso y la tela de protección del suelo. El rollo de lino pasa al cuarto de las bobinas.
-- Los cinco cuadros apoyados en el suelo pasan a la zona húmeda, en una pila apoyada en el tabique oeste.
-- De las cuatro mesas de ruedas quedan dos, con todo lo que llevan encima. «Mueve las mesas a la sala húmeda detrás
-  de la cortina» (Sergio, 11/12/2026): van juntas, en fila a lo largo de la cortina, con el frente al pasillo.
-- La cortina de la zona húmeda queda corrida de punta a punta de su barra.
+- «Elimina las mesas de ruedas que estén repetidas, con una o dos mesas con sus elementos de pintura […] es
+  suficiente» y «mueve las mesas a la sala húmeda detrás de la cortina»: de las cuatro quedan dos, con todo lo que
+  llevan encima, juntas y en fila a lo largo de la cortina, con el frente al pasillo.
+- «Corre las cortinas de la zona húmeda de mi estudio»: la cortina queda corrida de punta a punta de su barra.
 - Al final se quita todo lo que la web no enseña (herramientas/que_viaja.py), para que al hornear la luz no dé
   sombra ni rebote lo que luego no está.
+Lo demás que hacía este arreglo ya está en el modelo desde la tarde del 11/12 y se toma de él: el suelo sin telas ni
+lienzos, los cuadros colgados (la pila de lienzos bajó al almacén del sótano), el rollo de lino al pie del tabique de
+las bobinas y la butaca, que vuelve a la web en crema con pegotes de óleo y con su bandeja y el portátil (antes la
+sustituía un taburete de la cocina).
 Solo cambia nodos (se quita la malla o se recoloca); los índices de nodo no se mueven. Coordenadas de Blender.
 Uso: python3 herramientas/arreglo_estudio.py casa.glb salida.glb informe.json
 """
@@ -80,18 +81,8 @@ def mover(ids, T):   # T: 4x4 en Blender, sobre la pose actual. Un hijo de otra 
 
 def tras(v): m = np.eye(4); m[:3, 3] = v; return m
 def giro(R, c): m = np.eye(4); m[:3, :3] = R; m[:3, 3] = np.asarray(c) - R @ np.asarray(c); return m
-def marco(i):   # cara pintada: normal hacia fuera, «arriba» dentro del plano
-    n = np.zeros(3)
-    for P, I, mat in puntos(i):
-        if mat.startswith('cuadro_cc_'): n += np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]).sum(0)
-    assert np.linalg.norm(n) > .5, N[i].get('name'); n /= np.linalg.norm(n)
-    if np.linalg.det((C @ mundo(i))[:3, :3]) < 0: n = -n
-    u = np.array([0, 0, 1.]) - n[2] * n; u /= np.linalg.norm(u); return np.c_[n, u, np.cross(n, u)]
 
-# 1. Butaca y telas del suelo.
-for nombre in ('butaca_stressless_estudio_sergio', 'lienzo_lino_en_proceso_estudio_sergio', 'tela_proteccion_suelo_estudio_sergio'): quitar(uno(nombre), 'suelo despejado')
-
-# 2. Mesas de ruedas: se van la 02 y la 04 con lo que llevan; la 01 y la 03 (con el portátil) pasan a la zona húmeda.
+# 1. Mesas de ruedas: se van la 02 y la 04 con lo que llevan; la 01 y la 03 (con el portátil) pasan a la zona húmeda.
 def encima(m):
     lo, hi = cajas[m]; centro = lambda k: (cajas[k][0][:2] + cajas[k][1][:2]) / 2
     return [k for k in con_malla if k != m and 'mesh' in N[k] and (lo[:2] <= centro(k)).all() and (centro(k) <= hi[:2]).all()
@@ -101,45 +92,24 @@ for nombre in ('mesa_trabajo_estudio_sergio_02', 'mesa_trabajo_estudio_sergio_04
     for k in [m] + encima(m): quitar(k, nombre)
 MESAS = [k for n in ('mesa_trabajo_estudio_sergio_01', 'mesa_trabajo_estudio_sergio_03') for k in [uno(n)] + encima(uno(n))]
 
-# 3. Cuadros apoyados en el suelo -> zona húmeda (x −2,24…0,17; y −8,77…−5,75), en pila contra el tabique oeste,
-#    entre la pica y el cuarto de bobinas. La pila de cuatro gira un cuarto de vuelta tal cual estaba.
 Rz = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1.]])   # −90° sobre la vertical: lo que miraba al sur mira al oeste
-PILA = [uno(n) for n in ('cuadro60_serie3_b_fachada_sergio_f3c2', 'cuadro60_lienzo_gris_rosa_fachada_sergio_f1c2', 'cuadro60_tela_amarillo_verde_fachada_sergio_f2c2', 'cuadro60_emuna_fachada_sergio_f2c1')]
-lo = np.min([cajas[i][0] for i in PILA], 0); hi = np.max([cajas[i][1] for i in PILA], 0); c = (lo + hi) / 2
-medio_x = (hi[1] - lo[1]) / 2                                            # tras el giro, el fondo de la pila queda en x
-T = tras([-2.185 + medio_x - c[0], -7.20 - c[1], 0]) @ giro(Rz, c)
-mover(PILA, T)
-# El quinto (estaba de pie contra el muro este) se suma a la pila, el de fuera, con la misma inclinación.
-fuera = max(PILA, key=lambda i: cajas[i][1][0]); q = uno('cuadro60_oleo_azul_violeta_fachada_sergio_f2c3')
-F5, Ft = marco(q), marco(fuera); R = Ft @ F5.T
-cq = sum(cajas[q]) / 2; cf = sum(cajas[fuera]) / 2
-mover(q, tras(cf + [.05 / Ft[0, 0], .06, 0] - cq) @ giro(R, cq))
-mover(q, tras(Ft[:, 1] * (-cajas[q][0][2] / Ft[2, 1])))                 # hasta tocar el suelo, sin salir de su plano
 
-# 4. Rollo de lino: al pie del tabique de las bobinas.
-r = uno('rollo_lino_crudo_estudio_sergio'); lo, hi = cajas[r]
-mover(r, tras([-1.25 - (lo[0] + hi[0]) / 2, -5.80 - hi[1], 0]))
-
-# 5. Taburete en el rincón de la butaca.
-t = uno('taburete_cocina_1'); lo, hi = cajas[t]
-mover(t, tras([5.02 - (lo[0] + hi[0]) / 2, -7.92 - (lo[1] + hi[1]) / 2, -lo[2]]))
-
-# 6. Las dos mesas, a la zona húmeda: en fila de norte a sur junto a la cortina (x 0,17), con el frente al oeste.
-#    Quedan entre la pica (x hasta −0,99) y la cortina, y entre el rollo de lino (y −6,11) y el muro sur.
+# 2. Las dos mesas, a la zona húmeda: en fila de norte a sur junto a la cortina (x 0,17), con el frente al oeste.
+#    Quedan entre la pica (x hasta −0,99) y la cortina, y entre el rollo de lino (y −6,07) y el muro sur, bajo los cuadros colgados en él.
 lo = np.min([cajas[i][0] for i in MESAS], 0); hi = np.max([cajas[i][1] for i in MESAS], 0); c = (lo + hi) / 2
 T = tras([-0.405 - c[0], -7.27 - c[1], 0]) @ giro(Rz, c)
 mover(MESAS, T)
 lo = np.min([cajas[i][0] for i in MESAS], 0); hi = np.max([cajas[i][1] for i in MESAS], 0)
 assert lo[0] > -0.99 and hi[0] < 0.16 and hi[1] < -6.12 and lo[1] > -8.75, (lo, hi)
 
-# 7. Cortina de la zona húmeda, corrida («corre las cortinas de la zona húmeda de mi estudio», Sergio, 11/12/2026):
+# 3. Cortina de la zona húmeda, corrida («corre las cortinas de la zona húmeda de mi estudio», Sergio, 11/12/2026):
 #    en el modelo está recogida en el extremo sur de su barra; se extiende a lo largo de toda ella. El extremo sur no se mueve.
 co, ba = uno('cortina_lino_crudo_manchada_cuarto_bobinas'), uno('varilla_cortina_cuarto_bobinas')
 sur = cajas[co][0][1]; k = (cajas[ba][1][1] - .02 - sur) / (cajas[co][1][1] - sur)
 E = np.diag([1, k, 1, 1.]); E[1, 3] = sur - k * sur
 mover(co, E)
 
-# 8. Lo que la web no enseña, fuera también del horneado.
+# 4. Lo que la web no enseña, fuera también del horneado.
 raiz = lambda i: raiz(padre[i]) if i in padre else i
 fuera = {}
 for i in con_malla:

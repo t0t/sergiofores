@@ -34,10 +34,11 @@ for k in ('sourceFile', 'sourceCopy', 'sourceSHA256', 'sourceBytes', 'architectu
 m = sin_notas(m)
 # Sol (Sergio, 11/12/2026): «con un tipo de luz solar exterior es suficiente» y, después de probarlo del norte,
 # «la luz la quiero desde el sur». Una sola luz, sin horas. Sus datos viven en herramientas/sol.json, de donde los
-# toma también el horneado (herramientas/hornear_luz.sh). Sur exacto, a 48°: desde el sur no hay altura que meta
-# sol directo en el estudio (herramientas/medir_sol.py: como mucho 1,6 m² con el sol a menos de 10°), así que la
-# sala queda con luz de norte, la del ventanal; 48° es la altura del sol que trae pintado el cielo HDR (mediodía
-# de equinoccio), con lo que sol y cielo coinciden y el patio queda soleado salvo los 3 m junto al estudio.
+# toma también el horneado (herramientas/hornear_luz.sh). Sur exacto, a 48°: es la altura del sol que trae pintado
+# el cielo HDR (mediodía de equinoccio), con lo que sol y cielo coinciden y el patio queda soleado salvo los 3 m
+# junto al estudio. Desde la tarde del 11/12 el estudio tiene un ventanal al sur con celosía de cortén: por él entra
+# sol directo (herramientas/medir_sol.py: 1,7 m² entre suelo y pared a 48°); el resto de la sala sigue con la luz
+# de norte del ventanal al patio.
 # Dirección en ejes de three.js (x, arriba, −y de Blender). El cielo gira con el sol: giro = acimut − el del sol del HDR.
 import math
 _s = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sol.json')))

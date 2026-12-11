@@ -692,15 +692,16 @@ function findSeat(){
 // balancearse un poco»). The height map cannot read a closed shell, so the seat is placed from the chair itself:
 // pelvis a little behind the centre, facing the opening (local +X), on the inner bottom. Seated, the chair, its
 // chain and Sergio rock gently about the hook.
-const HANGING_SEATS=[{name:'silla_huevo_mimbre_patio',hook:'argolla_silla_huevo_mimbre_patio',open:[1,0,0],back:0,swing:4,period:3.6}];   // back 0 (10/12): pelvis on the flat of the cushion, his back in the shell
+const HANGING_SEATS=[{name:'silla_huevo_mimbre_patio',hook:'argolla_silla_huevo_mimbre_patio',open:[1,0,0],back:0,swing:4,period:3.6},
+  {name:'silla_huevo_mimbre_patio_02',hook:'argolla_silla_huevo_mimbre_patio_02',open:[1,0,0],back:0,swing:4,period:3.6}];   // second chair, 1,6 m east (Sergio, 11/12): a linked copy, same local axes   // back 0 (10/12): pelvis on the flat of the cushion, his back in the shell
 const hangingSeats=[];
 function setupHangingSeats(root){
   for(const spec of HANGING_SEATS){
-    let body=null,hook=null;const parts=[];
+    let body=null,hook=null;const parts=[],others=HANGING_SEATS.filter(o=>o!==spec&&o.name.includes(spec.name)).map(o=>o.name);   // …_patio is also inside …_patio_02: each chair rocks alone
     root.traverse(m=>{if(!m.isMesh)return;
       if(m.name===spec.name||m.userData.sourceName===spec.name)body=m;else if(!body&&matchesSourceName(m,spec.name)&&!m.name.includes('_'+spec.name))body=m;   // the hook and chain hang from the chair: their parent's name is not theirs
       if(m.name===spec.hook||m.userData.sourceName===spec.hook)hook=m;
-      if([m.name,m.parent?.name,m.userData.sourceName].some(n=>n?.includes(spec.name)))parts.push(m);});
+      const ns=[m.name,m.parent?.name,m.userData.sourceName];if(ns.some(n=>n?.includes(spec.name))&&!ns.some(n=>others.some(o=>n?.includes(o))))parts.push(m);});
     if(!body){console.warn('Sillón colgante no encontrado:',spec.name);continue;}
     hangingSeats.push({spec,body,hook,meshes:parts,parts:null,phase:0,amp:0,angle:0});
   }
@@ -721,9 +722,12 @@ function measureHangingSeat(hs){
     parts:hs.meshes.map(mesh=>{mesh.updateWorldMatrix(true,false);return {mesh,home:mesh.matrixWorld.clone()};})});
 }
 function findHangingSeat(){
+  let near=null,reach=1.6;   // the nearest chair within reach: the two hang 1,6 m apart
   for(const hs of hangingSeats){
     if(!hs.parts)measureHangingSeat(hs);
-    const c=hs.box.getCenter(V());if(Math.hypot(c.x-player.x,c.z-player.z)>1.6)continue;
+    const c=hs.box.getCenter(V()),d=Math.hypot(c.x-player.x,c.z-player.z);if(d<=reach){reach=d;near=hs;}
+  }
+  for(const hs of near?[near]:[]){
     // Its own clip since 10/12 (Sergio: «el culo debe apoyar, crea una pose más natural»): deep cushion, leaning back.
     const egg=!!eggDownAction,info=egg?eggInfo:seatInfo;
     const root=V(hs.pelvis.x,hs.seatY-info.seatHeightM,hs.pelvis.z),f=hs.open,S=info.startForwardM;

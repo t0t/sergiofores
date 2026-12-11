@@ -34,6 +34,20 @@
    1536
   ]
  },
+ "cuadro_cc_gris-salvia-magenta-indigo-napoles": {
+  "archivo": "cuadros/gris-salvia-magenta-indigo-napoles.webp",
+  "lado": [
+   1480,
+   1480
+  ]
+ },
+ "cuadro_cc_limon-pervinca-frambuesa-gris-verdoso": {
+  "archivo": "cuadros/limon-pervinca-frambuesa-gris-verdoso.webp",
+  "lado": [
+   1480,
+   1480
+  ]
+ },
  "cuadro_cc_limon-violeta-carmin-esmeralda": {
   "archivo": "cuadros/limon-violeta-carmin-esmeralda.webp",
   "lado": [
@@ -55,43 +69,8 @@
    1536
   ]
  },
- "cuadro_cc_carmin-petroleo-miel-hueso": {
-  "archivo": "cuadros/carmin-petroleo-miel-hueso.webp",
-  "lado": [
-   1536,
-   1536
-  ]
- },
- "cuadro_cc_azul-naranja-verde-carmin": {
-  "archivo": "cuadros/azul-naranja-verde-carmin.webp",
-  "lado": [
-   1536,
-   1536
-  ]
- },
  "cuadro_cc_turquesa-limon-gris-arena-frambuesa": {
   "archivo": "cuadros/turquesa-limon-gris-arena-frambuesa.webp",
-  "lado": [
-   1480,
-   1480
-  ]
- },
- "cuadro_cc_petroleo-miel-lavanda-siena": {
-  "archivo": "cuadros/petroleo-miel-lavanda-siena.webp",
-  "lado": [
-   1536,
-   1536
-  ]
- },
- "cuadro_cc_gris-salvia-magenta-indigo-napoles": {
-  "archivo": "cuadros/gris-salvia-magenta-indigo-napoles.webp",
-  "lado": [
-   1480,
-   1480
-  ]
- },
- "cuadro_cc_limon-pervinca-frambuesa-gris-verdoso": {
-  "archivo": "cuadros/limon-pervinca-frambuesa-gris-verdoso.webp",
   "lado": [
    1480,
    1480
