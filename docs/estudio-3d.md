@@ -37,6 +37,15 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 - Los atajos del navegador (Cmd o Ctrl con una letra) no mueven nada en la web.
 - El lugar «Estudio» abre de cara a los cuadros.
 
+## Móvil
+
+- **Vista de pie:** con la pantalla más alta que ancha, 62° de campo vertical dejan 31° de horizontal y solo se ve una franja de muro. El campo vertical se abre hasta 90° para conservar el horizontal (49,6° en un teléfono de 375 × 812). Tumbado no cambia. Se recalcula al girar el aparato (`fovFor` en `game.js`).
+- **Saltar y sentarse responden al tocar**, no al «click»: con un dedo en el mando, el toque de otro dedo no genera click en ningún navegador, y no se podía saltar andando ni subir al techo. El click queda para teclado y lector de pantalla (`alTocar`).
+- **Mirar:** arrastra un dedo cada vez; un segundo dedo en la escena ni lo sustituye ni lo suelta.
+- **Menú:** donde no hay cursor solo lo abre y lo cierra el toque (en táctil el «hover» y el foco lo dejaban abierto tras elegir). Con el teléfono tumbado, la lista llega hasta los botones de saltar y sentarse: se retiran mientras está abierta.
+- Mandos y menú se apartan de la muesca y de la barra de inicio (`env(safe-area-inset-*)`). Dos toques seguidos no amplían la página, mantener el dedo no selecciona texto y arrastrar hacia abajo no recarga.
+- Probado en teléfono emulado (375 × 812 y 740 × 360). Sin Xcode en el equipo no hay simulador de iPhone; falta un teléfono real: con el servidor local en marcha, `http://<IP del Mac>:8003` desde la misma wifi.
+
 ## Luz
 
 Un solo sol, del sur, a 48° sobre el horizonte (`herramientas/sol.json`). Desde el sur no hay altura que meta sol directo en el estudio (`herramientas/medir_sol.py`: como mucho 1,6 m² con el sol a menos de 10°), así que la sala queda con luz de norte, la del ventanal. 48° es la altura del sol que trae el cielo HDR, mediodía de equinoccio: sol y cielo coinciden y el patio queda soleado salvo los 3 m pegados al estudio. La luz rebotada está horneada con ese sol, con el estudio ya arreglado y solo con lo que viaja (`herramientas/hornear_luz.sh`, unos 4 min); el sol directo y su sombra van en vivo. Dentro del estudio la exposición se abre (zona propia). No hay cambio de hora.
@@ -54,7 +63,7 @@ Un solo sol, del sur, a 48° sobre el horizonte (`herramientas/sol.json`). Desde
   - `agua-pisable.js`: el agua de la piscina, como suelo.
   - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
   - `cuadros.js`: cuadros a más resolución.
-- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona, una sola velocidad, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada.
+- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona, una sola velocidad, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
 
 ## Actualizar tras cambiar el modelo
 
@@ -78,5 +87,5 @@ W A S D o flechas, caminar · arrastrar, mirar · Espacio, saltar · E, sentarse
 - Por los cristales claros del patio (dormitorios, estudio de Noelia) se ven las estancias vacías.
 - Desde lo alto de un salto se ve la mitad baja de la foto del paisaje donde estaban el terreno, la calle y los vecinos, que no viajan. A pie no se nota. Devolver el terreno pegado a la casa (unos 0,7 MB) o bajar el salto en la cubierta lo decide Sergio.
 - La página no enlaza a nada (ni a `clasica.html`, salvo cuando el estudio no puede abrirse) y lleva `noindex`. Qué página es la portada del dominio y qué enlaces lleva se decide antes de publicar.
-- Móvil: sin probar en un teléfono real. Las texturas viajan sin compresión de GPU (unos 400 MB de memoria gráfica calculados); pasarlas a KTX2 está por hacer.
+- Móvil, memoria gráfica: se estudia al final, por decisión de Sergio (11/12/2026). Calculado, sin medir en teléfono (`herramientas/texturas_inventario.py`): texturas del modelo 264 MB, que suben a 415 MB al llegar los 16 cuadros finos (1.536 px, 12,6 MB cada uno); luz horneada 45 MB; paisaje 11 MB; Sergio 11 MB; sombras unos 105 MB (3.072 y 4.096 px). Cerca de 590 MB en total. Opciones a decidir: texturas a KTX2 (264 → 66 MB; pide descargar el codificador de Khronos, 6,8 MB), cuadros finos solo en escritorio (−151 MB) o también en KTX2, sombras a 2.048 px en móvil (−70 MB).
 - La primera vista (zona chill) no enseña la entrada de la galería, que queda detrás de las plantas.

@@ -58,7 +58,10 @@ renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#b6d2d7');
 scene.fog=new THREE.Fog('#b6d2d7',65,180);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.06,300);
+// Con la pantalla de pie (teléfono en vertical) 62° de alto dejan 31° de ancho y no se ve por dónde se anda:
+// se abre el campo vertical, hasta 90°, para conservar el horizontal que tiene una pantalla cuadrada.
+const FOV=62,FOV_DE_PIE=90,fovFor=aspect=>aspect>=1?FOV:Math.min(FOV_DE_PIE,2*THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV/2))/aspect)));
+const camera=new THREE.PerspectiveCamera(fovFor(innerWidth/innerHeight),innerWidth/innerHeight,.06,300);
 const post=wantPost?createPostprocess(renderer,scene,camera):null;
 let photographicEnvironment=null;
 const ambientSky=new THREE.HemisphereLight('#d7edf7','#8e8f74',2);
@@ -1123,17 +1126,26 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyX')releaseClimb();if(e.code==='KeyE'&&!carAction())toggleSeat();if(e.code==='KeyL')nextLightPreset();
 });window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',resetKeys);
 document.addEventListener('visibilitychange',()=>{resetKeys();lastFrame=performance.now();});
-canvas.addEventListener('pointerdown',e=>{if(!playing)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerdown',e=>{if(!playing||drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.006;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag.y)*.004,-.55,.9);drag.x=e.clientX;drag.y=e.clientY;});
-canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+// Con dos dedos en la escena manda el primero; el segundo ni lo sustituye ni lo suelta.
+for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(drag?.id===e.pointerId)drag=null;});
 const stick=$('joystick');let stickId=null;
 stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);});
 stick.addEventListener('pointermove',e=>{if(stickId!==e.pointerId)return;const r=stick.getBoundingClientRect();const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const len=Math.max(35,Math.hypot(dx,dy));touchMove={x:dx/len,y:-dy/len};stick.firstElementChild.style.transform=`translate(${touchMove.x*28}px,${-touchMove.y*28}px)`;});
 function releaseStick(){stickId=null;touchMove={x:0,y:0};stick.firstElementChild.style.transform='';}stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
-$('touchJump').onclick=()=>{if(climbMotion)releaseClimb();else keys.jumpRequested=true;};
-$('touchSit').onclick=()=>{toggleSeat();canvas.focus();};
+// Los botones táctiles responden al tocar y no al «click»: con un dedo en el mando, el toque de otro dedo no
+// genera click, y no se podría saltar andando. El click queda para el teclado y los lectores de pantalla.
+function alTocar(id,fn){
+  const b=$(id);let ultimo=-1e4;
+  b.addEventListener('pointerdown',e=>{if(e.button>0)return;ultimo=performance.now();fn();});
+  for(const t of ['pointerup','pointercancel'])b.addEventListener(t,()=>ultimo=performance.now());
+  b.addEventListener('click',()=>{if(performance.now()-ultimo>500)fn();});
+}
+alTocar('touchJump',()=>{if(climbMotion)releaseClimb();else keys.jumpRequested=true;});
+alTocar('touchSit',()=>{toggleSeat();canvas.focus();});
 $('touchCar').onclick=()=>{carAction();canvas.focus();};
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);post?.setSize();});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=fovFor(camera.aspect);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);post?.setSize();});
 
 // Espejos que reflejan (Sergio, 05/12: «los espejos de los baños deben reflejar»). Solo juego: un plano sobre la cara
 // del espejo que pinta la escena vista desde la cámara reflejada (como el Reflector de three). Se renderiza solo el

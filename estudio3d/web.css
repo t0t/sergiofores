@@ -20,7 +20,8 @@ body{font-family:'Montserrat',var(--font-primary);background:var(--color-bg,#f0f
 .intro #start:disabled{display:none}
 .intro:has(#start:not(:disabled)) .carga{display:none}
 /* Menú: un único botón arriba a la derecha; al pasar el cursor (o con foco, o fijado con un toque o la M)
-   despliega los lugares y, debajo, controles y pantalla completa. Solo existe dentro del estudio. */
+   despliega los lugares y, debajo, controles y pantalla completa. Solo existe dentro del estudio.
+   Donde no hay cursor (teléfono) solo lo abre y lo cierra el toque: ni el paso ni el foco lo dejan abierto. */
 .topbar,.tour-active .topbar{display:flex;justify-content:flex-end;padding:var(--gap,2rem)}
 .menu{display:none;position:relative;pointer-events:auto;font-family:'Montserrat',var(--font-primary);color:#fff}
 .tour-active .menu{display:block}
@@ -28,7 +29,8 @@ body{font-family:'Montserrat',var(--font-primary);background:var(--color-bg,#f0f
 .menu button:hover,.menu button:focus-visible{opacity:1;transform:none}
 .menu .menu-boton{opacity:1}
 .menu-lista{display:none;flex-direction:column;position:absolute;top:100%;right:0;padding-top:var(--ritmo-0,.4375rem)}
-.menu:hover .menu-lista,.menu:focus-within .menu-lista,.menu.abierto .menu-lista{display:flex}
+.menu.abierto .menu-lista{display:flex}
+@media(hover:hover){.menu:hover .menu-lista,.menu:focus-within .menu-lista{display:flex}}
 .menu #placeList{display:flex;flex-direction:column;margin:0 0 var(--ritmo-1,.875rem);padding:0;gap:0}
 .menu #placeList button::before,.menu #placeList button::after{content:none}
 @media(max-width:48em){.topbar,.tour-active .topbar{padding:var(--ritmo-1,.875rem)}}
@@ -43,5 +45,17 @@ body{font-family:'Montserrat',var(--font-primary);background:var(--color-bg,#f0f
 @media(pointer:coarse){.solo-teclado{display:none!important}}
 @media not all and (pointer:coarse){.solo-tactil{display:none!important}}
 /* Botón táctil de sentarse: «Levantarse» y «Tumbarse» caben dentro del círculo. */
-@media(pointer:coarse){.tour-active #touchSit{width:74px;height:74px;right:20px;padding:0}}
+@media(pointer:coarse){.tour-active #touchSit{width:74px;height:74px;right:calc(20px + env(safe-area-inset-right));bottom:calc(106px + env(safe-area-inset-bottom));padding:0}}
 @media(pointer:coarse){.help kbd{display:none!important}.help .reset-label{display:inline!important}}
+/* Teléfono. Los mandos y el menú se apartan de la muesca y de la barra de inicio (en un equipo sin ellas, cero). */
+@media(pointer:coarse){.tour-active #joystick{left:calc(24px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom))}.tour-active #touchJump{right:calc(26px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}}
+.tour-active .menu{margin-top:env(safe-area-inset-top);margin-right:env(safe-area-inset-right)}
+.help{max-height:calc(100dvh - 32px)}
+/* Toques: dos seguidos en un botón no amplían la página, mantener el dedo no selecciona texto ni saca el menú del
+   sistema, tocar no deja el recuadro gris, y arrastrar hacia abajo no recarga. */
+html,body{overscroll-behavior:none}
+button{touch-action:manipulation}
+.tour-active .hud,.tour-active .topbar,.toast{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tour-active button,.tour-active #joystick{-webkit-tap-highlight-color:transparent}
+/* Teléfono tumbado: el menú desplegado llega hasta los botones de saltar y sentarse; mientras está abierto se retiran. */
+@media(pointer:coarse) and (max-height:30em){.tour-active:has(.menu.abierto) #touchJump,.tour-active:has(.menu.abierto) #touchSit{visibility:hidden}}
