@@ -112,7 +112,7 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 
 ## Medido el 11/12/2026
 
-- Descarga antes de entrar: unos 15 MB (modelo 8,5; Sergio 3,0; paisaje 1,8; cielo 1,4; luz 0,2; metadatos 0,2). Los cuadros finos, 5,8 MB más (18, con los cinco nuevos de la exposición), llegan después. La pasada de definición del 12/12 no sube el peso: lo que añaden plantas, paella y hiedra de hojas (1,6 MB) lo devuelve la hiedra de la fachada norte, que viajaba entera (1,2 MB) y casi no se ve.
+- Descarga antes de entrar: unos 12 MB (modelo 8,5; paisaje 1,8; cielo 1,4; luz 0,2; metadatos 0,2). El modelo del personaje no viaja (Sergio, 13/12/2026: «ya te dije que no íbamos a usar tercera persona, de modo que podemos eliminar el modelo de "sergio"»): en primera persona no se pinta nunca. En su lugar va `movimientos.glb.gz` (19 KB), que saca `herramientas/movimientos.py` del modelo del tour: los huesos con sus datos y la duración de cada movimiento (sentarse, levantarse, subir), que el motor sigue usando. Los cuadros finos, 5,8 MB más (18, con los cinco nuevos de la exposición), llegan después. La pasada de definición del 12/12 no sube el peso: lo que añaden plantas, paella y hiedra de hojas (1,6 MB) lo devuelve la hiedra de la fachada norte, que viajaba entera (1,2 MB) y casi no se ve.
 - 6–10 ms por fotograma en estudio, patio y techo (Apple M2 Max). El primer fotograma tras la carga cuesta cerca de 1 s y se da tras la portada; entrar, 10 ms. Sin medir en móvil real.
 - Entre 300 y 600 llamadas de dibujo según el sitio.
 

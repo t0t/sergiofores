@@ -1795,12 +1795,12 @@ async function load(){
       try{const mod=await import(new URL('./'+nombre,import.meta.url).href+VER());await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight});}
       catch(error){console.warn('Módulo del estudio no aplicado:',nombre,error);}
     }
-    $('loadStatus').textContent='Preparando a Sergio…';setProgress(90);
+    $('loadStatus').textContent='Preparando el paseo…';setProgress(90);
     let person;
     if(window.__ASSETS__)person=await loader.parseAsync(await decodeInlineAsset(window.__ASSETS__,'sergio'),'');
     else if(meta.avatarAsset?.endsWith('.gz')){
       const response=await fetch(`${ASSETS}${meta.avatarAsset}`);
-      if(!response.ok)throw Error('Modelo de Sergio no disponible');
+      if(!response.ok)throw Error('Movimientos no disponibles');
       const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
       person=await loader.parseAsync(bytes,'');
     }else person=await loader.loadAsync(`${ASSETS}${meta.avatarAsset??'sergio.glb'}`);

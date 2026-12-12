@@ -102,6 +102,9 @@ m['flechasGiran'] = True
 # los sillones salieron después (Sergio, 12/12/2026: «quita las 2 butacas colgantes…»).
 m.pop('inicioSentado', None)
 m['inicio'] = {'name': '', 'pos': [1.35, 1.4, 0.02], 'look': [1.35, -4.3, 1.4]}
+# Sin modelo del personaje (Sergio, 13/12/2026: «podemos eliminar el modelo de "sergio"»): solo en primera persona no
+# se pinta nunca. Viaja lo que el motor sí usa de él, huesos y duración de los movimientos (herramientas/movimientos.py).
+m['avatarAsset'] = 'movimientos.glb.gz'
 import time
 m['version'] = time.strftime('%Y%m%d%H%M')
 json.dump(m, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))
