@@ -9,7 +9,9 @@ tener un blender para el juego, otro distinto para la web y otro distinto para e
   planta del cabecero del ventanal y de su alféizar al techo; vidrios, marcos, jambas y carriles se ocultan.
   Quedan como están los dos huecos del estudio al patio, su ventana sur y las dos hojas de la entrada.
 - Piscina: se ocultan agua, vaso, fondo, borde y playa, y el suelo de grava del patio deja de llevar su hueco.
-- Visera: se ocultan las lamas 2 y 3; queda la 1, de la que cuelgan los dos sillones.
+- Visera y sillones colgantes: fuera. Primero salieron las lamas 2 y 3; después (Sergio, 12/12/2026: «quita las 2
+  butacas colgantes y la lamina corten de la visera y ahi cuelga mas cuadros») la lama 1 y los dos sillones con sus
+  cadenas y argollas. En ese tramo del muro norte del patio siguen los cuadros de la exposición.
 Nada se borra: lo que sale se oculta (visor y render) y lleva la propiedad `oculto_en_web`. Se puede repetir.
 
 Sergio, 12/12/2026: «cuelga los cuadros que tenemos guardados en las paredes del patio, será una exposición» y «mejora
@@ -59,7 +61,8 @@ HUECOS = {
  'bano_juvenil': (r'ventana_bano_juvenil', ['marco_superior_ventana_bano_juvenil']),
 }
 PISCINA = re.compile(r'^(agua_piscina|vaso_piscina|fondo_piscina|borde_piscina|playa_piscina_norte)$')
-LAMAS = ['visera_lama_2', 'visera_lama_3']
+LAMAS = ['visera_lama_1', 'visera_lama_2', 'visera_lama_3']
+SILLONES = re.compile(r'^(silla|cadena_silla|argolla_silla)_huevo_mimbre_patio(_02)?$')
 
 def caja(o):
     p = [o.matrix_world @ Vector(c) for c in o.bound_box]
@@ -118,8 +121,11 @@ me = bpy.data.meshes.new('suelo_web_grava_piscina'); bm.to_mesh(me); bm.free(); 
 ob = bpy.data.objects.new('suelo_web_grava_piscina', me); ob.show_in_front = True; ob['solo_web'] = 'grava donde estaba la piscina (Sergio, 12/12/2026)'
 suelo.users_collection[0].objects.link(ob)
 informe['grava_piscina'] = {'m2': round(me.polygons[0].area, 1), 'z': round(zt, 3), 'normal_z': round(me.polygons[0].normal.z, 1)}
-for n in LAMAS: ocultar(bpy.data.objects[n], 'visera: lama que no sostiene los sillones')
+for n in LAMAS: ocultar(bpy.data.objects[n], 'visera de cortén: fuera')
 informe['ocultos']['visera'] = LAMAS
+sillones = [o for o in sc.objects if SILLONES.match(o.name)]
+for o in sillones: ocultar(o, 'sillón colgante: fuera, ahí van cuadros')
+informe['ocultos']['sillones'] = sorted(o.name for o in sillones)
 
 # Lo que quedaba dentro del vaso (focos, escalera): se lista para decidir, no se toca.
 lo, hi = Vector((-2.2, -1.1, -1.4)), Vector((6.3, 4.2, -.02))
@@ -137,7 +143,9 @@ EXPO = [  # lienzo, muro, metros a lo largo de la línea del muro
  ('cuadro130_beraja_paso_patio_dormitorio_principal', 'oeste', -1.05),
  ('cuadro60_emuna_fachada_sergio_f2c1', 'norte', 1.35),
  ('cuadro60_tela_amarillo_verde_fachada_sergio_f2c2', 'norte', 3.35),
- ('cuadro_naranja_rojo_cocina', 'norte', 9.65),
+ ('cuadro130_chartreuse_violeta_frambuesa_gris_agua_garaje', 'norte', 5.35),   # donde colgaban los sillones
+ ('cuadro130_carmin_limon_cian_gris_lavanda_parking', 'norte', 7.35),
+ ('cuadro_naranja_rojo_cocina', 'norte', 9.275),                               # 1,15 m: mismo hueco de 70 cm que los demás
 ]
 NO_ES_MURO = re.compile(r'filodendro|strelitzia|colocasia|alocasia|lentisco|palmito|cordyline|planta_|mata_|pampa|enredadera|silla|sillon|mesa|banco|cuadro|maceta|farol|lampara', re.I)
 PLANTAS = re.compile(r'filodendro|strelitzia|colocasia', re.I)   # las de hoja grande; lentisco y palmito pesan 0,35 MB cada uno y apenas se nota

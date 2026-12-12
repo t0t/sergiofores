@@ -20,6 +20,13 @@
    1536
   ]
  },
+ "cuadro_cc_chartreuse-violeta-frambuesa-gris-agua": {
+  "archivo": "cuadros/chartreuse-violeta-frambuesa-gris-agua.webp",
+  "lado": [
+   1536,
+   1536
+  ]
+ },
  "cuadro_cc_amarillo-violeta-transparencia": {
   "archivo": "cuadros/amarillo-violeta-transparencia.webp",
   "lado": [
@@ -95,6 +102,13 @@
   "lado": [
    1480,
    1480
+  ]
+ },
+ "cuadro_cc_carmin-limon-cian-gris-lavanda": {
+  "archivo": "cuadros/carmin-limon-cian-gris-lavanda.webp",
+  "lado": [
+   1536,
+   1536
   ]
  },
  "cuadro_cc_miel-ciruela-cobalto-gris-musgo": {

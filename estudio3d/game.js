@@ -706,7 +706,7 @@ function setupHangingSeats(root){
       if(m.name===spec.name||m.userData.sourceName===spec.name)body=m;else if(!body&&matchesSourceName(m,spec.name)&&!m.name.includes('_'+spec.name))body=m;   // the hook and chain hang from the chair: their parent's name is not theirs
       if(m.name===spec.hook||m.userData.sourceName===spec.hook)hook=m;
       const ns=[m.name,m.parent?.name,m.userData.sourceName];if(ns.some(n=>n?.includes(spec.name))&&!ns.some(n=>others.some(o=>n?.includes(o))))parts.push(m);});
-    if(!body){console.warn('Sillón colgante no encontrado:',spec.name);continue;}
+    if(!body){if(meta.inicioSentado)console.warn('Sillón colgante no encontrado:',spec.name);continue;}
     hangingSeats.push({spec,body,hook,meshes:parts,parts:null,phase:0,amp:0,angle:0});
   }
 }
@@ -818,7 +818,7 @@ function startSeated(){
   yaw=found.facing;pitch=0;avatar.position.copy(seat.root);avatar.rotation.y=seat.facing;
   updateCamera(.1,true);return true;
 }
-function goToStart(silent){if(!(meta.inicioSentado&&startSeated()))spawn(POIS[0],silent);}
+function goToStart(silent){if(!(meta.inicioSentado&&startSeated()))spawn(meta.inicio||POIS[0],silent);}   // meta.inicio: de pie, donde colgaba el sillón
 function standFromSeat(){
   const dur=seat.clips.down.getClip().duration,done=rest.state==='chair'?1:Math.min(1,rest.t/dur);
   rest.state='chairUp';rest.t=seat.clips.up*(1-done);

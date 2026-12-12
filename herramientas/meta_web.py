@@ -97,9 +97,11 @@ m['soloPrimeraPersona'] = True
 m['velocidadUnica'] = True
 # Sergio (12/12/2026): las flechas izquierda y derecha giran la vista; el paso lateral queda en A y D.
 m['flechasGiran'] = True
-# Sergio (12/12/2026): «la web debe empezar con el jugador (siempre en primera persona) sentado en el sillón colgante».
-# El sillón de siempre, el que mira de frente a la cara norte del estudio (el segundo, del 11/12, mira a la entrada).
-m['inicioSentado'] = 'silla_huevo_mimbre_patio'
+# Inicio: de pie donde colgaba el sillón, de cara a la fachada norte del estudio. Antes se empezaba sentado en él
+# (Sergio, 12/12/2026: «la web debe empezar con el jugador (siempre en primera persona) sentado en el sillón colgante»);
+# los sillones salieron después (Sergio, 12/12/2026: «quita las 2 butacas colgantes…»).
+m.pop('inicioSentado', None)
+m['inicio'] = {'name': '', 'pos': [1.35, 1.4, 0.02], 'look': [1.35, -4.3, 1.4]}
 import time
 m['version'] = time.strftime('%Y%m%d%H%M')
 json.dump(m, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))

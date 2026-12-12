@@ -9,11 +9,16 @@ import sys, os, json, gzip, struct
 from PIL import Image
 glb, origen, destino = sys.argv[1:4]; LADO = int(sys.argv[4]) if len(sys.argv) > 4 else 1536
 raw = gzip.open(glb).read(); n = struct.unpack_from('<I', raw, 12)[0]; J = json.loads(raw[20:20 + n])
+# Originales que no siguen el nombre cuatro-campos_<clave>.jpg (ruta desde la carpeta de originales): los lienzos del
+# garaje y el parking, que en la web cuelgan en la exposición del patio.
+OTROS = {'chartreuse-violeta-frambuesa-gris-agua': '../../propuesta-qart/texturas/c1.png',
+         'carmin-limon-cian-gris-lavanda': '../../propuesta-qart/texturas/c4.png'}
 os.makedirs(destino, exist_ok=True); indice = {}
 for m in J['materials']:
     nombre = m['name']
     if not nombre.startswith('cuadro_cc_'): continue
     clave = nombre[len('cuadro_cc_'):]; f = os.path.join(origen, f'cuatro-campos_{clave}.jpg')
+    if not os.path.exists(f) and clave in OTROS: f = os.path.normpath(os.path.join(origen, OTROS[clave]))
     if not os.path.exists(f): continue
     im = Image.open(f).convert('RGB')
     if max(im.size) > LADO: im.thumbnail((LADO, LADO), Image.LANCZOS)
