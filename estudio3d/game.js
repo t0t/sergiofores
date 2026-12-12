@@ -1141,12 +1141,15 @@ function setRoof(value){if(openHouse!==value)sunFar.shadow.needsUpdate=true;open
 function togglePlaces(force){const open=$('menu').classList.toggle('abierto',force);$('menuBtn').setAttribute('aria-expanded',String(open));if(open)$('help').classList.add('hidden');resetKeys();if(!open)canvas.focus();}
 $('menuBtn').onclick=()=>togglePlaces();document.addEventListener('pointerdown',e=>{if($('menu').classList.contains('abierto')&&!$('menu').contains(e.target))togglePlaces(false);});
 function resetKeys(){for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0;resetLocomotion(motion);gaitPhase=0;lastGaitDistance=0;accumulator=0;}
-$('start').onclick=()=>{if(!ready)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');goToStart(true);canvas.tabIndex=0;canvas.focus();
+// Web de Sergio Forés (Sergio, 12/12/2026: «tras cargarse la pagina debe abrirse automaticamente en lugar de tener que
+// clicar en un boton ENTRAR»): entrar() se llama sola al acabar la carga; el botón queda para Recargar o Web clásica si falla.
+const entrar=()=>{if(!ready||playing)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');goToStart(true);canvas.tabIndex=0;canvas.focus();
   const tactil=matchMedia('(pointer:coarse)').matches;
   // Con teclado, la guía animada de teclas (guia-teclas.js); en táctil, o si no carga, el aviso de texto.
   const aviso=()=>toast(seat?(tactil?'Mueve el círculo para levantarte y caminar · arrastra para mirar':'W A S D para levantarte y caminar · ← → o arrastra para mirar')
     :(tactil?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · ← → o arrastra para mirar'),7000);
   if(tactil)aviso();else import('./guia-teclas.js'+VER()).then(m=>m.mostrar({sentado:!!seat}),aviso);};
+$('start').onclick=entrar;
 $('cameraBtn').onclick=cameraMode;$('roofBtn').onclick=()=>setRoof(!openHouse);
 $('placesBtn').onclick=()=>{$('help').classList.add('hidden');togglePlaces();};$('closePlaces').onclick=()=>togglePlaces(false);$('placesTop')?.addEventListener('click',()=>{$('help').classList.add('hidden');togglePlaces();});
 $('resetBtn').onclick=()=>goToStart();
@@ -1814,7 +1817,7 @@ async function load(){
     avatar.traverse(o=>{if(o.userData.rest?.chair)seatInfo={...seatInfo,...o.userData.rest.chair};if(o.userData.rest?.lounge)loungeInfo={...loungeInfo,...o.userData.rest.lounge};if(o.userData.rest?.egg)eggInfo={...eggInfo,...o.userData.rest.egg};});
     for(const [i,p]of POIS.entries()){const button=document.createElement('button');button.textContent=p.name;button.dataset.place=i;button.onclick=()=>{spawn(p);togglePlaces(false);button.blur();canvas.focus();};$('placeList').append(button);}
     setupBroadphase();mergeScatteredPlants();setupSmallPieces();sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;
-    spawn(POIS[0],true);ready=true;setProgress(100);$('start').disabled=false;$('start').textContent='Entrar';$('loadStatus').textContent='Captando los reflejos…';
+    spawn(POIS[0],true);ready=true;setProgress(100);$('loadStatus').textContent='Captando los reflejos…';
     sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;reflections=captureReflections();if(!/sinfundir/.test(location.search))staticDraw=mergeStaticForDraw(house.scene);   // ?sinfundir: compare
     lightPresets=meta.lightPresets??[];daySun={intensity:sun.intensity,color:sun.color.clone()};
     if(lightPresets[0]&&meta.lightmap)lightPresets[0].lightmapIntensity=meta.lightmap.intensity;
@@ -1823,7 +1826,7 @@ async function load(){
     if(lightPresets.length===1){$('lightBtn').classList.add('hidden');await setLightPreset(0,true);}
     // Web de Sergio Forés (11/12/2026): «Sólo quiero la opción en primera persona». Sin cámara detrás de Sergio ni tecla C.
     if(meta.soloPrimeraPersona){firstPerson=true;$('cameraBtn').hidden=true;$('modeLabel').textContent='';}
-    $('loadStatus').textContent='Todo listo. El estudio te espera.';window.__estudioListo=true;coverFrames=8;
+    $('loadStatus').textContent='Todo listo. El estudio te espera.';window.__estudioListo=true;coverFrames=8;setTimeout(entrar,600);   // respaldo: si no se pintan fotogramas (pestaña en segundo plano), se entra igual
     sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;   // con todo cargado: la capa lejana se pinta una vez
     window.__almadrava={_car:()=>car&&{...car.state,pos:car.state.pos.toArray(),wheels:car.wheels,driving,near:carNear},_carAction:()=>carAction(),_carState:()=>car?.state,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_louvres:()=>louvres.map(L=>({name:L.mesh.name,slats:L.slats.length,angle:+L.angle.toFixed(2),array:L.mesh.geometry.attributes.position.array.constructor.name,normalized:L.mesh.geometry.attributes.position.normalized,axes:L.slats.map(s=>s.axis.toArray().map(v=>+v.toFixed(3)))})),_faders:()=>viewFaders.length,_doors:()=>doors.filter(d=>d.sectional||d.sliding||/escalera_sur/.test(d.mesh.name)).map(d=>({name:d.mesh.name,travel:d.sectional?.travel??d.sliding?.travel,open:d.mesh.userData.doorOpen,opacity:+d.material.opacity.toFixed(2),center:d.center.toArray().map(v=>+v.toFixed(2)),world:d.mesh.getWorldPosition(V()).toArray().map(v=>+v.toFixed(2)),visible:d.mesh.visible,parent:d.mesh.parent?.name,type:d.mesh.type})),lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,climbing:climbView?.phase??null,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
   }catch(error){console.error(error);window.__sinEstudio('No se ha podido cargar el estudio');}
@@ -1845,7 +1848,7 @@ function updatePoolWater(dt){
 let coverFrames=0;
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-lastFrame)/1000,MAX_FRAME_TIME);lastFrame=now;elapsed+=dt;
   if(document.hidden)return;
-  if(!playing){if(!ready||coverFrames<=0)return;coverFrames--;}
+  if(!playing){if(!ready||coverFrames<=0)return;coverFrames--;if(!coverFrames&&window.__estudioListo)entrar();}   // pintados los fotogramas de calentamiento tras la portada, se entra solo
   accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);cullSmallPieces(dt);updateLouvres(dt);updatePoolWater(dt);photographicEnvironment?.update(camera);updateSunShadow();updateBakedAmbient(dt);renderMirror();if(post)post.render();else renderer.render(scene,camera);
   if(playing&&now-lastHUD>200){updateHUD();lastHUD=now;}frame++;
 }load();requestAnimationFrame(animate);
