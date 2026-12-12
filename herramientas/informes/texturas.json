@@ -1,0 +1,36 @@
+{
+ "hormigon_impreso_repetible": {
+  "color_medio": [
+   140.5,
+   140.5,
+   140.5
+  ],
+  "rugosidad_media": 0.45,
+  "antes_kb": 399,
+  "despues_kb": 980,
+  "kb": {
+   "color": 700,
+   "normal": 179,
+   "mr": 102
+  }
+ },
+ "hormigon_pulido_suelo_repetible": {
+  "color_medio": [
+   127.1,
+   127.5,
+   124.4
+  ],
+  "rugosidad_media": 0.34,
+  "antes_kb": 10,
+  "despues_kb": 795,
+  "kb": {
+   "color": 471,
+   "mr": 324
+  }
+ },
+ "total": {
+  "antes_kb": 409,
+  "despues_kb": 1775,
+  "imagenes": 55
+ }
+}

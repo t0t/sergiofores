@@ -1,21 +1,21 @@
 {
  "entrada": "/Users/a01234/CLAUDE-ESPACIO/sergiofores-estudio-3d/.trabajo/casa_luz.glb",
- "bytes_entrada": 394930676,
- "bytes_salida": 13848416,
- "bytes_gz": 10255985,
- "nodos_con_malla": 283,
+ "bytes_entrada": 394934248,
+ "bytes_salida": 13851984,
+ "bytes_gz": 10256577,
+ "nodos_con_malla": 286,
  "triangulos": {
-  "casa": 215854,
+  "casa": 215868,
   "apoyo": 494
  },
- "triangulos_total": 216348,
- "notas_quitadas": 4924,
+ "triangulos_total": 216362,
+ "notas_quitadas": 4930,
  "huecos_estudio": [],
  "interiores_vaciados": {
   "objetos": 0,
   "triangulos": 0
  },
- "mallas": 197,
+ "mallas": 200,
  "materiales": 86,
  "texturas": 61,
  "imagenes": 61,

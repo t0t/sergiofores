@@ -1572,6 +1572,24 @@ function prepareHouse(root){
           diffuseColor.rgb*=clamp(mix(1.,dot(gMacro,vec3(1))/max(dot(gMean,vec3(1)),1e-3),.8),.75,1.25);`);};
         material.customProgramCacheKey=()=>'gravel-macro';
       }
+      // Texturas de la web (herramientas/texturas_web.py): cada una dice cada cuánto se repite, como fracción del
+      // lado con el que el modelo trae las coordenadas. En los muros, además, una segunda lectura del color, más
+      // grande y girada, aclara y oscurece por zonas para que no se vea la repetición cada 4 m.
+      {const tile=material.userData.tile;if(tile){
+        for(const key in tile)if(material[key])material[key].repeat.setScalar(tile[key]);
+        if(/hormigon_impreso/.test(material.name.toLowerCase())&&material.map&&!material.userData.wallMacro){
+          material.userData.wallMacro=true;
+          // Las capas impresas miden 8 mm: a más de un par de metros caen por debajo de 3 píxeles y, al escalar la
+          // imagen a la pantalla, baten (muaré). El relieve se lee un nivel de detalle más abajo, así las capas se
+          // funden en liso antes de llegar ahí.
+          const bias=(meta.wallLayerBias??1).toFixed(2);
+          material.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+            vec3 wMacro=texture2D(map,mat2(.8,-.6,.6,.8)*vMapUv*.23,4.).rgb,wMean=texture2D(map,vMapUv,14.).rgb;
+            diffuseColor.rgb*=clamp(mix(1.,dot(wMacro,vec3(1))/max(dot(wMean,vec3(1)),1e-3),.6),.9,1.1);`)
+            .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )',`texture2D( normalMap, vNormalMapUv, ${bias} )`));};
+          material.customProgramCacheKey=()=>'wall-macro|'+bias;
+        }
+      }}
       // Interior white stucco: real-time light has no bounce, so a faint warm self-light stands in for it.
       // Procedural materials exported as a flat fallback grey: their Blender albedo, from the meta (procedural base colour has no glTF value).
       {const F=meta.flatMaterialColors?.[material.name];if(F&&material.color){material.color.setRGB(...F.color);if(F.roughness!=null)material.roughness=F.roughness;}}

@@ -1,7 +1,7 @@
 {
- "triangulos_antes": 118256,
- "triangulos_despues": 93996,
- "primitivas_fuera": 35,
+ "triangulos_antes": 118270,
+ "triangulos_despues": 93945,
+ "primitivas_fuera": 36,
  "piezas_fuera": [
   "antepecho_ventanal_norte_salon",
   "celosia_ventanal_distribuidor_oeste",
@@ -27,6 +27,7 @@
   "muros_lavanderia",
   "pano_entre_ventanas_norte",
   "pavimento_bano_pasillo",
+  "pavimento_bano_principal",
   "pavimento_lavanderia",
   "puerta_bano_oeste",
   "puerta_corredera_despensa_cocina",
@@ -114,7 +115,7 @@
   {
    "pieza": "suelo_meseta_casa",
    "triangulos": 438,
-   "fuera": 162
+   "fuera": 164
   },
   {
    "pieza": "muros_lavanderia",
@@ -172,6 +173,11 @@
    "fuera": 60
   },
   {
+   "pieza": "pavimento_bano_principal",
+   "triangulos": 60,
+   "fuera": 60
+  },
+  {
    "pieza": "pavimento_bano_pasillo",
    "triangulos": 58,
    "fuera": 58
@@ -199,7 +205,7 @@
   {
    "pieza": "plataforma_aplanamiento",
    "triangulos": 658,
-   "fuera": 30
+   "fuera": 33
   },
   {
    "pieza": "puerta_corredera_despensa_cocina",
@@ -233,11 +239,6 @@
   },
   {
    "pieza": "puerta_dormitorio_norte",
-   "triangulos": 12,
-   "fuera": 12
-  },
-  {
-   "pieza": "puerta_bano_oeste",
    "triangulos": 12,
    "fuera": 12
   }

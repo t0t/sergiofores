@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Texturas con materia para lo que más se ve y más «3D» parecía (Sergio, 13/12/2026: «esos 3MB podemos emplearlos en
+subir la calidad de las texturas que aun parecen 3d»; los 3 MB son los del modelo del personaje, que ya no viaja).
+
+El hormigón de los muros y el del suelo salían del horneado del tour casi como un color liso (desviación de 5 y de 1
+sobre 255). Aquí se les da la materia de una foto de hormigón real que ya estaba en la carpeta de la casa
+(`propuesta-qart/texturas/ConcreteUsed01_*`, repetible sin costura): manchas, poros y chorreones. El color medio de
+cada material no cambia: la foto solo aporta la variación, que se multiplica sobre el color que ya tenía.
+
+- Muros (`hormigon_impreso_repetible`): color a 2048 px cada 4 m, con el tono de cada capa impresa y su surco;
+  relieve de capas a 1024 px cada metro, con un número entero de capas (128, de 7,8 mm, 8 px cada una) y calculado
+  con sobremuestreo, que es lo que quita el muaré: el horneado anterior traía capas de 4,08 px que al bajar a 512 px
+  quedaban en 2 px, el límite de lo representable, con bandas de batido ya dentro de la imagen; brillo con variación.
+- Suelo (`hormigon_pulido_suelo_repetible`): color a 2048 px cada 4 m y brillo con zonas más y menos pulidas.
+
+Cada textura dice cada cuántos metros se repite en `extras.tile` del material (fracción del lado de 2 m con el que
+el modelo trae las coordenadas); el motor la lee. Si falta la foto, el modelo sale igual que entró.
+
+Uso: python3 herramientas/texturas_web.py entrada.glb salida.glb informe.json
+"""
+import sys, os, io, json, struct
+import numpy as np
+from PIL import Image, ImageFilter
+
+FOTO = os.environ.get('FOTO_HORMIGON', '/Users/a01234/CEREBRO-DIGITAL/2/CASAS/casa-almadrava-blanes/propuesta-qart/texturas/ConcreteUsed01_%s2K.tga')
+entrada, salida, informe = sys.argv[1:4]
+# Capas del hormigón impreso: el horneado del tour las traía de 8 mm (4,08 px de 1024 en 2 m). Aquí, 7,8125 mm, para
+# que quepa un número entero en cada textura: 512 capas de 4 px en el color (4 m) y 128 de 8 px en el relieve (1 m).
+CAPA_M, CAPAS, PX_CAPA, CORDON_M = 4.0 / 512, 128, 8, .0012
+
+
+def jpg(a, q):
+    b = io.BytesIO(); Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8)).save(b, 'JPEG', quality=q, subsampling=0, optimize=True); return b.getvalue(), 'image/jpeg'
+
+def variacion(foto, fuerza):
+    """Lo que la foto tiene de distinto de su color medio, canal a canal: 1 = igual que la media."""
+    return (foto / foto.mean(axis=(0, 1))) ** fuerza
+
+def perfil_capa(n):
+    """Altura del cordón impreso a lo largo de una capa (0–1), con el surco estrecho entre cordones."""
+    t = (np.arange(n) + .5) / n
+    return np.sin(np.pi * t) ** .6
+
+def muros(media, color0, rug0):
+    foto = np.asarray(Image.open(FOTO % 'Base_Color').convert('RGB')).astype(float)
+    lado = foto.shape[0]; px = lado * CAPA_M / 4.0; assert abs(px - round(px)) < 1e-6; px = round(px); capas = lado // px; rng = np.random.default_rng(7)
+    tono = 1 + .016 * rng.standard_normal(capas)                         # cada capa, un punto más clara u oscura
+    surco = 1 - .03 * (1 - perfil_capa(px)) ** 2                         # el surco entre capas, apenas más oscuro (más, bate a media distancia)
+    filas = np.repeat(tono, px) * np.tile(surco, capas)
+    c = variacion(foto, .9) * filas[:, None, None]; c *= media / c.mean(axis=(0, 1))
+    # Relieve: 1024 px = 1 m, 128 capas de 8 px. Perfil de cordón con 8 muestras por píxel, más el grano de la foto.
+    S = 8; fino = perfil_capa(PX_CAPA * S) * CORDON_M; paso = CAPA_M / (PX_CAPA * S)
+    pend = np.gradient(np.concatenate([fino[-1:], fino, fino[:1]]), paso)[1:-1]
+    # normal media de cada píxel (se promedian normales, no pendientes: así el surco no se pasa de fuerte)
+    ny = (-pend / np.sqrt(1 + pend ** 2)).reshape(PX_CAPA, S).mean(1); nz = (1 / np.sqrt(1 + pend ** 2)).reshape(PX_CAPA, S).mean(1)
+    lado_n = CAPAS * PX_CAPA; mpx = CAPAS * CAPA_M / lado_n
+    alto = np.asarray(Image.open(FOTO % 'Height').convert('L').resize((lado_n, lado_n), Image.LANCZOS)).astype(float) / 255 * .0005
+    gx = (np.roll(alto, -1, 1) - np.roll(alto, 1, 1)) / (2 * mpx); gy = (np.roll(alto, -1, 0) - np.roll(alto, 1, 0)) / (2 * mpx)
+    sy = np.tile(-ny / nz, CAPAS)[:, None] + gy                          # pendiente hacia abajo de la imagen
+    n = np.dstack([-gx, SIGNO_Y * sy, np.ones_like(gx)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    rug = np.asarray(Image.open(FOTO % 'PBRset').convert('RGB').resize((512, 512), Image.LANCZOS)).astype(float)[..., 1]
+    rug = np.clip(204 * (rug / rug.mean()) ** .8, 0, 255)
+    mr = np.dstack([np.full_like(rug, 255), rug, np.zeros_like(rug)])
+    return {'color': (jpg(c, 84), .5), 'normal': (jpg(n * 127.5 + 127.5, 90), 2.0 / (CAPAS * CAPA_M)), 'mr': (jpg(mr, 85), .5), 'factor_rugosidad': rug0 / (204 / 255)}
+
+def suelo(media, color0, rug0):
+    foto = np.rot90(np.asarray(Image.open(FOTO % 'Base_Color').convert('RGB')).astype(float))[:, ::-1]
+    c = variacion(foto, .6); c *= media / c.mean(axis=(0, 1))
+    rug = np.rot90(np.asarray(Image.open(FOTO % 'PBRset').convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float)[..., 1])[:, ::-1]
+    rug = np.clip(rug0 * 255 * (rug / rug.mean()) ** 1.3, 0, 255)
+    mr = np.dstack([np.full_like(rug, 255), rug, np.zeros_like(rug)])
+    return {'color': (jpg(c, 84), .5), 'mr': (jpg(mr, 85), .5), 'factor_rugosidad': 1.0}
+
+MATERIALES = {'hormigon_impreso_repetible': muros, 'hormigon_pulido_suelo_repetible': suelo}
+SIGNO_Y = 1    # verde hacia arriba (convención de glTF), comprobado contra el relieve que horneó el tour
+
+raw = open(entrada, 'rb').read()
+nj = struct.unpack_from('<I', raw, 12)[0]; J = json.loads(raw[20:20 + nj]); nb = struct.unpack_from('<I', raw, 20 + nj)[0]; BIN = raw[28 + nj:28 + nj + nb]
+if not os.path.exists(FOTO % 'Base_Color'):
+    open(salida, 'wb').write(raw); json.dump({'aviso': 'falta la foto de hormigón: texturas sin cambios'}, open(informe, 'w'), ensure_ascii=False); print('texturas: falta la foto, sin cambios'); sys.exit(0)
+assert len(J['buffers']) == 1 and all(v['buffer'] == 0 for v in J['bufferViews']), 'se espera un modelo sin comprimir, de un solo búfer'
+BV, IM, TX = J['bufferViews'], J['images'], J['textures']
+trozos = [BIN[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']] for v in BV]
+def imagen_de(tex): return TX[tex['index']]['source']
+def leer(i): return np.asarray(Image.open(io.BytesIO(trozos[IM[i]['bufferView']])).convert('RGB')).astype(float)
+def nueva_imagen(datos, mime, nombre):
+    trozos.append(datos); BV.append({'buffer': 0, 'byteLength': len(datos)}); IM.append({'bufferView': len(BV) - 1, 'mimeType': mime, 'name': nombre}); return len(IM) - 1
+res, hechas = {}, {}
+for m in J['materials']:
+    hacer = MATERIALES.get(m['name'])
+    if not hacer: continue
+    p = m['pbrMetallicRoughness']; ic = imagen_de(p['baseColorTexture'])
+    clave = (m['name'], hash(trozos[IM[ic]['bufferView']]), imagen_de(p['metallicRoughnessTexture']) is not None and hash(trozos[IM[imagen_de(p['metallicRoughnessTexture'])]['bufferView']]) if p.get('metallicRoughnessTexture') else None)
+    antes = sum(len(trozos[IM[imagen_de(t)]['bufferView']]) for t in (p.get('baseColorTexture'), p.get('metallicRoughnessTexture'), m.get('normalTexture')) if t)
+    if clave not in hechas:
+        media = leer(ic).mean(axis=(0, 1))
+        rug0 = p.get('roughnessFactor', 1.0) * (leer(imagen_de(p['metallicRoughnessTexture']))[..., 1].mean() / 255 if p.get('metallicRoughnessTexture') else 1.0)
+        t = hacer(media, None, rug0); puesto = {}
+        for k, ((datos, mime), tile) in ((k, v) for k, v in t.items() if isinstance(v, tuple)):
+            puesto[k] = (nueva_imagen(datos, mime, f"{m['name']}_{k}_web"), tile, len(datos))
+        hechas[clave] = (puesto, t['factor_rugosidad'], [round(float(x), 1) for x in media], round(float(rug0), 3))
+    puesto, factor, media, rug0 = hechas[clave]
+    muestra = TX[p['baseColorTexture']['index']].get('sampler')
+    def textura(k):
+        TX.append({'source': puesto[k][0], **({'sampler': muestra} if muestra is not None else {})}); return {'index': len(TX) - 1}
+    p['baseColorTexture'] = textura('color'); tile = {'map': puesto['color'][1]}
+    if 'normal' in puesto: m['normalTexture'] = textura('normal'); tile['normalMap'] = puesto['normal'][1]
+    if 'mr' in puesto:
+        p['metallicRoughnessTexture'] = textura('mr'); p['roughnessFactor'] = round(factor, 4); p['metallicFactor'] = 0
+        tile['roughnessMap'] = tile['metalnessMap'] = puesto['mr'][1]
+    m.setdefault('extras', {})['tile'] = tile
+    res[m['name']] = {'color_medio': media, 'rugosidad_media': rug0, 'antes_kb': round(antes / 1024), 'despues_kb': round(sum(v[2] for v in puesto.values()) / 1024), 'kb': {k: round(v[2] / 1024) for k, v in puesto.items()}}
+
+# Fuera las imágenes y texturas que ya no usa nadie; el resto, en el mismo orden.
+usadas_tx = set()
+def anota(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k.endswith('Texture') and isinstance(v, dict) and 'index' in v: usadas_tx.add(v['index'])
+            else: anota(v)
+    elif isinstance(o, list):
+        for v in o: anota(v)
+anota(J['materials'])
+mapa_tx = {v: i for i, v in enumerate(sorted(usadas_tx))}; J['textures'] = [TX[v] for v in sorted(usadas_tx)]
+def renum(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k.endswith('Texture') and isinstance(v, dict) and 'index' in v: v['index'] = mapa_tx[v['index']]
+            else: renum(v)
+    elif isinstance(o, list):
+        for v in o: renum(v)
+renum(J['materials'])
+usadas_im = sorted({t['source'] for t in J['textures']}); mapa_im = {v: i for i, v in enumerate(usadas_im)}
+for t in J['textures']: t['source'] = mapa_im[t['source']]
+vistas_fuera = {IM[i]['bufferView'] for i in range(len(IM)) if i not in mapa_im}; J['images'] = [IM[i] for i in usadas_im]
+quedan = [i for i in range(len(BV)) if i not in vistas_fuera]; mapa_bv = {v: i for i, v in enumerate(quedan)}
+def renum_bv(o):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == 'bufferView' and isinstance(v, int): o[k] = mapa_bv[v]
+            else: renum_bv(v)
+    elif isinstance(o, list):
+        for v in o: renum_bv(v)
+J['bufferViews'] = [BV[i] for i in quedan]; trozos = [trozos[i] for i in quedan]
+for k in J:
+    if k != 'bufferViews': renum_bv(J[k])
+datos = bytearray()
+for v, t in zip(J['bufferViews'], trozos):
+    v['byteOffset'] = len(datos); v['byteLength'] = len(t); datos += t; datos += b'\0' * (-len(datos) % 4)
+J['buffers'][0]['byteLength'] = len(datos)
+cab = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); cab += b' ' * (-len(cab) % 4)
+with open(salida, 'wb') as f:
+    f.write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(cab) + 8 + len(datos)) + struct.pack('<I4s', len(cab), b'JSON') + cab + struct.pack('<I4s', len(datos), b'BIN\0') + bytes(datos))
+res['total'] = {'antes_kb': sum(v['antes_kb'] for v in res.values()), 'despues_kb': sum(v['despues_kb'] for v in res.values()), 'imagenes': len(J['images'])}
+json.dump(res, open(informe, 'w'), ensure_ascii=False, indent=1); print('texturas:', json.dumps(res['total']))

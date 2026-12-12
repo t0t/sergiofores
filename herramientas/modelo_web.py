@@ -18,6 +18,8 @@ Sergio, 12/12/2026: «cuelga los cuadros que tenemos guardados en las paredes de
 la definición y realismo de las geometrías más importantes, por ejemplo la paella, los cuadros y las plantas. Procura
 no pasarte de peso».
 
+- Paredes del patio enrasadas: una piel `piel_web_patio_<muro>` por muro ciego (norte, oeste, este), del suelo a la
+  coronación del peto, sin escalones ni juntas.
 - Exposición: los lienzos del bastidor del almacén de obras del sótano se cuelgan en los muros oeste y norte del
   patio (`EXPO`), con el centro a 1,55 m y a 6 mm de la cara del muro, que se busca con rayos. Uno por imagen: los
   dos que repiten imagen se quedan en el almacén. Lo anterior de cada lienzo queda en `matriz_antes_exposicion` y
@@ -147,6 +149,12 @@ EXPO = [  # lienzo, muro, metros a lo largo de la línea del muro
  ('cuadro130_carmin_limon_cian_gris_lavanda_parking', 'norte', 7.35),
  ('cuadro_naranja_rojo_cocina', 'norte', 9.275),                               # 1,15 m: mismo hueco de 70 cm que los demás
 ]
+# Paredes del patio enrasadas: muro: (un punto de su línea, sentido a lo largo, tramo en el que se mide). Hacia el patio
+# queda a la derecha del sentido.
+PIEL = {'norte': (Vector((-3.4, 4.45, 0)), Vector((11.5, -3.3, 0)).normalized(), (1.0, 11.5)),
+        'oeste': (Vector((-3.45, 0, 0)), Vector((0, 1, 0)), (-4.0, 3.4)),
+        'este': (Vector((8.146, 0, 0)), Vector((0, -1, 0)), (-0.8, 4.0))}
+PIEL_DELANTE, PIEL_PETO, PIEL_Z = .010, 'peto_hueco_patio', (.3, 1.2, 2.2, 2.6, 2.8, 3.1)
 NO_ES_MURO = re.compile(r'filodendro|strelitzia|colocasia|alocasia|lentisco|palmito|cordyline|planta_|mata_|pampa|enredadera|silla|sillon|mesa|banco|cuadro|maceta|farol|lampara', re.I)
 PLANTAS = re.compile(r'filodendro|strelitzia|colocasia', re.I)   # las de hoja grande; lentisco y palmito pesan 0,35 MB cada uno y apenas se nota
 PATIO = (-3.8, -4.8, 8.8, 4.7)      # x0, y0, x1, y1: las plantas de dentro son las que ganan definición
@@ -161,14 +169,12 @@ for o in list(bpy.data.objects):
     if 'materiales_antes_web' in o:
         for i, enlace, _ in json.loads(o['materiales_antes_web']): o.material_slots[i].link = enlace
         del o['materiales_antes_web']
-    if o.get('solo_web') and (o.name.startswith('enredadera_web_') or o.name == 'zona_chill_paella_borde_web'): bpy.data.meshes.remove(o.data)
+    if o.get('solo_web') and (o.name.startswith(('enredadera_web_', 'piel_web_')) or o.name == 'zona_chill_paella_borde_web'): bpy.data.meshes.remove(o.data)
     elif o.get('solo_web') and o.name.endswith('_web') and PLANTAS.search(o.name): bpy.data.objects.remove(o)
 for me in list(bpy.data.meshes):
     if me.get('solo_web') and me.name.endswith('_web'): bpy.data.meshes.remove(me)
 for f, guion in (('paella_arroz.jpg', 'textura_paella.py'), ('hoja_hiedra.jpg', 'textura_hiedra.py')):
     if not os.path.exists(os.path.join(TEX, f)): subprocess.run(['python3', os.path.join(AQUI, guion), TEX], check=True)
-with bpy.context.temp_override(scene=sc, view_layer=vl):
-    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
 
 def material_nuevo(nombre, de=None):
     viejo = bpy.data.materials.get(nombre)
@@ -194,6 +200,81 @@ def nueva_pieza(nombre, bm, material, junto_a, motivo, liso=True):
     for p in me.polygons: p.use_smooth = liso
     ob = bpy.data.objects.new(nombre, me); ob.show_in_front = True; ob['solo_web'] = motivo
     (junto_a.users_collection[0] if junto_a.users_collection else sc.collection).objects.link(ob); return ob
+
+# 0. Paredes del patio enrasadas (Sergio, 13/12/2026: «la pared norte del patio tiene un escalon, quiero paredes
+# enrasadas perfectas, lisas, sin cambios que marquen lineas de relieve»). Cada muro ciego del patio (norte, oeste y
+# este) es una suma de piezas (paños que cierran ventanales, machones, canto del forjado, peto) que no están en el
+# mismo plano: en el norte el forjado y el peto vuelan 5 cm sobre el paño. Se cubre cada uno con una sola piel
+# `piel_web_patio_<muro>` de hormigón impreso, del suelo a la coronación del peto, 1 cm por delante de lo que más
+# sobresale y paralela al peto; en las esquinas las pieles se encuentran a inglete, y la del este entra por abajo en
+# el retranqueo de la corredera de corten. Lo de detrás deja de verse y la medida de visibilidad lo retira. La
+# fachada del estudio (lado sur) tiene los ventanales y ya está enrasada a 1 mm: no lleva piel.
+with bpy.context.temp_override(scene=sc, view_layer=vl):
+    bpy.context.view_layer.update(); dg0 = bpy.context.evaluated_depsgraph_get()
+def golpe(O, d, lejos):
+    """Primer muro en esa dirección: (distancia, pieza); lo que no es muro se atraviesa."""
+    hecho = 0.0
+    while hecho < lejos:
+        ok, pt, _, _, ob, _ = sc.ray_cast(dg0, O + d * hecho, d, distance=lejos - hecho)
+        if not ok: return None
+        hecho = (pt - O).length
+        if NO_ES_MURO.search(ob.name): hecho += .01; continue
+        return hecho, ob.name
+    return None
+def corte(P1, u1, P2, u2):
+    """Cruce de dos líneas en planta."""
+    den = u1.x * u2.y - u1.y * u2.x; d = P2 - P1; t = (d.x * u2.y - d.y * u2.x) / den
+    return P1 + u1 * t
+z_peto = caja(bpy.data.objects[PIEL_PETO])[1].z; frentes = {}; informe['pieles'] = {}
+for muro, (A, u, (t0, t1)) in PIEL.items():
+    n = Vector((u.y, -u.x, 0)); pasos = [t0 + k * .25 for k in range(int((t1 - t0) / .25) + 1)]
+    # la línea del peto: dos puntos de su cara, en los extremos del tramo
+    pp = []
+    for t in (pasos[0], pasos[-1]):
+        g = golpe(A + u * t + n * 1.5 + Vector((0, 0, z_peto - .1)), -n, 3)
+        assert g and g[1] == PIEL_PETO, f'piel {muro}: no encuentro el peto en {t}'
+        pp.append(A + u * t + n * (1.5 - g[0]))
+    up = (pp[1] - pp[0]).normalized(); np_ = Vector((up.y, -up.x, 0)); sale, piezas = 0.0, {}
+    for t in pasos:
+        for z in PIEL_Z:
+            O = A + u * t + n * 1.5 + Vector((0, 0, z)); g = golpe(O, -n, 3)
+            if not g: continue
+            d = ((O - n * g[0]) - pp[0]).dot(np_)          # + = por delante de la línea del peto
+            if d < -.35: continue                            # un hueco: no es la cara del muro
+            piezas[g[1]] = [min(piezas.get(g[1], [d, d])[0], d), max(piezas.get(g[1], [d, d])[1], d)]; sale = max(sale, d)
+    frentes[muro] = (pp[0] + np_ * (sale + PIEL_DELANTE), up, np_, sale)
+    informe['pieles'][muro] = {'sobresale_mm': round(sale * 1000, 1), 'piezas_mm': {k: [round(v[0] * 1000), round(v[1] * 1000)] for k, v in sorted(piezas.items())}}
+def extremo_sur(muro):
+    """Donde la piel topa con la fachada del estudio, siguiendo su cara: arriba (peto) y abajo. Si abajo hay un
+    retranqueo (el de la corredera de corten), devuelve también hasta dónde entra y la altura de su techo."""
+    P, up, np_, _ = frentes[muro]; d = up if up.y < 0 else -up; O = P + up * ((Vector((P.x, -2.0, 0)) - P).dot(up)) + np_ * .004
+    gs = [golpe(O + Vector((0, 0, z)), d, 6) for z in (.3, 1.5, 3.0)]
+    informe['pieles'][muro]['tope_sur'] = [g and [round(g[0], 3), g[1]] for g in gs]
+    alto, bajo = gs[2][0], min(gs[0][0], gs[1][0]); O -= np_ * .004
+    if bajo < alto + .02: return O + d * min(alto, bajo), None, None
+    ok, pt, _, _, ob, _ = sc.ray_cast(dg0, O + d * (alto + bajo) / 2 + np_ * .05 + Vector((0, 0, 1)), Vector((0, 0, 1)), distance=4)
+    assert ok, f'piel {muro}: el retranqueo no tiene techo'
+    informe['pieles'][muro]['retranqueo'] = {'entra': round(bajo - alto, 3), 'techo': [ob.name, round(pt.z, 3)]}
+    return O + d * alto, O + d * bajo, pt.z
+hormigon_piel = bpy.data.materials['hormigon_impreso']
+for muro, (P, up, np_, sale) in frentes.items():
+    bajo = zc = None
+    if muro == 'norte': E = [corte(P, up, *frentes['oeste'][:2]), corte(P, up, *frentes['este'][:2])]
+    else: sur, bajo, zc = extremo_sur(muro); E = [sur, corte(P, up, *frentes['norte'][:2])]
+    fondo = sale + PIEL_DELANTE + .03; zt = z_peto - .001; bm = bmesh.new()
+    def cara(pts):
+        fa = bm.faces.new([bm.verts.new(p) for p in pts]); fa.normal_update(); return fa
+    if bajo: fr = cara([(bajo.x, bajo.y, -.05), (E[1].x, E[1].y, -.05), (E[1].x, E[1].y, zt), (E[0].x, E[0].y, zt), (E[0].x, E[0].y, zc), (bajo.x, bajo.y, zc)])
+    else: fr = cara([(E[0].x, E[0].y, -.05), (E[1].x, E[1].y, -.05), (E[1].x, E[1].y, zt), (E[0].x, E[0].y, zt)])
+    if fr.normal.dot(np_) < 0: fr.normal_flip()
+    B = [e - np_ * fondo for e in E]   # la tapa, hasta dentro del peto
+    tp = cara([(E[0].x, E[0].y, zt), (E[1].x, E[1].y, zt), (B[1].x, B[1].y, zt), (B[0].x, B[0].y, zt)])
+    if tp.normal.z < 0: tp.normal_flip()
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    ob = nueva_pieza(f'piel_web_patio_{muro}', bm, hormigon_piel, bpy.data.objects[PIEL_PETO], 'piel que enrasa el muro del patio (Sergio, 13/12/2026)', liso=False)
+    informe['pieles'][muro].update({'de': [round(c, 3) for c in E[0]][:2], 'a': [round(c, 3) for c in E[1]][:2], 'largo': round((E[1] - E[0]).length, 2), 'alto': round(zt + .05, 2)})
+with bpy.context.temp_override(scene=sc, view_layer=vl):
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
 
 # 1. Exposición en el patio.
 informe['exposicion'] = {}

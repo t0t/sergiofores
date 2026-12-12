@@ -4,7 +4,8 @@
 #   1. recorta el modelo sin comprimir a lo que enseña la web (herramientas/recortar_zonas.py),
 #   2. le quita los triángulos que no se ven desde ningún sitio al que se llega (herramientas/visibilidad.py los mide,
 #      unos minutos, solo si el modelo recortado ha cambiado; herramientas/quitar_ocultos.py los quita),
-#   3. lo comprime pieza a pieza con meshopt (el compresor del propio tour) y gzip,
+#   3. da materia de foto al hormigón de muros y suelo (herramientas/texturas_web.py) y lo comprime pieza a pieza
+#      con meshopt (el compresor del propio tour) y gzip,
 #   4. adapta los metadatos (herramientas/meta_web.py) y saca los cuadros a más resolución.
 # Antes, si ha cambiado el .blend de la web: zsh herramientas/exportar_modelo.sh; y si ha cambiado la casa, el
 # arreglo del estudio o el sol: zsh herramientas/hornear_luz.sh.
@@ -24,7 +25,8 @@ if ! grep -q "\"firma\": \"$FIRMA\"" "$VIS" 2>/dev/null; then
   nice -n 10 /Applications/Blender.app/Contents/MacOS/Blender --factory-startup -b --python herramientas/visibilidad.py -- "$T/recorte.glb" "$VIS" > "$RAIZ/.trabajo/visibilidad.log" 2>&1 || { tail -5 "$RAIZ/.trabajo/visibilidad.log"; exit 1; }
 fi
 python3 herramientas/quitar_ocultos.py "$T/recorte.glb" "$VIS" "$T/visible.glb" herramientas/informes/visibilidad.json
-SOLO_COMPACTAR=1 python3 herramientas/recortar_zonas.py "$T/visible.glb" "$T/casa.glb" "$T/compactado.json" > /dev/null
+SOLO_COMPACTAR=1 python3 herramientas/recortar_zonas.py "$T/visible.glb" "$T/compacto.glb" "$T/compactado.json" > /dev/null
+python3 herramientas/texturas_web.py "$T/compacto.glb" "$T/casa.glb" herramientas/informes/texturas.json   # materia de hormigón real en muros y suelo
 node "$J/scripts/compress-scene-meshopt.mjs" "$T/casa.glb" "$T/house.glb" "$T/compresion.json" > /dev/null
 gzip -9 -c "$T/house.glb" > "$A/house.glb.gz"
 for f in daylight.hdr almadrava-landscape-360.webp; do cp "$J/dist/assets/$f" "$A/$f"; done
