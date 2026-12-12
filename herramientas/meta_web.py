@@ -15,7 +15,7 @@ m['pois'] = [
 m['doors'] = []
 m['doorsOnlyListed'] = True
 m['slidingWindows'] = {'names': []}          # la entrada de la galería la pone estudio3d/entrada-galeria.js
-m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'suelo-estudio.js', 'cuadros.js']
+m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'suelo-estudio.js', 'cuadros.js', 'panel-ventana.js']
 m['slidingDoors'] = []; m['swingDoors'] = []; m['sectionalDoors'] = []
 m['entranceClimb'] = None; m['ladderClimbs'] = []
 m.pop('tvScreen', None)

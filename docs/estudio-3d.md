@@ -24,6 +24,16 @@ La entrada son dos hojas de vidrio sin marco que giran junto a su machón y se a
 - **Arreglo del estudio** (`herramientas/arreglo_estudio.py`, solo en la web). El estudio viene del modelo tal como está en Blender: los cuadros colgados, el rollo de lino al pie de las bobinas y el suelo sin telas ni lienzos. La web cambia tres cosas que el modelo no recoge: la butaca no viaja, ni su bandeja ni el portátil, y en su sitio queda un taburete (uno de los de la cocina del modelo); de las cuatro mesas de ruedas quedan dos, en fila detrás de la cortina de la zona húmeda con lo que llevan encima; y esa cortina va corrida.
 - Qué viaja y qué no lo deciden las reglas de `herramientas/que_viaja.py`, las mismas para hornear la luz y para preparar la descarga.
 
+## Pantalla de la ventana
+
+La ventana del estudio al patio es una pantalla (Sergio, 12/12/2026: «la ventana que da al patio será un panel donde mostraremos información, textos, animaciones, gráficas y/o menú principal»; «opaco, menú principal al llegar, pantalla encendida»). `estudio3d/panel-ventana.js`.
+
+- **En la escena:** una pantalla encendida y opaca llena el hueco (2,63 × 1,50 m). Se pinta en un lienzo 2D y viaja como textura; se repinta solo cuando cambia. Su brillo no depende de la exposición de la cámara. Es pared (no se entra por ella) y tapa el sol directo del norte; por detrás, desde el estudio, es un panel oscuro. La luz rebotada del estudio sigue horneada con la ventana abierta: no se ha rehecho.
+- **Al tocarla** (o «Pantalla» en el menú): la cámara se pone delante y encima sale el mismo contenido en HTML real, ajustado al hueco, con botones de verdad. Sergio no se mueve del sitio. Esc, la ×, arrastrar o moverse la cierran.
+- **Contenido:** `PAGINAS` en el módulo. Al llegar, el menú principal, con los tres títulos de la portada clásica; cada uno abre su página, que por ahora solo lleva título y línea.
+- **Composición:** las medidas van en fracciones del alto de la pantalla, las mismas en el lienzo (`C` en el módulo) y en la hoja de estilos (`.pantalla` en `web.css`, `--u`), para que una releve a la otra sin salto. Colores, los de la portada (`--color-bg`, `--color-fg`).
+- En teléfono de pie la pantalla ocupa casi todo el ancho, pero queda en unos 350 × 200 px: las líneas pequeñas no se leen bien.
+
 ## Carga y avisos
 
 - Si el navegador no puede abrir el estudio (sin WebGL 2 o sin descompresión), la portada lo dice, no descarga nada y ofrece la web clásica. Si falla una descarga o el motor no arranca, lo dice y ofrece recargar. Lo decide un script corto en `index.html`, antes del motor.
@@ -73,6 +83,7 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
   - `corredera-estudios.js`: corredera corrida.
   - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
   - `cuadros.js`: cuadros a más resolución.
+  - `panel-ventana.js`: la pantalla de la ventana del estudio al patio.
 - Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, sol del sur en dos capas de sombra y sol del norte con sombra fija, luz subida del interior del estudio para lo que toma su luz de las sondas, inicio sentado en el sillón colgante, menú único, solo primera persona, una sola velocidad, giro de la vista con las flechas, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
 
 ## Actualizar tras cambiar el modelo
@@ -82,7 +93,7 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
 
 ## Controles
 
-W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, girar la vista · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio. El menú es un único botón que se despliega al pasar el cursor. En móvil, mando táctil.
+W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, girar la vista · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio · clic en la pantalla de la ventana, abrirla · Esc, cerrarla. El menú es un único botón que se despliega al pasar el cursor. En móvil, mando táctil.
 
 ## Medido el 11/12/2026
 

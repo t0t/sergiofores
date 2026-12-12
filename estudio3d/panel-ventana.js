@@ -1,0 +1,147 @@
+// Panel de la ventana del estudio al patio (Sergio, 12/12/2026: «la ventana que da al patio será un panel donde
+// mostraremos información, textos, animaciones, gráficas y/o menú principal»; preguntado: «opaco, menú principal al
+// llegar, pantalla encendida»).
+// Dos capas con el mismo contenido:
+//   · en la escena, una pantalla encendida que llena el hueco: se pinta en un lienzo 2D y viaja como textura; las
+//     plantas la tapan, se refleja en las hojas de la entrada y no deja pasar a nadie ni el sol;
+//   · al tocarla (o «Pantalla» en el menú), la cámara se pone delante y encima sale el mismo contenido en HTML de
+//     verdad, ajustado al hueco: texto nítido, botones y enlaces reales. Moverse, arrastrar o Esc lo cierran.
+// El contenido vive en PAGINAS: la primera pantalla es el menú principal; cada entrada abre su página.
+const HUECO = { x0: 1.912, x1: 4.537, z0: 1.002, z1: 2.5, y: -4.40 };   // Blender, metros; y: cara de la pantalla, 5 cm dentro del muro
+const GRUESO = 0.04, LLENA = 0.8, LLENA_DE_PIE = 0.94;   // fracción de la ventana del navegador que ocupa la pantalla al acercarse (teléfono de pie: casi todo el ancho)
+const LUZ = 2.0, ENTRA = 0.9, SALE = 0.45;        // brillo de la pantalla (lo blanco, tras la exposición); segundos
+// Colores: los de la portada (css/tokens.css), leídos de la página; estos son el respaldo.
+const token = (nombre, respaldo) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || respaldo;
+const FONDO = token('--color-bg', '#f0f0f0'), TINTA = token('--color-fg', '#111111'), TENUE = token('--color-text-secondary', '#767676');
+// Los tres títulos de la portada de la web clásica, con su línea.
+export const PAGINAS = [
+  { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es' },
+  { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA' },
+  { titulo: 'Pinto', linea: 'cuatro campos de color' },
+];
+// Composición, en fracciones del alto de la pantalla; la usan igual el lienzo y la hoja de estilos (web.css, --u).
+const C = { margen: 0.09, marca: 0.042, entrada: 0.105, linea: 0.042, paso: 0.215, primera: 0.36, titulo: 0.15 };
+
+export default async function ({ THREE, scene, renderer, camera, colliders, cameraColliders }) {
+  const ancho = HUECO.x1 - HUECO.x0, alto = HUECO.z1 - HUECO.z0;
+  const estado = { pagina: null, sobre: -1, t: 0, hacia: 0 };
+  // --- La pantalla en la escena ---------------------------------------------------------------------------
+  const lienzo = document.createElement('canvas'); lienzo.height = 880; lienzo.width = Math.round(lienzo.height * ancho / alto);
+  const ctx = lienzo.getContext('2d'), U = lienzo.height;
+  const textura = new THREE.CanvasTexture(lienzo); textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const letra = (peso, tam, espacio = '0em') => { ctx.font = `${peso} ${Math.round(tam * U)}px Montserrat, sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = espacio; };
+  function pintar() {
+    ctx.fillStyle = FONDO; ctx.fillRect(0, 0, lienzo.width, U);
+    ctx.textBaseline = 'alphabetic'; const x = C.margen * U;
+    ctx.fillStyle = TINTA; letra(700, C.marca, '0.35em'); ctx.fillText('SERGIOFORES', x, (C.margen + C.marca) * U);
+    if (estado.pagina === null) {
+      PAGINAS.forEach((p, i) => {
+        const y = (C.primera + i * C.paso) * U;
+        ctx.fillStyle = TINTA; letra(500, C.entrada); ctx.fillText(p.titulo, x, y);
+        if (estado.sobre === i) ctx.fillRect(x, y + 0.02 * U, ctx.measureText(p.titulo).width, Math.max(2, 0.006 * U));
+        ctx.fillStyle = TENUE; letra(500, C.linea); ctx.fillText(p.linea, x, y + 0.06 * U);
+      });
+    } else {
+      const p = PAGINAS[estado.pagina];
+      ctx.fillStyle = TINTA; letra(500, C.titulo); ctx.fillText(p.titulo, x, 0.5 * U);
+      ctx.fillStyle = TENUE; letra(500, C.linea * 1.3); ctx.fillText(p.linea, x, 0.5 * U + 0.1 * U);
+      ctx.fillStyle = TINTA; letra(500, C.linea, '0.1em'); ctx.fillText('MENÚ', x, (1 - C.margen) * U);
+    }
+    textura.needsUpdate = true;
+  }
+  pintar();
+  Promise.all([document.fonts.load('500 40px Montserrat'), document.fonts.load('700 40px Montserrat')]).then(pintar, () => {});
+
+  const encendida = new THREE.MeshBasicMaterial({ name: 'pantalla_ventana_estudio', map: textura });
+  const trasera = new THREE.MeshStandardMaterial({ name: 'pantalla_ventana_estudio_trasera', color: 0x1c1c1c, roughness: 0.85 });
+  const caja = new THREE.BoxGeometry(ancho, alto, GRUESO); caja.computeBoundsTree?.();
+  const pantalla = new THREE.Mesh(caja, [trasera, trasera, trasera, trasera, trasera, encendida]);   // la cara −z (norte) es la pantalla
+  pantalla.name = 'pantalla_ventana_estudio'; pantalla.userData.sourceName = pantalla.name;
+  const centro = new THREE.Vector3((HUECO.x0 + HUECO.x1) / 2, (HUECO.z0 + HUECO.z1) / 2, -HUECO.y);   // three = (x, z, −y)
+  pantalla.position.copy(centro).add(new THREE.Vector3(0, 0, GRUESO / 2)); pantalla.castShadow = true;
+  scene.add(pantalla); pantalla.updateMatrixWorld(true); colliders.push(pantalla); cameraColliders.push(pantalla);
+  // Una pantalla no se aclara ni se apaga con la exposición de la cámara: su brillo en imagen es siempre el mismo.
+  pantalla.onBeforeRender = () => encendida.color.setScalar(LUZ / Math.max(renderer.toneMappingExposure, 0.05));
+
+  // --- El mismo contenido en HTML ---------------------------------------------------------------------------
+  const capa = document.createElement('section'); capa.id = 'pantalla'; capa.className = 'pantalla'; capa.hidden = true;
+  capa.setAttribute('aria-label', 'Pantalla del estudio');
+  function montar() {
+    const p = estado.pagina === null ? null : PAGINAS[estado.pagina];
+    capa.innerHTML = '<p class="pantalla-marca">SERGIOFORES</p>' + (p
+      ? `<div class="pantalla-pagina"><h2>${p.titulo}</h2><p>${p.linea}</p></div><button class="pantalla-volver" data-ir="menu">Menú</button>`
+      : '<nav class="pantalla-menu" aria-label="Menú principal">' + PAGINAS.map((q, i) => `<button data-ir="${i}"><span>${q.titulo}</span><small>${q.linea}</small></button>`).join('') + '</nav>')
+      + '<button class="pantalla-salir" data-ir="salir" aria-label="Salir de la pantalla">×</button>';
+  }
+  function ir(pagina) { estado.pagina = pagina; estado.sobre = -1; pintar(); montar(); if (!capa.hidden) capa.querySelector('button')?.focus({ preventScroll: true }); }
+  capa.addEventListener('click', e => {
+    const b = e.target.closest('[data-ir]'); if (!b) return;
+    if (b.dataset.ir === 'salir') salir(); else ir(b.dataset.ir === 'menu' ? null : +b.dataset.ir);
+  });
+  montar(); document.body.append(capa);
+
+  // --- Acercarse: la cámara se pone delante; el motor sigue llevando a Sergio --------------------------------
+  const lienzo3d = renderer.domElement, rayo = new THREE.Raycaster(), punto = new THREE.Vector2();
+  const motor = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, ancla = new THREE.Vector3(), ojo = new THREE.Vector3(), giro = new THREE.Quaternion();
+  const miraAlSur = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)));
+  const dentro = () => document.body.classList.contains('tour-active');
+  function entrar() { if (!dentro() || estado.hacia === 1) return; estado.hacia = 1; ancla.copy(camera.position); lienzo3d.style.cursor = ''; }
+  function salir() { if (estado.hacia === 0) return; estado.hacia = 0; capa.hidden = true; lienzo3d.focus({ preventScroll: true }); }
+  const suave = t => t * t * (3 - 2 * t);
+  let antes = performance.now(), ultimoRect = '';
+  const previoAntes = scene.onBeforeRender, previoDespues = scene.onAfterRender;
+  scene.onBeforeRender = (r, s, cam, ...resto) => {
+    previoAntes?.call(scene, r, s, cam, ...resto);
+    if (cam !== camera) return;
+    const ahora = performance.now(), dt = Math.min(0.1, (ahora - antes) / 1000); antes = ahora;
+    motor.p.copy(camera.position); motor.q.copy(camera.quaternion);
+    // Si Sergio se mueve (anda, salta, cambia de lugar), se sale de la pantalla.
+    if (estado.hacia === 1 && motor.p.distanceTo(ancla) > 0.2) salir();
+    estado.t = THREE.MathUtils.clamp(estado.t + (estado.hacia ? dt / ENTRA : -dt / SALE), 0, 1);
+    if (estado.t <= 0) return;
+    const vf = THREE.MathUtils.degToRad(camera.fov) / 2, d = Math.max(ancho / 2 / (Math.tan(vf) * camera.aspect), alto / 2 / Math.tan(vf)) / (camera.aspect < 1 ? LLENA_DE_PIE : LLENA);
+    const k = suave(estado.t); ojo.copy(centro).add({ x: 0, y: 0, z: -d });
+    camera.position.lerpVectors(motor.p, ojo, k); camera.quaternion.copy(giro.copy(motor.q).slerp(miraAlSur, k)); camera.updateMatrixWorld();
+    const llegado = estado.t >= 1 && estado.hacia === 1;
+    if (llegado) {
+      const a = new THREE.Vector3(HUECO.x1, HUECO.z1, -HUECO.y).project(camera), b = new THREE.Vector3(HUECO.x0, HUECO.z0, -HUECO.y).project(camera);
+      const w = lienzo3d.clientWidth, h = lienzo3d.clientHeight, x0 = (Math.min(a.x, b.x) + 1) / 2 * w, x1 = (Math.max(a.x, b.x) + 1) / 2 * w, y0 = (1 - Math.max(a.y, b.y)) / 2 * h, y1 = (1 - Math.min(a.y, b.y)) / 2 * h;
+      const rect = [x0, y0, x1 - x0, y1 - y0].map(v => v.toFixed(1)).join();
+      if (rect !== ultimoRect) { ultimoRect = rect; Object.assign(capa.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px' }); capa.style.setProperty('--u', (y1 - y0) + 'px'); }
+      if (capa.hidden) { capa.hidden = false; capa.querySelector('button')?.focus({ preventScroll: true }); }
+    }
+  };
+  scene.onAfterRender = (r, s, cam, ...resto) => {
+    previoDespues?.call(scene, r, s, cam, ...resto);
+    if (cam === camera && estado.t > 0) { camera.position.copy(motor.p); camera.quaternion.copy(motor.q); camera.updateMatrixWorld(); }   // el motor sigue con su cámara
+  };
+
+  // --- Tocar la pantalla --------------------------------------------------------------------------------------
+  function apunta(e) {
+    const r = lienzo3d.getBoundingClientRect(); punto.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    rayo.setFromCamera(punto, camera); const h = rayo.intersectObject(pantalla, false)[0];
+    return h && h.face.materialIndex === 5 && h.distance < 25 ? h : null;
+  }
+  let toque = null;
+  lienzo3d.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  lienzo3d.addEventListener('pointermove', e => {
+    if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8) { toque = null; if (estado.hacia === 1) salir(); }   // arrastrar es mirar
+    if (e.pointerType !== 'mouse' || e.buttons || !dentro() || estado.hacia === 1) return;
+    const h = apunta(e); lienzo3d.style.cursor = h ? 'pointer' : '';
+    const sobre = h && estado.pagina === null ? PAGINAS.findIndex((p, i) => Math.abs((1 - h.uv.y) - (C.primera + i * C.paso - 0.02)) < C.paso / 2) : -1;
+    if (sobre !== estado.sobre) { estado.sobre = sobre; pintar(); }
+  });
+  lienzo3d.addEventListener('pointerup', e => {
+    const t = toque; toque = null;
+    if (!t || !dentro() || performance.now() - t.t > 500 || estado.hacia === 1) return;
+    if (apunta(e)) entrar();
+  });
+  addEventListener('keydown', e => {
+    if (estado.hacia !== 1) return;
+    if (e.code === 'Escape') { e.preventDefault(); salir(); }
+    else if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code) && !capa.contains(e.target)) salir();   // moverse cierra la pantalla
+  });
+  const boton = document.getElementById('pantallaBtn'); if (boton) boton.onclick = () => { document.getElementById('menu')?.classList.remove('abierto'); entrar(); };
+  pantalla.userData.panel = { estado, entrar, salir, ir };   // para comprobarlo desde fuera
+  return { pantalla: pantalla.name, entrar, salir, estado };
+}
