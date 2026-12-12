@@ -78,3 +78,22 @@ button{touch-action:manipulation}
 .pantalla-pagina p{font-size:calc(var(--u)*.055);margin-top:calc(var(--u)*.03)}
 .pantalla .pantalla-volver{position:absolute;left:calc(var(--u)*.09);bottom:calc(var(--u)*.08);font-size:calc(var(--u)*.042);letter-spacing:.1em;text-transform:uppercase}
 .pantalla .pantalla-salir{position:absolute;right:calc(var(--u)*.07);top:calc(var(--u)*.06);font-size:calc(var(--u)*.09);line-height:1}
+/* Guía de teclas al entrar (estudio3d/guia-teclas.js): W A S D y ← →, dibujadas abajo en el centro, que se pulsan
+   solas en bucle. Blanco sobre la escena, como el menú. Entrada: cada tecla sube y aparece, una tras otra (--e).
+   Pulsación: la tecla baja 2 px y se llena (--d, su turno en el bucle). Con .usada manda el teclado del visitante. */
+.guia{position:fixed;z-index:5;left:50%;bottom:calc(var(--gap,2rem) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:flex-end;gap:var(--ritmo-3,3.5rem);color:#fff;font-family:'Montserrat',var(--font-primary);font-weight:var(--font-weight-medium,500);font-size:var(--font-size-body,.8125rem);pointer-events:none;-webkit-user-select:none;user-select:none;filter:drop-shadow(0 1px 8px #0009);transition:opacity .5s}
+.guia.fuera,body:has(#pantalla:not([hidden])) .guia,body:has(#help:not(.hidden)) .guia{opacity:0}
+.guia-grupo{display:flex;flex-direction:column;align-items:center;gap:var(--ritmo-1,.875rem)}
+.guia-wasd,.guia-flechas{--t:calc(var(--linea,1.75rem)*1.25);display:grid;grid-template-columns:repeat(3,var(--t));gap:calc(var(--ritmo-0,.4375rem)/2)}
+.guia-flechas{grid-template-columns:repeat(2,var(--t))}
+.guia-wasd .tecla:first-child{grid-column:2}
+.guia-wasd .tecla:nth-child(2){grid-column:1}
+.guia .tecla{display:grid;place-items:center;width:var(--t);height:var(--t);border:1px solid currentColor;line-height:1;animation:guia-entra .5s var(--e) both ease-out,guia-pulsa var(--bucle) var(--d) infinite}
+.guia .tecla svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.75}
+.guia .tecla[data-tecla=ArrowRight] svg{transform:scaleX(-1)}
+.guia p{margin:0;padding-left:var(--letter-spacing-caps,.1em);color:inherit;letter-spacing:var(--letter-spacing-caps,.1em);text-transform:uppercase;line-height:1;animation:guia-entra .5s var(--e) both ease-out}
+.guia.usada .tecla{animation:none;transition:transform .08s,background-color .08s,color .08s}
+.guia .tecla.pulsada{transform:translateY(2px);background:#fff;color:var(--color-fg,#111)}
+@keyframes guia-entra{from{opacity:0;translate:0 .5rem}}
+@keyframes guia-pulsa{0%,9%,100%{transform:none;background-color:transparent;color:#fff}1.5%,6%{transform:translateY(2px);background-color:#fff;color:var(--color-fg,#111)}}
+@media(prefers-reduced-motion:reduce){.guia .tecla,.guia p{animation:none}}

@@ -34,6 +34,15 @@ La ventana del estudio al patio es una pantalla (Sergio, 12/12/2026: «la ventan
 - **Composición:** las medidas van en fracciones del alto de la pantalla, las mismas en el lienzo (`C` en el módulo) y en la hoja de estilos (`.pantalla` en `web.css`, `--u`), para que una releve a la otra sin salto. Colores, los de la portada (`--color-bg`, `--color-fg`).
 - En teléfono de pie la pantalla ocupa casi todo el ancho, pero queda en unos 350 × 200 px: las líneas pequeñas no se leen bien.
 
+## Guía de teclas
+
+Al entrar con teclado, en vez del aviso de texto sale una animación (Sergio, 12/12/2026: «una pequeña animación minimalista con microanimaciones»). `estudio3d/guia-teclas.js`, estilos `.guia` en `web.css`.
+
+- Abajo, en el centro: W A S D con «Caminar» y ← → con «Mirar». Las teclas aparecen una tras otra y luego se pulsan solas en bucle.
+- En cuanto el visitante pulsa una, la demostración para y se enciende la tecla que pulsa; a los 2,6 s la guía se va. Sin tocar nada, se va a los 16 s.
+- Se aparta mientras están abiertas la pantalla de la ventana o la ayuda. Con «reducir movimiento» activado en el sistema, sale quieta.
+- En táctil sigue el aviso de texto.
+
 ## Carga y avisos
 
 - Si el navegador no puede abrir el estudio (sin WebGL 2 o sin descompresión), la portada lo dice, no descarga nada y ofrece la web clásica. Si falla una descarga o el motor no arranca, lo dice y ofrece recargar. Lo decide un script corto en `index.html`, antes del motor.

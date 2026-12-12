@@ -1143,8 +1143,10 @@ $('menuBtn').onclick=()=>togglePlaces();document.addEventListener('pointerdown',
 function resetKeys(){for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0;resetLocomotion(motion);gaitPhase=0;lastGaitDistance=0;accumulator=0;}
 $('start').onclick=()=>{if(!ready)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');goToStart(true);canvas.tabIndex=0;canvas.focus();
   const tactil=matchMedia('(pointer:coarse)').matches;
-  toast(seat?(tactil?'Mueve el círculo para levantarte y caminar · arrastra para mirar':'W A S D para levantarte y caminar · ← → o arrastra para mirar')
-    :(tactil?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · ← → o arrastra para mirar'),7000);};
+  // Con teclado, la guía animada de teclas (guia-teclas.js); en táctil, o si no carga, el aviso de texto.
+  const aviso=()=>toast(seat?(tactil?'Mueve el círculo para levantarte y caminar · arrastra para mirar':'W A S D para levantarte y caminar · ← → o arrastra para mirar')
+    :(tactil?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · ← → o arrastra para mirar'),7000);
+  if(tactil)aviso();else import('./guia-teclas.js'+VER()).then(m=>m.mostrar({sentado:!!seat}),aviso);};
 $('cameraBtn').onclick=cameraMode;$('roofBtn').onclick=()=>setRoof(!openHouse);
 $('placesBtn').onclick=()=>{$('help').classList.add('hidden');togglePlaces();};$('closePlaces').onclick=()=>togglePlaces(false);$('placesTop')?.addEventListener('click',()=>{$('help').classList.add('hidden');togglePlaces();});
 $('resetBtn').onclick=()=>goToStart();
