@@ -6,7 +6,9 @@
 const VELO = 0.035;         // lo poco que un vidrio real apaga lo que hay detrás
 const VELO_TINTADO = 0.96;  // vidrio tintado en negro: no deja ver el interior; solo refleja
 
-export function vidrioRealista(material, velo = VELO) {
+// `espejo` (opcional): reflejo plano de verdad en lugar del reflejo de ambiente. Son tres uniformes que rellena quien
+// pinta el reflejo: { textura, matriz, activo } (ver entrada-galeria.js).
+export function vidrioRealista(material, velo = VELO, espejo = null) {
   if (material.userData.vidrioRealista) return material;
   const previo = material.onBeforeCompile, clave = material.customProgramCacheKey?.() ?? '';
   Object.assign(material, { transparent: true, depthWrite: false, premultipliedAlpha: true, opacity: 0.2, roughness: 0.03, metalness: 0, transmission: 0 });
@@ -16,6 +18,19 @@ export function vidrioRealista(material, velo = VELO) {
   material.envMapIntensity = 1;
   material.onBeforeCompile = (shader, renderer) => {
     previo?.call(material, shader, renderer);
+    if (espejo) {
+      Object.assign(shader.uniforms, { tEspejo: espejo.textura, matrizEspejo: espejo.matriz, espejoActivo: espejo.activo });
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 matrizEspejo;\nvarying vec4 vEspejo;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvEspejo = matrizEspejo * vec4( transformed, 1.0 );');
+      // El reflejo plano sustituye al de ambiente, con el mismo Fresnel; el brillo directo del sol se queda.
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tEspejo;\nuniform float espejoActivo;\nvarying vec4 vEspejo;')
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      {
+        float nvE = abs( dot( normalize( vViewPosition ), normalize( vNormal ) ) );
+        float fE = 0.04 + 0.96 * pow( 1.0 - nvE, 5.0 );
+        reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, fE * texture2DProj( tEspejo, vEspejo ).rgb, espejoActivo );
+      }`);
+    }
     shader.fragmentShader = shader.fragmentShader.replace('#include <premultiplied_alpha_fragment>', `
       {
         float nv = abs( dot( normalize( vViewPosition ), normalize( vNormal ) ) );
@@ -23,7 +38,7 @@ export function vidrioRealista(material, velo = VELO) {
         gl_FragColor.a = clamp( ${velo.toFixed(3)} + ( 1.0 - ${velo.toFixed(3)} ) * fresnel, 0.0, 1.0 );
       }`);
   };
-  material.customProgramCacheKey = () => 'vidrio-realista|' + velo + '|' + clave;
+  material.customProgramCacheKey = () => 'vidrio-realista|' + velo + '|' + (espejo ? 'espejo|' : '') + clave;
   material.userData.vidrioRealista = true;
   material.needsUpdate = true;
   return material;

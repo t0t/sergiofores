@@ -6,8 +6,9 @@ entran, descarta lo que ya nadie usa y compacta el búfer. La compresión meshop
 y los nombres de los nodos quedan intactos.
 
 Uso: recortar_zonas.py entrada.glb salida.glb informe.json
+     SOLO_COMPACTAR=1 recortar_zonas.py …   (no quita piezas: descarta lo que nadie usa y compacta)
 """
-import sys, json, struct, re, gzip, collections
+import sys, json, struct, re, gzip, collections, os
 
 ENT, SAL, INF = sys.argv[1:4]
 
@@ -67,7 +68,8 @@ quedan, motivo, vaciado, huecos = set(), collections.Counter(), collections.Coun
 for i, n in enumerate(N):
     if 'mesh' not in n: continue
     lo, hi = caja(i); propio = n.get('name', '')
-    d = destino(propio, N[raiz(i)].get('name', ''), lo, hi)
+    # SOLO_COMPACTAR=1: segunda pasada, tras quitar lo que no se ve; no se vuelve a decidir, solo se barre lo sin dueño.
+    d = 'casa' if os.environ.get('SOLO_COMPACTAR') else destino(propio, N[raiz(i)].get('name', ''), lo, hi)
     if d == 'hueco': huecos.append(propio)
     elif d == 'vaciado': vaciado[propio] += tris(n['mesh'])
     elif d in ('casa', 'apoyo'): quedan.add(i); motivo[d] += tris(n['mesh'])

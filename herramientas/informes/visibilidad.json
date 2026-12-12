@@ -1,0 +1,245 @@
+{
+ "triangulos_antes": 98816,
+ "triangulos_despues": 93001,
+ "primitivas_fuera": 35,
+ "piezas_fuera": [
+  "antepecho_ventanal_norte_salon",
+  "celosia_ventanal_distribuidor_oeste",
+  "dintel_puerta_bano_oeste",
+  "dintel_puerta_dormitorio_norte",
+  "dintel_puerta_dormitorio_sur",
+  "dintel_puerta_lavanderia",
+  "dintel_ventana_cocina",
+  "dintel_ventanal_norte_salon",
+  "fachada_norte_cocina_oeste",
+  "machon_lavanderia",
+  "muro_lavanderia_oeste_sur",
+  "muro_lavanderia_patio_servicio",
+  "muro_web_bano_juvenil",
+  "muro_web_cocina",
+  "muro_web_distribuidor_oeste_1",
+  "muro_web_distribuidor_oeste_2",
+  "muro_web_distribuidor_patio_servicio",
+  "muro_web_esquina_lavanderia",
+  "muro_web_norte_salon",
+  "muro_web_recibidor_jardin",
+  "muros_bano_juvenil",
+  "muros_lavanderia",
+  "pano_entre_ventanas_norte",
+  "pavimento_bano_pasillo",
+  "pavimento_lavanderia",
+  "puerta_bano_oeste",
+  "puerta_corredera_despensa_cocina",
+  "puerta_dormitorio_norte",
+  "puerta_dormitorio_sur",
+  "puerta_lavanderia",
+  "rejilla_canal_puerta_distribuidor_oeste",
+  "solera_patio_bano_principal",
+  "tabique_dormitorio_norte_pasillo",
+  "tabique_ducha_bano_principal",
+  "tabique_lavanderia_bano"
+ ],
+ "puntos_de_vista": 5126,
+ "mas_recortado": [
+  {
+   "pieza": "puerta_corten_escalera_sur",
+   "triangulos": 2116,
+   "fuera": 1450
+  },
+  {
+   "pieza": "puerta_corten_escalera",
+   "triangulos": 2116,
+   "fuera": 1450
+  },
+  {
+   "pieza": "puerta_garaje_parking",
+   "triangulos": 1336,
+   "fuera": 949
+  },
+  {
+   "pieza": "rejilla_canal_puerta_distribuidor_oeste",
+   "triangulos": 696,
+   "fuera": 696
+  },
+  {
+   "pieza": "taburete_cocina_1",
+   "triangulos": 3932,
+   "fuera": 668
+  },
+  {
+   "pieza": "celosia_lateral_escalera",
+   "triangulos": 564,
+   "fuera": 508
+  },
+  {
+   "pieza": "zona_chill_brasero_corten",
+   "triangulos": 9460,
+   "fuera": 330
+  },
+  {
+   "pieza": "solera_acceso_exterior",
+   "triangulos": 494,
+   "fuera": 313
+  },
+  {
+   "pieza": "mesa_trabajo_estudio_sergio_03",
+   "triangulos": 2872,
+   "fuera": 236
+  },
+  {
+   "pieza": "mesa_trabajo_estudio_sergio_01",
+   "triangulos": 2872,
+   "fuera": 236
+  },
+  {
+   "pieza": "muros_bano_juvenil",
+   "triangulos": 200,
+   "fuera": 200
+  },
+  {
+   "pieza": "peto_cubierta_exterior_14",
+   "triangulos": 392,
+   "fuera": 196
+  },
+  {
+   "pieza": "celosia_tendedero",
+   "triangulos": 340,
+   "fuera": 180
+  },
+  {
+   "pieza": "suelo_meseta_casa",
+   "triangulos": 438,
+   "fuera": 162
+  },
+  {
+   "pieza": "muros_lavanderia",
+   "triangulos": 112,
+   "fuera": 112
+  },
+  {
+   "pieza": "celosia_ventanal_distribuidor_oeste",
+   "triangulos": 96,
+   "fuera": 96
+  },
+  {
+   "pieza": "zona_chill_banco_corrido",
+   "triangulos": 1500,
+   "fuera": 89
+  },
+  {
+   "pieza": "peto_cubierta_exterior_15",
+   "triangulos": 336,
+   "fuera": 80
+  },
+  {
+   "pieza": "tabique_ducha_bano_principal",
+   "triangulos": 76,
+   "fuera": 76
+  },
+  {
+   "pieza": "mesa_exterior_pica",
+   "triangulos": 380,
+   "fuera": 71
+  },
+  {
+   "pieza": "pica_cocina_inox_profesional",
+   "triangulos": 1250,
+   "fuera": 66
+  },
+  {
+   "pieza": "cojin_banco_chill_3",
+   "triangulos": 1500,
+   "fuera": 63
+  },
+  {
+   "pieza": "tabique_lavanderia_bano",
+   "triangulos": 60,
+   "fuera": 60
+  },
+  {
+   "pieza": "tabique_dormitorio_norte_pasillo",
+   "triangulos": 60,
+   "fuera": 60
+  },
+  {
+   "pieza": "pavimento_bano_pasillo",
+   "triangulos": 58,
+   "fuera": 58
+  },
+  {
+   "pieza": "pavimento_lavanderia",
+   "triangulos": 52,
+   "fuera": 52
+  },
+  {
+   "pieza": "cojin_banco_chill_2",
+   "triangulos": 1500,
+   "fuera": 48
+  },
+  {
+   "pieza": "cojin_banco_chill_1",
+   "triangulos": 1500,
+   "fuera": 43
+  },
+  {
+   "pieza": "fachada_norte_cocina_oeste",
+   "triangulos": 42,
+   "fuera": 42
+  },
+  {
+   "pieza": "plataforma_aplanamiento",
+   "triangulos": 658,
+   "fuera": 30
+  },
+  {
+   "pieza": "puerta_corredera_despensa_cocina",
+   "triangulos": 28,
+   "fuera": 28
+  },
+  {
+   "pieza": "solera_patio_bano_principal",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "puerta_lavanderia",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "puerta_dormitorio_sur",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "puerta_dormitorio_norte",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "puerta_bano_oeste",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "pano_entre_ventanas_norte",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "muro_web_recibidor_jardin",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "muro_web_norte_salon",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "muro_web_esquina_lavanderia",
+   "triangulos": 12,
+   "fuera": 12
+  }
+ ]
+}
