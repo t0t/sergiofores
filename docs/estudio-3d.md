@@ -34,6 +34,7 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 
 - **Solo primera persona:** no hay cámara detrás de Sergio ni tecla C, ni vista aérea con la tecla T.
 - **Una sola velocidad:** siempre al paso rápido; Shift no hace nada.
+- **Las flechas ← → giran la vista** (Sergio, 12/12/2026: arrastrar todo el rato para encarar mientras se avanza cansa): el paso lateral queda en A y D, y ↑ ↓ siguen avanzando y retrocediendo, así que se recorre todo solo con las flechas. El giro empieza despacio y se acelera si se mantiene la tecla: un toque corto corrige unos 5° y, mantenida, llega en medio segundo a 125° por segundo (`turnWithArrows` en `game.js`, `meta.flechasGiran`). Arrastrar sigue mirando, también arriba y abajo. Girar no levanta a Sergio si está sentado.
 - Los atajos del navegador (Cmd o Ctrl con una letra) no mueven nada en la web.
 - El lugar «Estudio» abre de cara a los cuadros.
 
@@ -63,7 +64,7 @@ Un solo sol, del sur, a 48° sobre el horizonte (`herramientas/sol.json`). 48° 
   - `agua-pisable.js`: el agua de la piscina, como suelo.
   - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
   - `cuadros.js`: cuadros a más resolución.
-- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona, una sola velocidad, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
+- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona, una sola velocidad, giro de la vista con las flechas, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
 
 ## Actualizar tras cambiar el modelo
 
@@ -72,7 +73,7 @@ Un solo sol, del sur, a 48° sobre el horizonte (`herramientas/sol.json`). 48° 
 
 ## Controles
 
-W A S D o flechas, caminar · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio. El menú es un único botón que se despliega al pasar el cursor. En móvil, mando táctil.
+W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, girar la vista · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio. El menú es un único botón que se despliega al pasar el cursor. En móvil, mando táctil.
 
 ## Medido el 11/12/2026
 

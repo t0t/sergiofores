@@ -874,13 +874,14 @@ function updatePlayer(dt){
   jumpArmed=Math.max(0,jumpArmed-dt);climbCooldown=Math.max(0,climbCooldown-dt);
   updateDoors(dt);updateWindowLeaves(dt);
   let wantsJump=keys.jumpRequested||keys.Space;keys.jumpRequested=false;
-  const moveInput=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||touchMove.x!==0||touchMove.y!==0;
+  const lateralConFlechas=!meta.flechasGiran;   // en la web las flechas izquierda y derecha giran la vista (turnWithArrows)
+  const moveInput=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||lateralConFlechas&&(keys.ArrowLeft||keys.ArrowRight)||touchMove.x!==0||touchMove.y!==0;
   const restBlock=updateRest(dt,moveInput||wantsJump);
   if(restBlock){wantsJump=false;keys.Space=false;}
   // The entrance is an authored action: Space starts it from the ground,
   // before a held movement key or the ordinary jump changes the position.
   if(wantsJump&&tryClimb(true))return;
-  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+touchMove.x;
+  let ix=(keys.KeyD||lateralConFlechas&&keys.ArrowRight?1:0)-(keys.KeyA||lateralConFlechas&&keys.ArrowLeft?1:0)+touchMove.x;
   let iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+touchMove.y;
   if(restBlock){ix=0;iz=0;}
   const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
@@ -1022,7 +1023,21 @@ function fadeViewBlockers(dt){
     [].concat(u.baseMaterial).forEach((b,k)=>{const f=u.fadeMaterial[k];f.opacity=b.opacity*u.fade;f.transparent=true;f.depthWrite=false;});
   }
 }
+// Web de Sergio Forés (Sergio, 12/12/2026: «me obliga a usar el trackpad todo el tiempo para encarar lo que quiero que
+// se vea mientras avanzo»): las flechas izquierda y derecha giran la vista en vez de dar el paso lateral, que queda en
+// A y D. El giro empieza despacio y se acelera si se mantiene la tecla: un toque corto corrige unos 5°; mantenida,
+// llega en medio segundo a 125° por segundo. Va por fotograma, no por paso de simulación, para que no dé saltos.
+let turnRate=0,turnHeld=0,turnSign=0;const TURN_SLOW=1,TURN_FAST=2.2,TURN_RAMP=.5;
+function turnWithArrows(dt){
+  const on=meta?.flechasGiran&&playing&&ready&&!driving&&!climbMotion&&$('help').classList.contains('hidden');
+  const giro=on?(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0):0;
+  turnHeld=giro&&giro===turnSign?turnHeld+dt:0;turnSign=giro;
+  const k=Math.min(1,turnHeld/TURN_RAMP),speed=TURN_SLOW+(TURN_FAST-TURN_SLOW)*k*k*(3-2*k);
+  turnRate+=(giro*speed-turnRate)*Math.min(1,dt*14);
+  if(Math.abs(turnRate)>1e-4)yaw+=turnRate*dt;
+}
 function updateCamera(dt,snap=false){
+  if(!snap)turnWithArrows(dt);
   const eye=(seat&&avatar?avatar.position:player).clone().add(V(0,EYE_HEIGHT-.62*sitBlend-.38*chairBlend,0));
   const target=eye.clone().add(V(-Math.sin(yaw)*Math.cos(pitch)*4,Math.sin(pitch)*4,-Math.cos(yaw)*Math.cos(pitch)*4));
   let desired;
@@ -1107,7 +1122,7 @@ function togglePlaces(force){const open=$('menu').classList.toggle('abierto',for
 $('menuBtn').onclick=()=>togglePlaces();document.addEventListener('pointerdown',e=>{if($('menu').classList.contains('abierto')&&!$('menu').contains(e.target))togglePlaces(false);});
 function resetKeys(){for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0;resetLocomotion(motion);gaitPhase=0;lastGaitDistance=0;accumulator=0;}
 $('start').onclick=()=>{if(!ready)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');spawn(POIS[0],true);canvas.tabIndex=0;canvas.focus();
-  toast(matchMedia('(pointer:coarse)').matches?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · arrastra para mirar',7000);};
+  toast(matchMedia('(pointer:coarse)').matches?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · ← → o arrastra para mirar',7000);};
 $('cameraBtn').onclick=cameraMode;$('roofBtn').onclick=()=>setRoof(!openHouse);
 $('placesBtn').onclick=()=>{$('help').classList.add('hidden');togglePlaces();};$('closePlaces').onclick=()=>togglePlaces(false);$('placesTop')?.addEventListener('click',()=>{$('help').classList.add('hidden');togglePlaces();});
 $('resetBtn').onclick=()=>spawn(POIS[0]);

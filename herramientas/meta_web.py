@@ -77,6 +77,8 @@ if os.path.exists(gz): m['houseBytesGz'] = os.path.getsize(gz)
 # quiero que solo haya una velocidad de movimiento rápida»: sin cámara detrás ni tecla C; siempre al paso de correr.
 m['soloPrimeraPersona'] = True
 m['velocidadUnica'] = True
+# Sergio (12/12/2026): las flechas izquierda y derecha giran la vista; el paso lateral queda en A y D.
+m['flechasGiran'] = True
 import time
 m['version'] = time.strftime('%Y%m%d%H%M')
 json.dump(m, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))

@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="estudio3d/tour.css?v=202612111856">
-  <link rel="stylesheet" href="estudio3d/web.css?v=202612111856">
+  <link rel="stylesheet" href="estudio3d/tour.css?v=202612122014">
+  <link rel="stylesheet" href="estudio3d/web.css?v=202612122014">
   <script type="importmap">{"imports":{"three":"./estudio3d/vendor/three/build/three.module.js","three/addons/":"./estudio3d/vendor/three/examples/jsm/","three-mesh-bvh":"./estudio3d/vendor/three-mesh-bvh/build/index.module.js"}}</script>
 </head>
 <body>
@@ -42,7 +42,7 @@
     <button id="touchCar" class="hidden" hidden aria-label="Coche">Conducir</button>
     <div class="touch-hint">Arrastra a la derecha para mirar</div>
   </section>
-  <div id="help" class="help panel hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="panel-title"><h2 id="helpTitle">Controles</h2><button id="closeHelp" aria-label="Cerrar ayuda">×</button></div><p class="solo-teclado">Camina con el teclado y arrastra sobre la escena para mirar. El ventanal de la galería se abre al acercarte.</p><p class="solo-tactil">Mueve el círculo para caminar y arrastra sobre la escena para mirar. Con Saltar, contra un muro del patio, subes al techo. El ventanal de la galería se abre al acercarte.</p><dl class="solo-teclado"><dt>W A S D / Flechas</dt><dd>Caminar</dd><dt>Espacio</dt><dd>Saltar; contra un muro del patio, sube al techo</dd><dt>E</dt><dd>Sentarse en el banco o en el sillón colgante</dd><dt>M</dt><dd>Abrir el menú</dd><dt>R</dt><dd>Volver al inicio</dd><dt>Esc</dt><dd>Cerrar paneles</dd></dl><div class="toolbar"><button id="cameraBtn" aria-pressed="false"><span>◉</span> Primera persona <kbd>C</kbd></button><button id="roofBtn" hidden aria-pressed="false"></button><button id="placesBtn" aria-expanded="false"><span>⌖</span> Lugares <kbd>M</kbd></button><button id="lightBtn" title="Cambiar la hora del sol"><span>☀</span> <span id="lightLabel">Día</span> <kbd>L</kbd></button><button id="resetBtn" title="Volver al inicio"><span>↻</span><span class="reset-label">Inicio</span><kbd>R</kbd></button></div></div>
+  <div id="help" class="help panel hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="panel-title"><h2 id="helpTitle">Controles</h2><button id="closeHelp" aria-label="Cerrar ayuda">×</button></div><p class="solo-teclado">Camina con el teclado; gira la vista con las flechas ← → o arrastrando sobre la escena. El ventanal de la galería se abre al acercarte.</p><p class="solo-tactil">Mueve el círculo para caminar y arrastra sobre la escena para mirar. Con Saltar, contra un muro del patio, subes al techo. El ventanal de la galería se abre al acercarte.</p><dl class="solo-teclado"><dt>W A S D</dt><dd>Caminar</dd><dt>Flechas ↑ ↓</dt><dd>Avanzar y retroceder</dd><dt>Flechas ← →</dt><dd>Girar la vista</dd><dt>Espacio</dt><dd>Saltar; contra un muro del patio, sube al techo</dd><dt>E</dt><dd>Sentarse en el banco o en el sillón colgante</dd><dt>M</dt><dd>Abrir el menú</dd><dt>R</dt><dd>Volver al inicio</dd><dt>Esc</dt><dd>Cerrar paneles</dd></dl><div class="toolbar"><button id="cameraBtn" aria-pressed="false"><span>◉</span> Primera persona <kbd>C</kbd></button><button id="roofBtn" hidden aria-pressed="false"></button><button id="placesBtn" aria-expanded="false"><span>⌖</span> Lugares <kbd>M</kbd></button><button id="lightBtn" title="Cambiar la hora del sol"><span>☀</span> <span id="lightLabel">Día</span> <kbd>L</kbd></button><button id="resetBtn" title="Volver al inicio"><span>↻</span><span class="reset-label">Inicio</span><kbd>R</kbd></button></div></div>
   <div id="toast" class="toast" role="status"></div>
   <script>
   // Si el estudio no puede abrirse, la portada lo dice: sin esto se quedaba en «Cargando» para siempre.
@@ -63,6 +63,6 @@
     window.addEventListener('error', function () { if (!window.__estudioArranca) window.__sinEstudio('No se ha podido cargar el estudio'); });
   })();
   </script>
-  <script type="module" src="./estudio3d/game.js?v=202612111856" onerror="__sinEstudio('No se ha podido cargar el estudio')"></script>
+  <script type="module" src="./estudio3d/game.js?v=202612122014" onerror="__sinEstudio('No se ha podido cargar el estudio')"></script>
 </body>
 </html>
