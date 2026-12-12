@@ -10,6 +10,7 @@ caras de dentro de muros y techos. Aquí se mide, no se decide a ojo:
      parte de los puntos de vista: así no se pierden triángulos pequeños entre dos rayos;
   4. por prudencia se quedan también los vecinos de lo que se ve, las piezas pequeñas enteras si se ve algo de ellas
      y todo el suelo pisable. Vidrio, plantas y piezas que se mueven no tapan: se quedan enteras si se ve su caja.
+     La hiedra de los muros tampoco tapa, pero se comprueba hoja a hoja: la que cuelga por la otra cara no viaja.
 Trabaja sobre el glb ya recortado (herramientas/recortar_zonas.py), con las mallas sin comprimir.
 Uso: Blender -b --python herramientas/visibilidad.py -- entrada.glb visibles.json
 """
@@ -28,6 +29,7 @@ DIRECCIONES = 9000            # rayos por punto de vista
 RAYOS_DIRECTOS = 1.4e8        # tope de rayos de la comprobación directa
 PIEZA_PEQUENA = 300           # triángulos: por debajo, la pieza va entera si se ve algo
 NO_TAPA = re.compile(r'hoja_ventanal_estudio_oeste|corredera|silla_huevo|cadena_silla|argolla_silla|cortina|tira_lino', re.I)
+HIEDRA = re.compile(r'enredadera', re.I)   # la hiedra de un muro no tapa, pero no va entera: sus hojas se comprueban una a una (la de la fachada norte casi no se ve)
 
 t0 = time.time()
 raw = open(ENT, 'rb').read(); firma = hashlib.sha1(raw).hexdigest()
@@ -60,12 +62,12 @@ def nombres(i):
         i = padre[i]
 
 # --- Triángulos en el mundo (ejes de Blender: x, −z, y) ---------------------------------------------------
-P, QUIEN, TAPA, piezas = [], [], [], []       # vértices por triángulo; (pieza, primitiva, triángulo); ¿tapa?
+P, QUIEN, TAPA, MIRAR, piezas = [], [], [], [], []       # vértices por triángulo; (pieza, primitiva, triángulo); ¿tapa?; ¿se comprueba hoja a hoja?
 for i, n in enumerate(N):
     if 'mesh' not in n: continue
     W = mundo(i); nom = nombres(i); ex = n.get('extras') or {}
-    planta = bool(ex.get('vegetation') or ex.get('gameVegetation')); suelta = planta or bool(NO_TAPA.search(nom))
-    k = len(piezas); piezas.append(dict(nodo=i, malla=n['mesh'], nombre=n.get('name', ''), entera=suelta, tris=0, ini=sum(len(x) for x in P)))
+    planta = bool(ex.get('vegetation') or ex.get('gameVegetation')); suelta = planta or bool(NO_TAPA.search(nom)); hiedra = bool(HIEDRA.search(nom))
+    k = len(piezas); piezas.append(dict(nodo=i, malla=n['mesh'], nombre=n.get('name', ''), entera=suelta and not hiedra, tris=0, ini=sum(len(x) for x in P)))
     for pi, p in enumerate(M[n['mesh']]['primitives']):
         v = lee(p['attributes']['POSITION']).astype(float); v = v @ W[:3, :3].T + W[:3, 3]; v = np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
         idx = lee(p['indices']).reshape(-1).astype(np.int64) if 'indices' in p else np.arange(len(v))
@@ -73,9 +75,10 @@ for i, n in enumerate(N):
         m = MAT[p['material']] if 'material' in p else {}
         claro = m.get('alphaMode', 'OPAQUE') != 'OPAQUE' or 'KHR_materials_transmission' in (m.get('extensions') or {}) or re.search(r'cristal|vidrio|glass', m.get('name', ''), re.I)
         P.append(t); QUIEN.append(np.column_stack([np.full(len(t), k), np.full(len(t), pi), np.arange(len(t))])); TAPA.append(np.full(len(t), not (suelta or claro)))
+        MIRAR.append(np.full(len(t), hiedra and not claro))
         piezas[k]['tris'] += len(t)
         if claro: piezas[k]['entera'] = True
-P = np.concatenate(P); QUIEN = np.concatenate(QUIEN); TAPA = np.concatenate(TAPA); T = len(P)
+P = np.concatenate(P); QUIEN = np.concatenate(QUIEN); TAPA = np.concatenate(TAPA); MIRAR = np.concatenate(MIRAR); T = len(P)
 print(f'{T} triángulos en {len(piezas)} piezas; tapan {int(TAPA.sum())}', flush=True)
 
 tapan = np.flatnonzero(TAPA)
@@ -122,7 +125,7 @@ for pz in piezas:
     pts = [Vector((x, y, z)) for x in (lo[0], c[0], hi[0]) for y in (lo[1], c[1], hi[1]) for z in (lo[2], c[2], hi[2])]
     pz['caja_vista'] = any(se_ve(q, vistas[::7]) for q in pts)
     visto[pz['ini']:pz['ini'] + pz['tris']] = pz['caja_vista']
-resto = np.flatnonzero(~visto & TAPA)
+resto = np.flatnonzero(~visto & (TAPA | MIRAR))
 cada = max(1, math.ceil(len(vistas) * len(resto) * 4 / RAYOS_DIRECTOS)); sub = vistas[::cada]
 print(f'2. directa: {len(resto)} triángulos contra {len(sub)} puntos de vista (1 de cada {cada})', flush=True)
 nuevos = 0

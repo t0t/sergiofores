@@ -16,6 +16,9 @@ m['doors'] = []
 m['doorsOnlyListed'] = True
 m['slidingWindows'] = {'names': []}          # la entrada de la galería la pone estudio3d/entrada-galeria.js
 m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'suelo-estudio.js', 'cuadros.js', 'panel-ventana.js']
+# Acabados propios de la web: el acero de la paella (herramientas/modelo_web.py) se pinta como metal, con sus
+# reflejos, y no en color plano como el resto de lo que no es arquitectura.
+m['architectureMaterialNames'] = sorted(set(m.get('architectureMaterialNames') or []) | {'blend_MAT_acero_paella_web'})
 m['slidingDoors'] = []; m['swingDoors'] = []; m['sectionalDoors'] = []
 m['entranceClimb'] = None; m['ladderClimbs'] = []
 m.pop('tvScreen', None)

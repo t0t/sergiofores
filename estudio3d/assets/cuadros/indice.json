@@ -62,6 +62,27 @@
    1536
   ]
  },
+ "cuadro_cc_azul-naranja-verde-carmin": {
+  "archivo": "cuadros/azul-naranja-verde-carmin.webp",
+  "lado": [
+   1536,
+   1536
+  ]
+ },
+ "cuadro_cc_carmin-petroleo-miel-hueso": {
+  "archivo": "cuadros/carmin-petroleo-miel-hueso.webp",
+  "lado": [
+   1536,
+   1536
+  ]
+ },
+ "cuadro_cc_petroleo-miel-lavanda-siena": {
+  "archivo": "cuadros/petroleo-miel-lavanda-siena.webp",
+  "lado": [
+   1536,
+   1536
+  ]
+ },
  "cuadro_cc_carmin-verde": {
   "archivo": "cuadros/carmin-verde.webp",
   "lado": [

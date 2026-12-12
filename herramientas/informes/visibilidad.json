@@ -1,6 +1,6 @@
 {
- "triangulos_antes": 98816,
- "triangulos_despues": 93001,
+ "triangulos_antes": 127922,
+ "triangulos_despues": 103662,
  "primitivas_fuera": 35,
  "piezas_fuera": [
   "antepecho_ventanal_norte_salon",
@@ -42,19 +42,24 @@
  "puntos_de_vista": 5126,
  "mas_recortado": [
   {
+   "pieza": "enredadera_fachada_norte",
+   "triangulos": 18595,
+   "fuera": 18351
+  },
+  {
    "pieza": "puerta_corten_escalera_sur",
    "triangulos": 2116,
-   "fuera": 1450
+   "fuera": 1418
   },
   {
    "pieza": "puerta_corten_escalera",
    "triangulos": 2116,
-   "fuera": 1450
+   "fuera": 1418
   },
   {
    "pieza": "puerta_garaje_parking",
    "triangulos": 1336,
-   "fuera": 949
+   "fuera": 956
   },
   {
    "pieza": "rejilla_canal_puerta_distribuidor_oeste",
@@ -64,7 +69,7 @@
   {
    "pieza": "taburete_cocina_1",
    "triangulos": 3932,
-   "fuera": 668
+   "fuera": 619
   },
   {
    "pieza": "celosia_lateral_escalera",
@@ -74,22 +79,27 @@
   {
    "pieza": "zona_chill_brasero_corten",
    "triangulos": 9460,
-   "fuera": 330
+   "fuera": 333
   },
   {
    "pieza": "solera_acceso_exterior",
    "triangulos": 494,
-   "fuera": 313
+   "fuera": 325
   },
   {
    "pieza": "mesa_trabajo_estudio_sergio_03",
    "triangulos": 2872,
-   "fuera": 236
+   "fuera": 232
   },
   {
    "pieza": "mesa_trabajo_estudio_sergio_01",
    "triangulos": 2872,
-   "fuera": 236
+   "fuera": 232
+  },
+  {
+   "pieza": "celosia_tendedero",
+   "triangulos": 340,
+   "fuera": 208
   },
   {
    "pieza": "muros_bano_juvenil",
@@ -100,11 +110,6 @@
    "pieza": "peto_cubierta_exterior_14",
    "triangulos": 392,
    "fuera": 196
-  },
-  {
-   "pieza": "celosia_tendedero",
-   "triangulos": 340,
-   "fuera": 180
   },
   {
    "pieza": "suelo_meseta_casa",
@@ -139,12 +144,17 @@
   {
    "pieza": "mesa_exterior_pica",
    "triangulos": 380,
-   "fuera": 71
+   "fuera": 74
   },
   {
    "pieza": "pica_cocina_inox_profesional",
    "triangulos": 1250,
-   "fuera": 66
+   "fuera": 64
+  },
+  {
+   "pieza": "enredadera_web_muro_norte_estudio_2",
+   "triangulos": 6000,
+   "fuera": 63
   },
   {
    "pieza": "cojin_banco_chill_3",
@@ -172,14 +182,14 @@
    "fuera": 52
   },
   {
-   "pieza": "cojin_banco_chill_2",
-   "triangulos": 1500,
-   "fuera": 48
-  },
-  {
    "pieza": "cojin_banco_chill_1",
    "triangulos": 1500,
-   "fuera": 43
+   "fuera": 47
+  },
+  {
+   "pieza": "cojin_banco_chill_2",
+   "triangulos": 1500,
+   "fuera": 46
   },
   {
    "pieza": "fachada_norte_cocina_oeste",
@@ -195,6 +205,16 @@
    "pieza": "puerta_corredera_despensa_cocina",
    "triangulos": 28,
    "fuera": 28
+  },
+  {
+   "pieza": "soporte_bobina_lino_estudio_sergio",
+   "triangulos": 556,
+   "fuera": 19
+  },
+  {
+   "pieza": "enredadera_web_muro_norte_estudio_3",
+   "triangulos": 5088,
+   "fuera": 12
   },
   {
    "pieza": "solera_patio_bano_principal",
@@ -218,26 +238,6 @@
   },
   {
    "pieza": "puerta_bano_oeste",
-   "triangulos": 12,
-   "fuera": 12
-  },
-  {
-   "pieza": "pano_entre_ventanas_norte",
-   "triangulos": 12,
-   "fuera": 12
-  },
-  {
-   "pieza": "muro_web_recibidor_jardin",
-   "triangulos": 12,
-   "fuera": 12
-  },
-  {
-   "pieza": "muro_web_norte_salon",
-   "triangulos": 12,
-   "fuera": 12
-  },
-  {
-   "pieza": "muro_web_esquina_lavanderia",
    "triangulos": 12,
    "fuera": 12
   }
