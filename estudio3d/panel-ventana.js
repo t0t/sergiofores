@@ -2,13 +2,16 @@
 // mostraremos información, textos, animaciones, gráficas y/o menú principal»; preguntado: «opaco, menú principal al
 // llegar, pantalla encendida»).
 // Dos capas con el mismo contenido:
-//   · en la escena, una pantalla encendida que llena el hueco: se pinta en un lienzo 2D y viaja como textura; las
-//     plantas la tapan, se refleja en las hojas de la entrada y no deja pasar a nadie ni el sol;
+//   · en la escena, una pantalla encendida que llena el hueco, por sus dos caras, la del patio y la del estudio
+//     (Sergio, 12/12/2026: «desde dentro del estudio también debe verse html en la pantalla de la ventana»): se pinta
+//     en un lienzo 2D y viaja como textura; las plantas la tapan, se refleja en las hojas de la entrada y no deja
+//     pasar a nadie ni el sol;
 //   · al tocarla (o «Pantalla» en el menú), la cámara se pone delante y encima sale el mismo contenido en HTML de
 //     verdad, ajustado al hueco: texto nítido, botones y enlaces reales. Moverse, arrastrar o Esc lo cierran.
 // El contenido vive en PAGINAS: la primera pantalla es el menú principal; cada entrada abre su página.
 const HUECO = { x0: 1.912, x1: 4.537, z0: 1.002, z1: 2.5, y: -4.40 };   // Blender, metros; y: cara de la pantalla, 5 cm dentro del muro
 const GRUESO = 0.04, LLENA = 0.8, LLENA_DE_PIE = 0.94;   // fracción de la ventana del navegador que ocupa la pantalla al acercarse (teléfono de pie: casi todo el ancho)
+const FONDO_ESTUDIO = 3.9;                        // metros que la cámara puede retirarse dentro del estudio sin salirse por la fachada sur
 const LUZ = 2.0, ENTRA = 0.9, SALE = 0.45;        // brillo de la pantalla (lo blanco, tras la exposición); segundos
 // Colores: los de la portada (css/tokens.css), leídos de la página; estos son el respaldo.
 const token = (nombre, respaldo) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || respaldo;
@@ -55,7 +58,7 @@ export default async function ({ THREE, scene, renderer, camera, colliders, came
   const encendida = new THREE.MeshBasicMaterial({ name: 'pantalla_ventana_estudio', map: textura });
   const trasera = new THREE.MeshStandardMaterial({ name: 'pantalla_ventana_estudio_trasera', color: 0x1c1c1c, roughness: 0.85 });
   const caja = new THREE.BoxGeometry(ancho, alto, GRUESO); caja.computeBoundsTree?.();
-  const pantalla = new THREE.Mesh(caja, [trasera, trasera, trasera, trasera, trasera, encendida]);   // la cara −z (norte) es la pantalla
+  const pantalla = new THREE.Mesh(caja, [trasera, trasera, trasera, trasera, encendida, encendida]);   // cantos oscuros; caras +z (estudio) y −z (patio), pantalla
   pantalla.name = 'pantalla_ventana_estudio'; pantalla.userData.sourceName = pantalla.name;
   const centro = new THREE.Vector3((HUECO.x0 + HUECO.x1) / 2, (HUECO.z0 + HUECO.z1) / 2, -HUECO.y);   // three = (x, z, −y)
   pantalla.position.copy(centro).add(new THREE.Vector3(0, 0, GRUESO / 2)); pantalla.castShadow = true;
@@ -81,11 +84,13 @@ export default async function ({ THREE, scene, renderer, camera, colliders, came
   montar(); document.body.append(capa);
 
   // --- Acercarse: la cámara se pone delante; el motor sigue llevando a Sergio --------------------------------
-  const lienzo3d = renderer.domElement, rayo = new THREE.Raycaster(), punto = new THREE.Vector2();
+  const lienzo3d = renderer.domElement, rayo = new THREE.Raycaster(), punto = new THREE.Vector2(); rayo.firstHitOnly = true;
   const motor = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, ancla = new THREE.Vector3(), ojo = new THREE.Vector3(), giro = new THREE.Quaternion();
   const miraAlSur = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)));
+  const miraAlNorte = new THREE.Quaternion();   // la cámara, sin girar, mira a −z
+  let lado = -1;                                // −1: se mira desde el patio; +1: desde el estudio
   const dentro = () => document.body.classList.contains('tour-active');
-  function entrar() { if (!dentro() || estado.hacia === 1) return; estado.hacia = 1; ancla.copy(camera.position); lienzo3d.style.cursor = ''; }
+  function entrar() { if (!dentro() || estado.hacia === 1) return; estado.hacia = 1; ancla.copy(camera.position); lado = camera.position.z > centro.z + GRUESO / 2 ? 1 : -1; lienzo3d.style.cursor = ''; }
   function salir() { if (estado.hacia === 0) return; estado.hacia = 0; capa.hidden = true; lienzo3d.focus({ preventScroll: true }); }
   const suave = t => t * t * (3 - 2 * t);
   let antes = performance.now(), ultimoRect = '';
@@ -99,12 +104,13 @@ export default async function ({ THREE, scene, renderer, camera, colliders, came
     if (estado.hacia === 1 && motor.p.distanceTo(ancla) > 0.2) salir();
     estado.t = THREE.MathUtils.clamp(estado.t + (estado.hacia ? dt / ENTRA : -dt / SALE), 0, 1);
     if (estado.t <= 0) return;
-    const vf = THREE.MathUtils.degToRad(camera.fov) / 2, d = Math.max(ancho / 2 / (Math.tan(vf) * camera.aspect), alto / 2 / Math.tan(vf)) / (camera.aspect < 1 ? LLENA_DE_PIE : LLENA);
-    const k = suave(estado.t); ojo.copy(centro).add({ x: 0, y: 0, z: -d });
-    camera.position.lerpVectors(motor.p, ojo, k); camera.quaternion.copy(giro.copy(motor.q).slerp(miraAlSur, k)); camera.updateMatrixWorld();
+    const vf = THREE.MathUtils.degToRad(camera.fov) / 2, cabe = Math.max(ancho / 2 / (Math.tan(vf) * camera.aspect), alto / 2 / Math.tan(vf)) / (camera.aspect < 1 ? LLENA_DE_PIE : LLENA);
+    const d = lado > 0 ? Math.min(cabe, FONDO_ESTUDIO) : cabe, cara = centro.z + (lado > 0 ? GRUESO : 0);
+    const k = suave(estado.t); ojo.set(centro.x, centro.y, cara + lado * d);
+    camera.position.lerpVectors(motor.p, ojo, k); camera.quaternion.copy(giro.copy(motor.q).slerp(lado > 0 ? miraAlNorte : miraAlSur, k)); camera.updateMatrixWorld();
     const llegado = estado.t >= 1 && estado.hacia === 1;
     if (llegado) {
-      const a = new THREE.Vector3(HUECO.x1, HUECO.z1, -HUECO.y).project(camera), b = new THREE.Vector3(HUECO.x0, HUECO.z0, -HUECO.y).project(camera);
+      const a = new THREE.Vector3(HUECO.x1, HUECO.z1, cara).project(camera), b = new THREE.Vector3(HUECO.x0, HUECO.z0, cara).project(camera);
       const w = lienzo3d.clientWidth, h = lienzo3d.clientHeight, x0 = (Math.min(a.x, b.x) + 1) / 2 * w, x1 = (Math.max(a.x, b.x) + 1) / 2 * w, y0 = (1 - Math.max(a.y, b.y)) / 2 * h, y1 = (1 - Math.min(a.y, b.y)) / 2 * h;
       const rect = [x0, y0, x1 - x0, y1 - y0].map(v => v.toFixed(1)).join();
       if (rect !== ultimoRect) { ultimoRect = rect; Object.assign(capa.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px' }); capa.style.setProperty('--u', (y1 - y0) + 'px'); }
@@ -119,9 +125,12 @@ export default async function ({ THREE, scene, renderer, camera, colliders, came
   // --- Tocar la pantalla --------------------------------------------------------------------------------------
   function apunta(e) {
     const r = lienzo3d.getBoundingClientRect(); punto.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-    rayo.setFromCamera(punto, camera); const h = rayo.intersectObject(pantalla, false)[0];
-    return h && h.face.materialIndex === 5 && h.distance < 25 ? h : null;
+    rayo.setFromCamera(punto, camera); rayo.far = 25; const h = rayo.intersectObject(pantalla, false)[0];
+    if (!h || h.face.materialIndex < 4) return null;
+    rayo.far = h.distance - 0.01;                   // a través de un muro no se toca
+    return obstaculos().some(o => rayo.intersectObject(o, false).length) ? null : h;
   }
+  let tapan = null; const obstaculos = () => tapan ??= colliders.filter(o => o !== pantalla && o.isMesh && !/vidrio|cristal|hoja_/i.test(o.userData.sourceName || o.name || ''));
   let toque = null;
   lienzo3d.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   lienzo3d.addEventListener('pointermove', e => {
