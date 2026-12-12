@@ -3,7 +3,49 @@
 // filtrado más fino que da la tarjeta para que no se emborronen vistos en escorzo.
 // Además llevan la trama del lino: un relieve fino de tafetán que se pinta aquí (no pesa en la descarga) y comparten
 // todos; de cerca la luz rasante saca el tejido y de lejos se funde y no se nota.
+// Y su sombra de contacto: un cuadro colgado deja en la pared un cerco oscuro, más marcado por abajo. Aquí es un
+// marco de degradado pintado sobre la pared, detrás de cada lienzo (una sola pieza para todos; no pesa en la descarga).
 const HILOS = 32, LADO = 256, VECES = 14, RELIEVE = .38;   // 14 repeticiones en un lienzo de 1,3 m: hilos de unos 3 mm
+const SOMBRA = [[-.012, .26], [.028, .11], [.085, 0]], SOMBRA_CAE = .012, PARED_A = .15;   // [metros hacia fuera del canto, oscuridad]; cuánto cae; hasta dónde se busca la pared
+
+function sombrasDeContacto(THREE, scene, colliders) {
+  scene.updateMatrixWorld(true);
+  const rayo = new THREE.Raycaster(); rayo.firstHitOnly = true;
+  const pared = colliders.filter(o => o.isMesh && !/cuadro|lienzo|bastidor/i.test((o.userData.sourceName || o.name || '') + ' ' + [].concat(o.material).map(t => t.name).join(' ')));
+  const pos = [], col = [], ind = [], ejes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], c = new THREE.Vector3(), t = new THREE.Vector3();
+  let hechos = 0;
+  scene.traverse(o => {
+    if (!o.isMesh || !o.visible || ![].concat(o.material).some(m => m.name.startsWith('cuadro_cc_'))) return;
+    const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    const lado = g.boundingBox.getSize(new THREE.Vector3()).toArray(), e = o.matrixWorld.elements;
+    for (let i = 0; i < 3; i++) { ejes[i].set(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]); lado[i] *= ejes[i].length(); ejes[i].normalize(); }
+    const fino = lado.indexOf(Math.min(...lado)), [a, b] = [0, 1, 2].filter(i => i !== fino), n = ejes[fino];
+    g.boundingBox.getCenter(c).applyMatrix4(o.matrixWorld);
+    let mejor = null;
+    for (const s of [1, -1]) {
+      rayo.set(c, t.copy(n).multiplyScalar(s)); rayo.far = lado[fino] / 2 + PARED_A;
+      const h = rayo.intersectObjects(pared, false)[0]; if (h && (!mejor || h.distance < mejor.d)) mejor = { d: h.distance, s };
+    }
+    if (!mejor || Math.abs(n.y) > .5) return;                     // sin pared detrás (apoyado, en el suelo): sin cerco
+    const centro = c.clone().addScaledVector(n, mejor.s * (mejor.d - .002)); centro.y -= SOMBRA_CAE;
+    const base = pos.length / 3;
+    for (const [fuera, oscuro] of SOMBRA) for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      t.copy(centro).addScaledVector(ejes[a], x * (lado[a] / 2 + fuera)).addScaledVector(ejes[b], y * (lado[b] / 2 + fuera));
+      pos.push(t.x, t.y, t.z); col.push(0, 0, 0, oscuro);
+    }
+    for (let k = 0; k < SOMBRA.length - 1; k++) for (let i = 0; i < 4; i++) {
+      const p = base + k * 4 + i, q = base + k * 4 + (i + 1) % 4;
+      ind.push(p, q, q + 4, p, q + 4, p + 4);
+    }
+    hechos++;
+  });
+  if (!hechos) return 0;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(ind);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ name: 'sombra_contacto_cuadros', color: 0x000000, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  m.name = 'sombras_contacto_cuadros'; m.userData.sourceName = m.name; m.castShadow = false; m.receiveShadow = false; m.renderOrder = 1; scene.add(m);
+  return hechos;
+}
 
 function tramaDeLino(THREE, fino) {
   const lienzo = document.createElement('canvas'); lienzo.width = lienzo.height = LADO;
@@ -25,7 +67,8 @@ function tramaDeLino(THREE, fino) {
   return t;
 }
 
-export default function ({ THREE, scene, renderer, ASSETS }) {
+export default function ({ THREE, scene, renderer, ASSETS, colliders }) {
+  try { scene.userData.sombrasCuadros = sombrasDeContacto(THREE, scene, colliders); } catch (error) { console.warn('Sombras de los cuadros no aplicadas:', error); }
   const listo = () => document.getElementById('loadStatus')?.textContent.startsWith('Todo listo');
   (async () => {
     const indice = await fetch(ASSETS + 'cuadros/indice.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));

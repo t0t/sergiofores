@@ -48,7 +48,7 @@ float sunCascadeShadow(){
 const $ = id => document.getElementById(id);
 const canvas = $('game');
 // Con postproceso, el suavizado lo hace el búfer HDR (MSAA); ?nopost vuelve al render directo.
-const wantPost=!/[?&]nopost\b/.test(location.search);
+const wantPost=!/[?&]nopost\b/.test(location.search);const CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({canvas,antialias:!wantPost,powerPreference:'high-performance'});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Se ha perdido la imagen. Recargando…',60000);});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
@@ -172,6 +172,30 @@ function cutPlanHoles(root){
 // Scattered vegetation (Geometry Nodes instances: meadows, wheat, canes, the garage creeper) comes out of Blender
 // as 1.900 meshes, one draw call each. Static and never touched, so each meadow is merged into one mesh per
 // material. Anything the game moves, fades or collides with stays apart.
+// Web de Sergio Forés: brisa en las plantas. Cada hoja se mueve unos milímetros (meta.windM) con su propio compás y
+// con rachas que cruzan el patio; lo que está a ras de la base de su pieza (tronco, maceta) no se mueve: el peso
+// de cada vértice es su altura sobre el punto más bajo de su malla, hasta WIND_RISE. Con «reducir movimiento», nada.
+const windTime={value:0},windGeoms=new WeakSet(),windMats=new WeakSet(),WIND_RISE=.4;
+function addWind(m,materials){
+  const g=m.geometry,p=g?.attributes.position;if(!p||m.isSkinnedMesh)return;
+  if(!windGeoms.has(g)){
+    windGeoms.add(g);m.updateWorldMatrix(true,false);
+    const e=m.matrixWorld.elements,n=p.count,h=new Float32Array(n),w=new Uint8Array(n);let lo=Infinity;
+    for(let i=0;i<n;i++){h[i]=e[1]*p.getX(i)+e[5]*p.getY(i)+e[9]*p.getZ(i);if(h[i]<lo)lo=h[i];}
+    for(let i=0;i<n;i++)w[i]=Math.min(255,(h[i]-lo)/WIND_RISE*255);
+    g.setAttribute('wind',new THREE.BufferAttribute(w,1,true));
+  }
+  const amp=(meta.windM??.006).toFixed(4);
+  for(const mt of materials){
+    if(windMats.has(mt))continue;windMats.add(mt);
+    const previous=mt.onBeforeCompile,key=mt.customProgramCacheKey?.()??'';
+    mt.onBeforeCompile=(sh,r)=>{previous?.call(mt,sh,r);sh.uniforms.windTime=windTime;
+      sh.vertexShader='attribute float wind;uniform float windTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      {vec3 wp=(modelMatrix*vec4(transformed,1.)).xyz;float ph=wp.x*2.1+wp.z*1.7+wp.y*1.3,gust=.4+.6*(.5+.5*sin(windTime*.4+wp.x*.23+wp.z*.19));
+      transformed+=vec3(sin(windTime*1.7+ph),sin(windTime*2.3+ph*1.3)*.35,cos(windTime*1.4+ph*.8))*(wind*gust*${amp}/length(modelMatrix[0].xyz));}`);};
+    mt.customProgramCacheKey=()=>'wind|'+key;mt.needsUpdate=true;
+  }
+}
 function mergeScatteredPlants(){
   const busy=new Set([...colliders,...cameraColliders,...groundColliders,...climbTops,...viewFaders,...roofs,...water,...mapMeshes,...broad.dynamic]);
   const groups=new Map();
@@ -1090,7 +1114,8 @@ function updateCamera(dt,snap=false){
   const factor=snap?1:1-Math.exp(-dt*(firstPerson?25:9));
   camera.position.lerp(desired,factor);camTarget.lerp(target,factor);camera.lookAt(camTarget);
   if(playing&&!openHouse&&!driving){
-    camera.position.y=eye.y;
+    // Web de Sergio Forés: en primera persona la cámara respira, unos milímetros arriba y abajo, como quien está de pie.
+    camera.position.y=eye.y+(firstPerson&&!CALM?Math.sin(elapsed*1.4)*(meta?.breathM??.004):0);
     if(!firstPerson){
       const dir=camera.position.clone().sub(eye),length=dir.length();dir.normalize();
       const hit=hitsAt(eye,dir,length,cameraColliders).find(h=>h.object.visible);
@@ -1623,6 +1648,7 @@ function prepareHouse(root){
     if(glass&&!fenceCollider)m.castShadow=false;
     if(roof)roofs.push(m);
     if(SEAT_NAME.test(lower))seatMeshes.push(m);
+    if(vegetation&&!CALM&&!fenceCollider)addWind(m,materials);
     if(liquid)water.push(m);
     const isDoor=(meta.doors??[]).some(n=>matchesSourceName(m,n))||!meta.doorsOnlyListed&&/puerta.*hoja|hoja.*puerta|hoja_paso|puerta_principal_madera|puerta_hab_doble|puerta_bano_servicios_corredera|puerta_corredera_almacen_estudio_noelia|puerta_garaje_parking|corredera_corten_patio/.test(lower);
     // The door's material is read from the mesh each time: probe light and reflections swap in copies after this,
@@ -1810,7 +1836,7 @@ async function load(){
     // Web de Sergio Forés: mejoras propias del estudio, cada una en su módulo y en este orden (luz, materiales,
     // cuadros). Un módulo que falta o falla no impide entrar: se avisa en consola y se sigue.
     for(const nombre of meta.modulosEstudio??[]){
-      try{const mod=await import(new URL('./'+nombre,import.meta.url).href+VER());await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight});}
+      try{const mod=await import(new URL('./'+nombre,import.meta.url).href+VER());await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight,seatMeshes,movables,luzAmbiente:(x,y,z)=>(probeAt?probeAt(x,y,z):1)*ambientBoost(x,y,z)});}
       catch(error){console.warn('Módulo del estudio no aplicado:',nombre,error);}
     }
     $('loadStatus').textContent='Preparando el paseo…';setProgress(90);
@@ -1846,7 +1872,7 @@ async function load(){
     if(meta.soloPrimeraPersona){firstPerson=true;$('cameraBtn').hidden=true;$('modeLabel').textContent='';}
     $('loadStatus').textContent='Todo listo. El estudio te espera.';window.__estudioListo=true;coverFrames=8;setTimeout(entrar,600);   // respaldo: si no se pintan fotogramas (pestaña en segundo plano), se entra igual
     sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;   // con todo cargado: la capa lejana se pinta una vez
-    window.__almadrava={_car:()=>car&&{...car.state,pos:car.state.pos.toArray(),wheels:car.wheels,driving,near:carNear},_carAction:()=>carAction(),_carState:()=>car?.state,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_louvres:()=>louvres.map(L=>({name:L.mesh.name,slats:L.slats.length,angle:+L.angle.toFixed(2),array:L.mesh.geometry.attributes.position.array.constructor.name,normalized:L.mesh.geometry.attributes.position.normalized,axes:L.slats.map(s=>s.axis.toArray().map(v=>+v.toFixed(3)))})),_faders:()=>viewFaders.length,_doors:()=>doors.filter(d=>d.sectional||d.sliding||/escalera_sur/.test(d.mesh.name)).map(d=>({name:d.mesh.name,travel:d.sectional?.travel??d.sliding?.travel,open:d.mesh.userData.doorOpen,opacity:+d.material.opacity.toFixed(2),center:d.center.toArray().map(v=>+v.toFixed(2)),world:d.mesh.getWorldPosition(V()).toArray().map(v=>+v.toFixed(2)),visible:d.mesh.visible,parent:d.mesh.parent?.name,type:d.mesh.type})),lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,climbing:climbView?.phase??null,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
+    window.__almadrava={_wind:windTime,_car:()=>car&&{...car.state,pos:car.state.pos.toArray(),wheels:car.wheels,driving,near:carNear},_carAction:()=>carAction(),_carState:()=>car?.state,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_louvres:()=>louvres.map(L=>({name:L.mesh.name,slats:L.slats.length,angle:+L.angle.toFixed(2),array:L.mesh.geometry.attributes.position.array.constructor.name,normalized:L.mesh.geometry.attributes.position.normalized,axes:L.slats.map(s=>s.axis.toArray().map(v=>+v.toFixed(3)))})),_faders:()=>viewFaders.length,_doors:()=>doors.filter(d=>d.sectional||d.sliding||/escalera_sur/.test(d.mesh.name)).map(d=>({name:d.mesh.name,travel:d.sectional?.travel??d.sliding?.travel,open:d.mesh.userData.doorOpen,opacity:+d.material.opacity.toFixed(2),center:d.center.toArray().map(v=>+v.toFixed(2)),world:d.mesh.getWorldPosition(V()).toArray().map(v=>+v.toFixed(2)),visible:d.mesh.visible,parent:d.mesh.parent?.name,type:d.mesh.type})),lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,climbing:climbView?.phase??null,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
   }catch(error){console.error(error);window.__sinEstudio('No se ha podido cargar el estudio');}
 }
 // Still water at rest; it moves only while Sergio is in it and settles a few seconds after he leaves (Sergio, 05/12).
@@ -1864,7 +1890,7 @@ function updatePoolWater(dt){
   }
 }
 let coverFrames=0;
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-lastFrame)/1000,MAX_FRAME_TIME);lastFrame=now;elapsed+=dt;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-lastFrame)/1000,MAX_FRAME_TIME);lastFrame=now;elapsed+=dt;windTime.value=elapsed;
   if(document.hidden)return;
   if(!playing){if(!ready||coverFrames<=0)return;coverFrames--;if(!coverFrames&&window.__estudioListo)entrar();}   // pintados los fotogramas de calentamiento tras la portada, se entra solo
   accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);cullSmallPieces(dt);updateLouvres(dt);updatePoolWater(dt);photographicEnvironment?.update(camera);updateSunShadow();updateBakedAmbient(dt);renderMirror();if(post)post.render();else renderer.render(scene,camera);

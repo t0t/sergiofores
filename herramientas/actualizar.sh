@@ -29,8 +29,8 @@ SOLO_COMPACTAR=1 python3 herramientas/recortar_zonas.py "$T/visible.glb" "$T/com
 python3 herramientas/texturas_web.py "$T/compacto.glb" "$T/casa.glb" herramientas/informes/texturas.json   # materia de hormigón real en muros y suelo
 node "$J/scripts/compress-scene-meshopt.mjs" "$T/casa.glb" "$T/house.glb" "$T/compresion.json" > /dev/null
 gzip -9 -c "$T/house.glb" > "$A/house.glb.gz"
-for f in daylight.hdr almadrava-landscape-360.webp; do cp "$J/dist/assets/$f" "$A/$f"; done
-python3 herramientas/movimientos.py "$J/dist/assets/sergio.glb.gz" "$A/movimientos.glb.gz" > /dev/null   # el personaje no viaja: solo sus movimientos
+for f in daylight.hdr almadrava-landscape-360.webp sergio.glb.gz; do cp "$J/dist/assets/$f" "$A/$f"; done   # sergio.glb.gz: la figura sentada en el estudio, que se pide después de entrar
+python3 herramientas/movimientos.py "$J/dist/assets/sergio.glb.gz" "$A/movimientos.glb.gz" > /dev/null   # el visitante no lleva cuerpo: solo sus movimientos
 python3 herramientas/meta_web.py "$J/dist/assets/house-meta.json" "$A/house-meta.json"
 python3 herramientas/cuadros.py "$A/house.glb.gz" "$CUADROS" "$A/cuadros"
 rm -rf "$T"; du -sh "$A"

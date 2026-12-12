@@ -20,6 +20,7 @@ no pasarte de peso».
 
 - Paredes del patio enrasadas: una piel `piel_web_patio_<muro>` por muro ciego (norte, oeste, este), del suelo a la
   coronación del peto, sin escalones ni juntas.
+- Ventanal sur del estudio: sin sus láminas de cortén; el hueco es de la pantalla de información.
 - Exposición: los lienzos del bastidor del almacén de obras del sótano se cuelgan en los muros oeste y norte del
   patio (`EXPO`), con el centro a 1,55 m y a 6 mm de la cara del muro, que se busca con rayos. Uno por imagen: los
   dos que repiten imagen se quedan en el almacén. Lo anterior de cada lienzo queda en `matriz_antes_exposicion` y
@@ -64,6 +65,7 @@ HUECOS = {
 }
 PISCINA = re.compile(r'^(agua_piscina|vaso_piscina|fondo_piscina|borde_piscina|playa_piscina_norte)$')
 LAMAS = ['visera_lama_1', 'visera_lama_2', 'visera_lama_3']
+CELOSIA_SUR = 'celosia_ventanal_sur_estudio_sergio'
 SILLONES = re.compile(r'^(silla|cadena_silla|argolla_silla)_huevo_mimbre_patio(_02)?$')
 
 def caja(o):
@@ -125,6 +127,9 @@ suelo.users_collection[0].objects.link(ob)
 informe['grava_piscina'] = {'m2': round(me.polygons[0].area, 1), 'z': round(zt, 3), 'normal_z': round(me.polygons[0].normal.z, 1)}
 for n in LAMAS: ocultar(bpy.data.objects[n], 'visera de cortén: fuera')
 informe['ocultos']['visera'] = LAMAS
+# Láminas de cortén del ventanal sur del estudio (Sergio, 13/12/2026: «Elimina las laminas corten de ese ventanal, ya no
+# las necesitamos»): el hueco lo ocupa la pantalla de información (estudio3d/panel-ventana.js).
+ocultar(bpy.data.objects[CELOSIA_SUR], 'láminas de cortén del ventanal sur: fuera, ahí va la pantalla'); informe['ocultos']['celosia_sur'] = [CELOSIA_SUR]
 sillones = [o for o in sc.objects if SILLONES.match(o.name)]
 for o in sillones: ocultar(o, 'sillón colgante: fuera, ahí van cuadros')
 informe['ocultos']['sillones'] = sorted(o.name for o in sillones)

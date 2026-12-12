@@ -21,6 +21,9 @@ La entrada son dos hojas de vidrio sin marco que giran junto a su machón y se a
 - **Geometría propia de la web** (Sergio, 12/12/2026: «quiero que todos los ventanales sean muro, excepto las ventanas y puerta principal de entrada al estudio. También elimina la piscina, quiero un suelo todo de grava en web siempre. Y quita las 2 viseras de lamas cortén que no soportan las sillas colgantes»). Vive en el .blend de la web y la aplica `herramientas/modelo_web.py`: 17 paños `muro_web_*` de hormigón impreso cierran todos los ventanales de la casa menos los del estudio de Sergio; la piscina no está y una losa de grava (`suelo_web_grava_piscina`) tapa su hueco, que la malla del suelo del patio trae cortado; la visera de cortén y los dos sillones colgantes no están (Sergio, 12/12/2026: «quita las 2 butacas colgantes y la lamina corten de la visera y ahi cuelga mas cuadros»). Nada se borra en el .blend: lo que sale queda oculto con la propiedad `oculto_en_web`.
 - **Exposición en el patio** (Sergio, 12/12/2026: «cuelga los cuadros que tenemos guardados en las paredes del patio, será una exposición»): ocho lienzos guardados (seis del bastidor del almacén de obras del sótano y dos del garaje y el parking, que la web no enseña), con el centro a 1,55 m, a 6 mm del muro y 70 cm entre uno y otro. En el muro oeste, de norte a sur: azul-naranja-verde-carmín, primarios con lila y carmín-petróleo-miel-hueso. En el muro norte, de oeste a este: arena-turquesa-fucsia-chartreuse, petróleo-miel-lavanda-siena, chartreuse-violeta-frambuesa-gris-agua y carmín-limón-cian-gris-lavanda (los dos donde colgaban los sillones) y naranja-cobalto-transparencia (1,15 m; los demás, 1,30). Uno por imagen: los dos lienzos que la repiten siguen en el almacén. Quedan sin colgar tres de 1,30 m que la web no enseña: ceruleo-ciruela-ocre-gris-salvia, miel-índigo-gris-musgo-orquídea y carmín-verde-transparencia. Lista y sitio, en `EXPO` de `herramientas/modelo_web.py`, que busca la cara del muro con rayos y avisa si algo queda delante.
 - **Más definición en lo que se mira de cerca** (Sergio, 12/12/2026: «mejora la definición y realismo de las geometrías más importantes, por ejemplo la paella, los cuadros y las plantas. Procura no pasarte de peso»). Todo en `herramientas/modelo_web.py`, salvo la trama de los cuadros:
+- **Paredes del patio enrasadas** (Sergio, 13/12/2026: «la pared norte del patio tiene un escalón, quiero paredes enrasadas perfectas, lisas, sin cambios que marquen líneas de relieve»): los tres muros ciegos (norte, oeste, este) llevan delante una piel de un solo plano, `piel_web_patio_<muro>`, 1 cm por delante de la pieza más saliente (`PIEL` en `herramientas/modelo_web.py`); los cuadros cuelgan sobre ella. La del este baja en L por el retranqueo de la corredera. La fachada del estudio ya estaba enrasada.
+- **Hormigón de foto en muros y suelo** (Sergio, 13/12/2026: «subir la calidad de las texturas que aún parecen 3D»): `herramientas/texturas_web.py` cambia, ya en el modelo recortado, el color de `hormigon_impreso_repetible` y del suelo pulido por una foto de hormigón real sin costura (2.048 px cada 4 m), conservando su color y su rugosidad medios; el relieve de las capas de impresión se rehace a 8 px por capa (antes 2: de ahí el muaré). Cada mapa lleva su repetición en `extras.tile`. En `game.js` el muro suma una variación amplia de tono y lee el relieve con el nivel de detalle desplazado (`meta.wallLayerBias`). Pesa 1,4 MB más. Sin hacer: las hojas de la hiedra (256 px) y la grava.
+- **Ventanal sur del estudio, sin láminas** (Sergio, 13/12/2026: «Elimina las láminas corten de ese ventanal, ya no las necesitamos»): `celosia_ventanal_sur_estudio_sergio` queda oculta en el modelo de la web; el hueco es de la pantalla de Sergio.
   - **Plantas de hoja grande del patio** (5 filodendros, 3 strelitzias nicolai, 2 reginae y la colocasia): viajan con su malla entera (4.000–4.500 triángulos; antes 380) y su propia imagen a 640 px, en vez de una tesela repetida. Son copias `<planta>_web`; las originales quedan ocultas. Las que comparten malla la descargan una vez. Lentisco y palmitos siguen como estaban: con su malla entera pesan 0,35 MB cada uno y apenas se nota.
   - **Paella:** el arroz lleva su textura (`herramientas/textura_paella.py`, pintada por programa: granos, socarrat, judía, garrofó y romero); bandeja y asas son acero con reflejos (`MAT_acero_paella_web`, que `meta_web.py` añade a los materiales con acabado) y el borde lleva su cordón.
   - **Enredadera del muro del estudio al patio:** 5.696 hojas enteras de unos 7,5 cm (una de cada siete del modelo, 1,75 veces mayor), cada una un pentágono con sus nervios (`herramientas/textura_hiedra.py`, cuatro verdes), en tres piezas de menos de 6.000 triángulos. Antes, 3.987 triángulos sueltos de un solo verde.
@@ -30,7 +33,7 @@ La entrada son dos hojas de vidrio sin marco que giran junto a su machón y se a
 - **Arreglo del estudio** (`herramientas/arreglo_estudio.py`, solo en la web). El estudio viene del modelo tal como está en Blender: los cuadros colgados, el rollo de lino al pie de las bobinas y el suelo sin telas ni lienzos. La web cambia tres cosas que el modelo no recoge: la butaca no viaja, ni su bandeja ni el portátil, y en su sitio queda un taburete (uno de los de la cocina del modelo); de las cuatro mesas de ruedas quedan dos, en fila detrás de la cortina de la zona húmeda con lo que llevan encima; y esa cortina va corrida.
 - Qué viaja y qué no lo deciden las reglas de `herramientas/que_viaja.py`, las mismas para hornear la luz y para preparar la descarga.
 
-## Pantalla de la ventana
+## Pantallas
 
 La ventana del estudio al patio es una pantalla (Sergio, 12/12/2026: «la ventana que da al patio será un panel donde mostraremos información, textos, animaciones, gráficas y/o menú principal»; «opaco, menú principal al llegar, pantalla encendida»). `estudio3d/panel-ventana.js`.
 
@@ -39,6 +42,17 @@ La ventana del estudio al patio es una pantalla (Sergio, 12/12/2026: «la ventan
 - **Contenido:** `PAGINAS` en el módulo. Al llegar, el menú principal, con los tres títulos de la portada clásica; cada uno abre su página, que por ahora solo lleva título y línea.
 - **Composición:** las medidas van en fracciones del alto de la pantalla, las mismas en el lienzo (`C` en el módulo) y en la hoja de estilos (`.pantalla` en `web.css`, `--u`), para que una releve a la otra sin salto. Colores, los de la portada (`--color-bg`, `--color-fg`).
 - En teléfono de pie la pantalla ocupa casi todo el ancho, pero queda en unos 350 × 200 px: las líneas pequeñas no se leen bien.
+- **Pantalla de Sergio, en el ventanal sur** (Sergio, 13/12/2026: «al clicar en él debe mostrarse info sobre mí en otra pantalla que ocupará por defecto el ventanal sur»): la misma pieza (`PANTALLAS` en el módulo: hueco, caras encendidas, cuánto puede retirarse la cámara, página inicial). Llena el hueco (2,24 × 1,25 m), delante del vidrio, encendida solo hacia el estudio. Lleva una única página, `SOBRE`: el nombre y la frase con la que ya se presenta la web (la descripción de la portada). Se abre tocándola o tocando a Sergio. Abrir una pantalla cierra la otra. No tiene entrada en el menú.
+
+## Sergio en el estudio
+
+Sergio está sentado en el taburete del estudio, de espaldas al ventanal sur (Sergio, 13/12/2026: «añade el modelo de sergio sentado en el taburete del interior de mi estudio»). `estudio3d/sergio-sentado.js`; sitio y giro en `meta.sergioSentado` (el asiento sale de `herramientas/informes/arreglo.json`).
+
+- Es otra figura: el visitante sigue en primera persona y sin cuerpo (`movimientos.glb.gz`).
+- Su modelo es el del tour (`sergio.glb.gz`, 3 MB) y se pide después de entrar: no alarga la carga.
+- Postura de silla del propio modelo (`ChairSit`, respira), con la cadera centrada sobre el asiento, a 65 cm. Solo se anima a menos de 14 m.
+- El taburete deja de ser asiento y de poder empujarse. Una caja invisible del tamaño de la figura para al visitante y es lo que se toca.
+- Tocarle (clic o toque corto, sin muro por medio) abre su pantalla. Mientras está abierta no se le pinta: sentado delante, quedaría cortado por ella.
 
 ## Guía de teclas
 
@@ -65,6 +79,16 @@ Al entrar con teclado, en vez del aviso de texto sale una animación (Sergio, 12
 - **Las flechas ← → giran la vista** (Sergio, 12/12/2026: arrastrar todo el rato para encarar mientras se avanza cansa): el paso lateral queda en A y D, y ↑ ↓ siguen avanzando y retrocediendo, así que se recorre todo solo con las flechas. El giro empieza despacio y se acelera si se mantiene la tecla: un toque corto corrige unos 5° y, mantenida, llega en medio segundo a 125° por segundo (`turnWithArrows` en `game.js`, `meta.flechasGiran`). Arrastrar sigue mirando, también arriba y abajo. Girar no levanta a Sergio si está sentado.
 - Los atajos del navegador (Cmd o Ctrl con una letra) no mueven nada en la web.
 - El lugar «Estudio» abre de cara a los cuadros.
+- **La cámara respira:** 4 mm arriba y abajo (`meta.breathM`).
+
+## Objetivo, brisa y sombras de contacto
+
+Pasada de realismo sobre el mismo motor (13/12/2026). Con «reducir movimiento» en el sistema no hay respiración, estela, brisa ni grano que se mueva.
+
+- **Objetivo** (`estudio3d/postproceso.js`, en la pasada final; fuerzas en `POST_DEFAULTS`): caída de luz hacia las esquinas (`vignette` .16), grano de película (`grain` .014) y estela al girar la cámara (`motionBlur` .5 del fotograma, con tope `motionBlurMax`): cuatro lecturas más de la imagen solo mientras se gira.
+- **Brisa en las plantas** (`addWind` en `game.js`): cada hoja se mueve hasta 6 mm (`meta.windM`) con rachas que cruzan el patio; lo que está a ras de la base de su pieza no se mueve (peso por vértice según su altura, atributo `wind`). 166 mallas, 281.000 vértices.
+- **Sombra de contacto de los cuadros** (`estudio3d/cuadros.js`): un cerco de degradado pintado en la pared detrás de cada cuadro colgado, algo caído; una sola pieza para los 21.
+- **Nubes: no se mueven.** El cielo es una foto de 360° con el paisaje dentro; girarla movería también el horizonte y el sol.
 
 ## Móvil
 
@@ -97,8 +121,9 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
   - `entrada-galeria.js`: las dos hojas de la entrada (toma el vidrio de las hojas del modelo, que oculta, las hace sin marco, pone su eje junto al machón y lleva ahí los pernos).
   - `corredera-estudios.js`: corredera corrida.
   - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
-  - `cuadros.js`: cuadros a más resolución y trama de lino.
-  - `panel-ventana.js`: la pantalla de la ventana del estudio al patio.
+  - `cuadros.js`: cuadros a más resolución, trama de lino y sombra de contacto.
+  - `panel-ventana.js`: las dos pantallas (ventana al patio y ventanal sur).
+  - `sergio-sentado.js`: Sergio en el taburete; tocarle abre su pantalla.
 - Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, sol del sur en dos capas de sombra y sol del norte con sombra fija, luz subida del interior del estudio para lo que toma su luz de las sondas, punto de inicio propio (`meta.inicio`; el inicio sentado en un sillón colgante sigue en el código, sin uso), menú único, solo primera persona, una sola velocidad, giro de la vista con las flechas, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
 
 ## Actualizar tras cambiar el modelo
@@ -108,7 +133,13 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
 
 ## Controles
 
-W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, girar la vista · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio · clic en la pantalla de la ventana, abrirla · Esc, cerrarla. El menú es un único botón que se despliega al pasar el cursor. En móvil, mando táctil.
+W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, girar la vista · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio · clic en una pantalla o en Sergio, abrirla · Esc, cerrarla. El menú es un único botón, un icono de tres rayas (Sergio, 13/12/2026: «convierte el botón MENÚ en un icono»; 20 px, trazo 1,5, casilla de 44 px), que se despliega al pasar el cursor. En móvil, mando táctil.
+
+## Medido el 13/12/2026
+
+- Descarga antes de entrar: 13,5 MB (modelo 9,98; paisaje 1,78; cielo 1,45; luz 0,22; metadatos 0,15; movimientos 0,02). Ya dentro llegan Sergio (3,04 MB) y los cuadros finos (5,96 MB).
+- Por fotograma (Apple M2 Max, 1.638 × 1.228 px), esperando a la tarjeta: inicio 9,5 ms; exposición 4,4; estudio 4,4; delante de Sergio 6,5. Solo procesador: 5,6 / 1,6 / 1,6 y techo 2,0, como antes de la pasada.
+- Móvil emulado (375 × 812): carga, entra, el icono mide 44 px y tocar a Sergio abre su pantalla (353 × 197 px, línea de 11 px). Sin medir en teléfono real.
 
 ## Medido el 11/12/2026
 
@@ -117,6 +148,8 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 - Entre 300 y 600 llamadas de dibujo según el sitio.
 
 ## Pendiente conocido
+
+- `postproceso.js` se importa sin número de versión: tras publicar un cambio suyo, el navegador puede servir el anterior hasta que caduque su caché.
 
 - Materiales del estudio: techo, paredes, madera de las mesas y linos siguen con color plano o tesela repetida; el listón (`docs/referencia/estudio-liston-de-calidad.webp`) pide texturas que el modelo no tiene.
 - Luz horneada a 4 cm por texel y 8 bits: se nota al abrir la exposición dentro del estudio.

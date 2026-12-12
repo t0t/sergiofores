@@ -1,6 +1,8 @@
 // Postproceso del juego, sin dependencias: la escena se pinta una vez en un búfer HDR con suavizado (MSAA)
 // y profundidad; de ahí salen el sombreado de rincones (AO desde la profundidad, a media resolución),
 // el brillo suave de lo muy iluminado (bloom en cadena de mips) y, al final, AgX, la corrección de color y sRGB.
+// En esa misma pasada final va el objetivo (web de Sergio Forés, 13/12/2026): caída de luz hacia las esquinas, grano
+// de película y estela al girar la cámara. Con «reducir movimiento» en el sistema, ni estela ni grano que se mueva.
 import * as THREE from 'three';
 
 const VERT = 'varying vec2 vUv;\nvoid main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
@@ -16,6 +18,10 @@ export const POST_DEFAULTS = {
   contrast: 1.06,   // alrededor del gris medio
   saturation: 1.04,
   warmth: .012,     // + cálido, − frío
+  vignette: .16,    // caída de luz en las esquinas (0: nada; .16 = las esquinas reciben un 16 % menos)
+  grain: .014,      // grano de película, en fracción del blanco
+  motionBlur: .5,   // estela al girar: fracción del fotograma con el obturador abierto (0: sin estela)
+  motionBlurMax: .008, // tope de la estela, en fracción de la pantalla (13 px en una de 1.638)
 };
 
 export function createPostprocess(renderer, scene, camera) {
@@ -126,14 +132,16 @@ void main(){
 
   // Salida: AO + bloom en HDR, AgX con la exposición del juego, color y sRGB.
   const outMat = pass(`
-uniform sampler2D tColor, tAO, tBloom, tDepth; uniform float exposure, aoStrength, bloomStrength, contrast, saturation, warmth; uniform vec2 aoBright;
+uniform sampler2D tColor, tAO, tBloom, tDepth; uniform float exposure, aoStrength, bloomStrength, contrast, saturation, warmth, vignette, grain, seed; uniform vec2 aoBright, blur;
 varying vec2 vUv;
 void main(){
   vec3 c=texture2D(tColor,vUv).rgb;
+  if(dot(blur,blur)>1e-8)c=(c+texture2D(tColor,vUv+blur*.25).rgb+texture2D(tColor,vUv+blur*.5).rgb+texture2D(tColor,vUv-blur*.25).rgb+texture2D(tColor,vUv-blur*.5).rgb)*.2;
   float lum=dot(c,vec3(.2126,.7152,.0722))*exposure;
   float ao=mix(texture2D(tAO,vUv).r,1.,smoothstep(aoBright.x,aoBright.y,lum));
   c*=mix(1.,ao,aoStrength);
   c+=texture2D(tBloom,vUv).rgb*bloomStrength/max(exposure,1e-3);
+  c*=1.-vignette*smoothstep(.3,.85,length(vUv-.5)*1.2);   // la luz que pierde el objetivo hacia las esquinas
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   vec3 g=max(gl_FragColor.rgb,0.);
@@ -143,8 +151,9 @@ void main(){
   g*=vec3(1.+warmth,1.,1.-warmth);
   gl_FragColor.rgb=clamp(g,0.,1.);
   #include <colorspace_fragment>
+  gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+seed*vec2(37.,17.),vec2(12.9898,78.233)))*43758.5453)-.5)*grain;
   gl_FragDepth=texture2D(tDepth,vUv).x;
-}`, { tColor: { value: null }, tAO: { value: null }, tBloom: { value: null }, aoStrength: { value: 0 }, bloomStrength: { value: 0 }, contrast: { value: 1 }, saturation: { value: 1 }, warmth: { value: 0 }, aoBright: { value: new THREE.Vector2() }, exposure: { value: 1 }, toneMappingExposure: { value: 1 }, tDepth: { value: null } }, { toneMapped: true, depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
+}`, { tColor: { value: null }, tAO: { value: null }, tBloom: { value: null }, aoStrength: { value: 0 }, bloomStrength: { value: 0 }, contrast: { value: 1 }, saturation: { value: 1 }, warmth: { value: 0 }, vignette: { value: 0 }, grain: { value: 0 }, seed: { value: 0 }, blur: { value: new THREE.Vector2() }, aoBright: { value: new THREE.Vector2() }, exposure: { value: 1 }, toneMappingExposure: { value: 1 }, tDepth: { value: null } }, { toneMapped: true, depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth });
 
   function setSize() {
     renderer.getDrawingBufferSize(size);
@@ -164,6 +173,18 @@ void main(){
   const OVER = 1, overlay = new Set();
   const matsOf = m => Array.isArray(m.material) ? m.material : [m.material];
   let frame = 0;
+  // Estela al girar: cuánto se ha desplazado en pantalla el centro de la imagen desde el fotograma anterior.
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const haciaAntes = new THREE.Vector3(), hacia = new THREE.Vector3(), centroAntes = new THREE.Vector3(); let hayAntes = false;
+  function estela(destino) {
+    camera.updateMatrixWorld(); camera.getWorldDirection(hacia); destino.set(0, 0);
+    if (hayAntes && config.motionBlur > 0 && !quieto && hacia.dot(haciaAntes) > .94) {   // un salto de más de 20° es un cambio de sitio, no un giro
+      centroAntes.copy(camera.position).addScaledVector(haciaAntes, 100).project(camera);
+      destino.set(centroAntes.x, centroAntes.y).multiplyScalar(.5 * config.motionBlur).clampLength(0, config.motionBlurMax);
+      if (destino.lengthSq() < 4e-7) destino.set(0, 0);
+    }
+    haciaAntes.copy(hacia); hayAntes = true;
+  }
   function collectOverlay() {
     const now = new Set();
     scene.traverse(m => {
@@ -215,6 +236,7 @@ void main(){
     o.tBloom.value = bloomTex ?? color; o.bloomStrength.value = bloomTex ? config.bloom / MIPS : 0;
     o.aoBright.value.set(config.aoBright[0], config.aoBright[1]);
     o.contrast.value = config.contrast; o.saturation.value = config.saturation; o.warmth.value = config.warmth;
+    o.vignette.value = config.vignette; o.grain.value = config.grain; o.seed.value = quieto ? 0 : frame % 64; estela(o.blur.value);
     o.tDepth.value = depth; o.exposure.value = exposure; o.toneMappingExposure.value = exposure;
     draw(outMat, prevTarget);
 
