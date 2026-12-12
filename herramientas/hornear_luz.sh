@@ -1,7 +1,8 @@
 #!/bin/zsh
 # Hornea la luz de la casa de la web con sus soles (herramientas/sol.json: el del sur y, en `norte`, el segundo).
-# Del tour solo se lee.
-#   1. arregla el estudio sobre el modelo del tour (herramientas/arreglo_estudio.py: qué se quita y qué se recoloca),
+# Parte del modelo propio de la web (.trabajo/casa.glb, que deja herramientas/exportar_modelo.sh). Del tour solo se
+# leen sus guiones.
+#   1. arregla el estudio sobre ese modelo (herramientas/arreglo_estudio.py: qué se quita y qué se recoloca),
 #   2. le hace las UV de luz y hornea con la cadena del tour (pipeline/luz_*.py),
 #      y sube la luz ambiental del interior del estudio (herramientas/luz_ambiente.py),
 #   3. deja estudio3d/assets/luz.webp, herramientas/luz/luz.json (escala y sondas) y el modelo con sus UV de luz
@@ -17,7 +18,8 @@ n=s.get('norte');a2,e2=(math.radians(n['acimut']),math.radians(n['altura'])) if 
 print(f'{math.sin(a)*math.cos(e):.5f},{math.sin(e):.5f},{-math.cos(a)*math.cos(e):.5f}',s['intensidad'],s['intensidad_cielo'],s['muestras'],round(s['acimut']-s['acimut_del_sol_del_hdr'],3),','.join(map(str,s['color'])),s['recorte_hdr'],
       f\"{math.sin(a2)*math.cos(e2):.5f},{math.sin(e2):.5f},{-math.cos(a2)*math.cos(e2):.5f};{n['intensidad']};{','.join(map(str,n.get('color',s['color'])))}\" if n else '-')")
 W="$RAIZ/.trabajo"; mkdir -p "$W" "$RAIZ/herramientas/informes"
-python3 "$RAIZ/herramientas/arreglo_estudio.py" "$J/build/casa.glb" "$C/casa_web.glb" "$RAIZ/herramientas/informes/arreglo.json"
+[[ -f "$W/casa.glb" ]] || { echo "Falta $W/casa.glb: lanza antes zsh herramientas/exportar_modelo.sh"; exit 1; }
+python3 "$RAIZ/herramientas/arreglo_estudio.py" "$W/casa.glb" "$C/casa_web.glb" "$RAIZ/herramientas/informes/arreglo.json"
 python3 "$J/pipeline/luz_uv.py" "$C/casa_web.glb" "$C" > "$C/uv.log"
 cp "$RAIZ/estudio3d/assets/daylight.hdr" "$C/daylight.hdr"
 cd "$C"

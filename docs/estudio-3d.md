@@ -10,15 +10,16 @@ La entrada son dos hojas de vidrio sin marco que giran junto a su machón y se a
 
 ## Hasta dónde anda Sergio
 
-- Abajo: el patio (zona chill) y su estudio. El agua de la piscina se pisa: no se hunde (`estudio3d/agua-pisable.js`). Todo vidrio es pared; el salón, los dormitorios, el parking y el estudio de Noelia no se pisan.
+- Abajo: el patio (zona chill) y su estudio. El patio es todo de grava: en la web no hay piscina. El salón, los dormitorios, el parking y el estudio de Noelia no se pisan.
 - Arriba: solo la franja sur del techo, la que queda sobre los estudios y el garaje; va en dos zonas porque el tejado no es un rectángulo, y así el borde invisible coincide con el peto también saltando. Se sube de un salto contra el muro sur del patio (el salto alcanza 3,9 m; dentro, la cabeza hace tope en el techo).
 - El borde de lo permitido es una pared invisible (`meta.confinamiento`, en `herramientas/meta_web.py`).
 
 ## Qué viaja y qué no
 
-- **Viaja:** la arquitectura de la casa sobre rasante, el patio con la zona chill y la piscina, el estudio de Sergio con todo su contenido y la cubierta.
+- **Viaja:** la arquitectura de la casa sobre rasante, el patio con la zona chill, el estudio de Sergio con todo su contenido y la cubierta.
 - **No viaja:** sótano, coche, terreno, jardín, árboles, vallas, calle, placas solares y los muebles de todas las estancias que no se usan (ala norte, dormitorios, baños, garaje, estudio de Noelia).
-- Los cristales del ala norte van tintados en negro. Los ventanales del estudio no llevan cristal ni marco; tampoco el ventanal sur, que conserva su celosía de cortén. Los dos únicos vidrios del ala de estudios son las hojas de la entrada, con los pernos del modelo arriba y abajo de cada una, llevados al eje de giro (en el .blend siguen en el centro de la hoja).
+- **Geometría propia de la web** (Sergio, 12/12/2026: «quiero que todos los ventanales sean muro, excepto las ventanas y puerta principal de entrada al estudio. También elimina la piscina, quiero un suelo todo de grava en web siempre. Y quita las 2 viseras de lamas cortén que no soportan las sillas colgantes»). Vive en el .blend de la web y la aplica `herramientas/modelo_web.py`: 17 paños `muro_web_*` de hormigón impreso cierran todos los ventanales de la casa menos los del estudio de Sergio; la piscina no está y una losa de grava (`suelo_web_grava_piscina`) tapa su hueco, que la malla del suelo del patio trae cortado; de la visera de cortén queda la lama de la que cuelgan los dos sillones. Nada se borra en el .blend: lo que sale queda oculto con la propiedad `oculto_en_web`.
+- Los ventanales del estudio no llevan cristal ni marco; tampoco el ventanal sur, que conserva su celosía de cortén. Los dos únicos vidrios del ala de estudios son las hojas de la entrada, con los pernos del modelo arriba y abajo de cada una, llevados al eje de giro (en el .blend siguen en el centro de la hoja).
 - La corredera entre los dos estudios y la cortina de la zona húmeda están corridas (cerradas).
 - **Arreglo del estudio** (`herramientas/arreglo_estudio.py`, solo en la web). El estudio viene del modelo tal como está en Blender: los cuadros colgados, el rollo de lino al pie de las bobinas y el suelo sin telas ni lienzos. La web cambia tres cosas que el modelo no recoge: la butaca no viaja, ni su bandeja ni el portátil, y en su sitio queda un taburete (uno de los de la cocina del modelo); de las cuatro mesas de ruedas quedan dos, en fila detrás de la cortina de la zona húmeda con lo que llevan encima; y esa cortina va corrida.
 - Qué viaja y qué no lo deciden las reglas de `herramientas/que_viaja.py`, las mismas para hornear la luz y para preparar la descarga.
@@ -60,23 +61,22 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
 
 ## De dónde sale
 
-- **Modelo:** el .blend vigente de Almadrava (`casa-almadrava-propuesta-qart.blend`), a través del tour de la casa (`/Users/a01234/CLAUDE-ESPACIO/almadrava-juego`), del que solo se lee.
-- **Recorte:** `herramientas/recortar_zonas.py` parte del modelo del tour ya arreglado y con su luz (`.trabajo/casa_luz.glb`, que deja `hornear_luz.sh` y no se guarda en git), se queda con lo de arriba, quita las notas internas del modelo y da a cada pieza sus propios datos. Después lo comprime el compresor del tour. De 2,9 millones de triángulos a 162.100.
+- **Modelo:** el .blend propio de la web, `modelo/casa-web.blend` (fuera de git, 264 MB). Sergio, 12/12/2026: «deberías tener un blender para el juego, otro distinto para la web y otro distinto para el proyecto de arquitectura». Es copia del de arquitectura (`casa-almadrava-propuesta-qart.blend`) del 12/12 con los cambios de `herramientas/modelo_web.py`; un cambio de arquitectura no llega solo. `herramientas/exportar_modelo.sh` lo exporta con la cadena del tour (`/Users/a01234/CLAUDE-ESPACIO/almadrava-juego`, del que solo se lee) y deja `.trabajo/casa.glb`.
+- **Recorte:** `herramientas/recortar_zonas.py` parte de ese modelo ya arreglado y con su luz (`.trabajo/casa_luz.glb`, que deja `hornear_luz.sh` y no se guarda en git), se queda con lo de arriba, quita las notas internas del modelo y da a cada pieza sus propios datos. Después lo comprime el compresor del tour. De 2,9 millones de triángulos a 162.100.
 - **Metadatos:** `herramientas/meta_web.py`: lugares, inicio sentado, soles e interior del estudio (de `sol.json`), luz horneada, confinamiento, salto, módulos del estudio y versión de los datos (va también en las direcciones de `index.html`).
 - **Cuadros:** viajan a 768 px en el modelo; `herramientas/cuadros.py` los saca a 1.536 px y `estudio3d/cuadros.js` los cambia ya dentro, sin alargar la carga.
 - **Motor:** copia del visor del tour en `estudio3d/`. Lo propio de la web va en módulos aparte, que `game.js` carga según `meta.modulosEstudio`:
-  - `vidrio.js`: vidrio por reflejo (Fresnel), tintado negro del ala norte y vidrio como pared.
+  - `vidrio.js`: vidrio por reflejo (Fresnel) y vidrio como pared.
   - `entrada-galeria.js`: las dos hojas de la entrada (toma el vidrio de las hojas del modelo, que oculta, las hace sin marco, pone su eje junto al machón y lleva ahí los pernos).
   - `corredera-estudios.js`: corredera corrida.
-  - `agua-pisable.js`: el agua de la piscina, como suelo.
   - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
   - `cuadros.js`: cuadros a más resolución.
 - Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, sol del sur en dos capas de sombra y sol del norte con sombra fija, luz subida del interior del estudio para lo que toma su luz de las sondas, inicio sentado en el sillón colgante, menú único, solo primera persona, una sola velocidad, giro de la vista con las flechas, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
 
 ## Actualizar tras cambiar el modelo
 
-1. Guardar el .blend y lanzar `zsh pipeline/actualizar.sh` en el tour.
-2. Aquí: `zsh herramientas/hornear_luz.sh` (arregla el estudio y hornea la luz) y después `zsh herramientas/actualizar.sh`. Si solo cambian metadatos o módulos, basta el segundo.
+1. Guardar `modelo/casa-web.blend` (si se rehace desde el de arquitectura: copiarlo ahí y pasarle `herramientas/modelo_web.py`).
+2. `zsh herramientas/exportar_modelo.sh`, `zsh herramientas/hornear_luz.sh` (arregla el estudio y hornea la luz) y `zsh herramientas/actualizar.sh`. Si solo cambian metadatos o módulos, basta el último.
 
 ## Controles
 
@@ -92,7 +92,6 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 
 - Materiales del estudio: techo, paredes, madera de las mesas y linos siguen con color plano o tesela repetida; el listón (`docs/referencia/estudio-liston-de-calidad.webp`) pide texturas que el modelo no tiene.
 - Luz horneada a 4 cm por texel y 8 bits: se nota al abrir la exposición dentro del estudio.
-- Por los cristales claros del patio (dormitorios, estudio de Noelia) se ven las estancias vacías.
 - Desde lo alto de un salto se ve la mitad baja de la foto del paisaje donde estaban el terreno, la calle y los vecinos, que no viajan. A pie no se nota. Devolver el terreno pegado a la casa (unos 0,7 MB) o bajar el salto en la cubierta lo decide Sergio.
 - La página no enlaza a nada (ni a `clasica.html`, salvo cuando el estudio no puede abrirse) y lleva `noindex`. Qué página es la portada del dominio y qué enlaces lleva se decide antes de publicar.
 - Móvil, memoria gráfica: se estudia al final, por decisión de Sergio (11/12/2026). Calculado, sin medir en teléfono (`herramientas/texturas_inventario.py`): texturas del modelo 254 MB, que suben a 377 MB al llegar los 13 cuadros finos (1.536 px, 12,6 MB cada uno); luz horneada 45 MB; paisaje 11 MB; Sergio 11 MB; sombras unos 120 MB (3.072, 4.096 y, desde el 12/12, 2.048 px del sol del norte). Cerca de 570 MB en total. Opciones a decidir: texturas a KTX2 (254 → 64 MB; pide descargar el codificador de Khronos, 6,8 MB), cuadros finos solo en escritorio (−123 MB) o también en KTX2, sombras a 2.048 px en móvil (−70 MB).
