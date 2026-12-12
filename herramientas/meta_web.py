@@ -20,9 +20,18 @@ m['slidingDoors'] = []; m['swingDoors'] = []; m['sectionalDoors'] = []
 m['entranceClimb'] = None; m['ladderClimbs'] = []
 m.pop('tvScreen', None)
 m['mapBounds'] = [-4.5, -9.5, 9, 5]
-# El estudio solo recibe luz del lado en sombra del patio: dentro, la exposición se abre más que en el resto.
-# Valores que Sergio dio por buenos en el tour el 06/12 («los estudios se ven muy oscuros en el juego»).
-m['lightmap']['zonas'] = [{'rect': [-2.45, -8.95, 5.9, -4.45], 'adaptation': 0.85, 'maxAdaptation': 10.0}]
+# Dentro del estudio la exposición se abre más que en el resto: 0,85 y tope 10, los valores que Sergio dio por buenos
+# en el tour el 06/12 («los estudios se ven muy oscuros en el juego»).
+# Interior del estudio (`interior_estudio` de herramientas/sol.json): su caja, cuánto se sube su luz ambiental en la
+# luz horneada (herramientas/luz_ambiente.py; Sergio, 12/12/2026: «sube la luz ambiental dentro del estudio, se ve
+# muy oscuro ahí») y hasta dónde se abre la exposición dentro. `ambiente` viaja para que la web suba igual la luz de
+# lo que no lleva luz horneada (cuadros, muebles); la exposición se calcula con la luz sin subir: si no, se cerraría
+# al haber más luz y las paredes quedarían igual.
+import math
+_s = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sol.json')))
+_i = _s['interior_estudio']
+m['lightmap']['zonas'] = [{'rect': _i['rect'], 'adaptation': _i['adaptacion'], 'maxAdaptation': _i['adaptacion_max']}]
+m['lightmap']['ambiente'] = {'caja': _i['caja'], 'alto': _i['alto'], 'rampa': _i['rampa'], 'factor': _i['ambiente']}
 # Los reflejos se captan desde dos lugares de la web (el tour los captaba desde el salón y el patio).
 m['reflections'] = {**(m.get('reflections') or {}), 'zones': [{'name': 'interior', 'place': 'Estudio'}, {'name': 'patio', 'place': 'Zona chill'}]}
 # Fuera las notas internas: no viajan en una web.
@@ -40,8 +49,6 @@ m = sin_notas(m)
 # sol directo (herramientas/medir_sol.py: 1,7 m² entre suelo y pared a 48°); el resto de la sala sigue con la luz
 # de norte del ventanal al patio.
 # Dirección en ejes de three.js (x, arriba, −y de Blender). El cielo gira con el sol: giro = acimut − el del sol del HDR.
-import math
-_s = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sol.json')))
 _az, _al = math.radians(_s['acimut']), math.radians(_s['altura'])
 SOL = {'acimut': _s['acimut'], 'altura': _s['altura'], 'giro_cielo': round(_s['acimut'] - _s['acimut_del_sol_del_hdr'], 3),
        'direccion': [round(math.sin(_az) * math.cos(_al), 5) + 0.0, round(math.sin(_al), 5), round(-math.cos(_az) * math.cos(_al), 5) + 0.0],
@@ -51,6 +58,14 @@ m['photographicEnvironment']['skyRotationDeg'] = SOL['giro_cielo']
 m['lightPresets'] = [{'id': 'sol', 'name': 'Sol', 'sunDirection': SOL['direccion'], 'skyRotationDeg': SOL['giro_cielo'],
                       'sun': SOL['intensidad'], 'sunColorLinear': SOL['color'], 'clipHdrSun': _s['recorte_hdr'], 'lightmap': 'luz.webp'}]
 m.pop('lightPresetsNote', None)
+# Sol del norte (Sergio, 12/12/2026: «Debe haber sol del norte para iluminar correctamente la cara norte del estudio
+# en el patio»; preguntado, se suma al del sur). Segundo sol, en `norte` de sol.json: el mismo sol reflejado al norte.
+# El cielo no cambia: su sol pintado sigue al sur. En la web alumbra en tiempo real con sombra fija (configureNorthSun
+# en game.js) y sus rebotes van horneados.
+if _s.get('norte'):
+    _n = _s['norte']; _a2, _e2 = math.radians(_n['acimut']), math.radians(_n['altura'])
+    m['solNorte'] = {'sunDirection': [round(math.sin(_a2) * math.cos(_e2), 5) + 0.0, round(math.sin(_e2), 5), round(-math.cos(_a2) * math.cos(_e2), 5) + 0.0],
+                     'sun': _n['intensidad'], 'sunColorLinear': _n.get('color', _s['color']), 'shadowMap': _n.get('mapa_sombra', 2048)}
 m['additionalAssets'] = {k: v for k, v in (m.get('additionalAssets') or {}).items() if not k.startswith('lightmap_')}
 # La luz horneada con ese sol (herramientas/hornear_luz.sh la deja en herramientas/luz/luz.json y assets/luz.webp).
 luz = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luz', 'luz.json')
@@ -79,6 +94,9 @@ m['soloPrimeraPersona'] = True
 m['velocidadUnica'] = True
 # Sergio (12/12/2026): las flechas izquierda y derecha giran la vista; el paso lateral queda en A y D.
 m['flechasGiran'] = True
+# Sergio (12/12/2026): «la web debe empezar con el jugador (siempre en primera persona) sentado en el sillón colgante».
+# El sillón de siempre, el que mira de frente a la cara norte del estudio (el segundo, del 11/12, mira a la entrada).
+m['inicioSentado'] = 'silla_huevo_mimbre_patio'
 import time
 m['version'] = time.strftime('%Y%m%d%H%M')
 json.dump(m, open(sys.argv[2], 'w'), ensure_ascii=False, separators=(',', ':'))

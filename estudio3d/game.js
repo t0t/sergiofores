@@ -19,18 +19,21 @@ THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 // Sombra del sol en dos capas: la 0 (cerca, nítida, sigue a Sergio) y la 1 (todo el solar, fija, pintada una vez).
 // La luz 1 no alumbra (intensidad 0); solo presta su mapa donde la 0 no llega, con un fundido en el borde.
+// Una tercera luz con sombra (la 2: el sol del norte de la web) usa su propio mapa, sin capas.
 {
   const C=THREE.ShaderChunk,orig='directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
   if(!C.lights_fragment_begin.includes(orig))console.warn('Sombras en dos capas: three ha cambiado, queda una sola capa');
-  C.lights_fragment_begin=C.lights_fragment_begin.replace(orig,`#if ( NUM_DIR_LIGHT_SHADOWS == 2 ) && defined( SHADOWMAP_TYPE_PCF )
+  C.lights_fragment_begin=C.lights_fragment_begin.replace(orig,`#if ( NUM_DIR_LIGHT_SHADOWS >= 2 ) && defined( SHADOWMAP_TYPE_PCF )
 		#if ( UNROLLED_LOOP_INDEX == 0 )
 		directLight.color *= ( directLight.visible && receiveShadow ) ? sunCascadeShadow() : 1.0;
+		#elif ( UNROLLED_LOOP_INDEX > 1 )
+		${orig}
 		#endif
 		#else
 		${orig}
 		#endif`);
   C.shadowmap_pars_fragment+=`
-#if defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS == 2 ) && defined( SHADOWMAP_TYPE_PCF )
+#if defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS >= 2 ) && defined( SHADOWMAP_TYPE_PCF )
 float sunCascadeShadow(){
 	vec3 c=vDirectionalShadowCoord[ 0 ].xyz/vDirectionalShadowCoord[ 0 ].w;
 	vec2 e=min(c.xy,1.0-c.xy);
@@ -73,6 +76,7 @@ Object.assign(sun.shadow.camera,{left:-27,right:27,top:25,bottom:-25,near:1,far:
 sun.shadow.normalBias=.035;sun.shadow.bias=-.0002;
 scene.add(sun,sun.target);
 const sunFar=new THREE.DirectionalLight('#ffffff',0);sunFar.castShadow=true;sunFar.shadow.autoUpdate=false;scene.add(sunFar,sunFar.target);sunFar.shadow.needsUpdate=true;
+let sunNorte=null;   // segundo sol de la web (configureNorthSun)
 const floor=new THREE.Mesh(new THREE.CircleGeometry(180,96),new THREE.MeshStandardMaterial({color:'#a6ab8e',roughness:1}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-4.5;floor.receiveShadow=true;scene.add(floor);
 
@@ -721,9 +725,10 @@ function measureHangingSeat(hs){
   Object.assign(hs,{box,open,pivot,pelvis:p,seatY:hit?hit.point.y:box.min.y+.15,axis:V(0,1,0).cross(open).normalize(),
     parts:hs.meshes.map(mesh=>{mesh.updateWorldMatrix(true,false);return {mesh,home:mesh.matrixWorld.clone()};})});
 }
-function findHangingSeat(){
-  let near=null,reach=1.6;   // the nearest chair within reach: the two hang 1,6 m apart
+function findHangingSeat(only){   // only: that chair, wherever Sergio stands (the seated start of the web)
+  let near=null,reach=only?Infinity:1.6;   // the nearest chair within reach: the two hang 1,6 m apart
   for(const hs of hangingSeats){
+    if(only&&hs!==only)continue;
     if(!hs.parts)measureHangingSeat(hs);
     const c=hs.box.getCenter(V()),d=Math.hypot(c.x-player.x,c.z-player.z);if(d<=reach){reach=d;near=hs;}
   }
@@ -799,6 +804,21 @@ function toggleSeat(){
   seat=found;seatClips=found.clips;rest.state='chairDown';rest.t=0;rest.timer=0;seatNear=false;
   toast(matchMedia('(pointer:coarse)').matches?'Toca Levantarse o muévete para seguir':'Muévete o pulsa E para levantarte');
 }
+// Web de Sergio Forés (Sergio, 12/12/2026: «la web debe empezar con el jugador (siempre en primera persona) sentado
+// en el sillón colgante»): al entrar, y al volver al inicio, Sergio está ya sentado en el sillón de meta.inicioSentado,
+// mirando hacia donde abre, sin la animación de sentarse. De pie queda delante del sillón, que es donde se levanta.
+function startSeated(){
+  const hs=hangingSeats.find(h=>h.spec.name===meta.inicioSentado);if(!hs||!chairDownAction||!avatar)return false;
+  if(!hs.parts)measureHangingSeat(hs);
+  const front=hs.pelvis.clone().addScaledVector(hs.open,.8);
+  spawn({name:'',three:[front.x,.02,front.z]},true);
+  const found=findHangingSeat(hs);if(!found)return false;
+  found.clips??={down:chairDownAction,sit:chairSitAction,up:REST.chairUp};
+  seat=found;seatClips=found.clips;rest.state='chair';rest.t=0;rest.timer=0;seatNear=false;chairBlend=1;
+  yaw=found.facing;pitch=0;avatar.position.copy(seat.root);avatar.rotation.y=seat.facing;
+  updateCamera(.1,true);return true;
+}
+function goToStart(silent){if(!(meta.inicioSentado&&startSeated()))spawn(POIS[0],silent);}
 function standFromSeat(){
   const dur=seat.clips.down.getClip().duration,done=rest.state==='chair'?1:Math.min(1,rest.t/dur);
   rest.state='chairUp';rest.t=seat.clips.up*(1-done);
@@ -1121,11 +1141,13 @@ function setRoof(value){if(openHouse!==value)sunFar.shadow.needsUpdate=true;open
 function togglePlaces(force){const open=$('menu').classList.toggle('abierto',force);$('menuBtn').setAttribute('aria-expanded',String(open));if(open)$('help').classList.add('hidden');resetKeys();if(!open)canvas.focus();}
 $('menuBtn').onclick=()=>togglePlaces();document.addEventListener('pointerdown',e=>{if($('menu').classList.contains('abierto')&&!$('menu').contains(e.target))togglePlaces(false);});
 function resetKeys(){for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0;resetLocomotion(motion);gaitPhase=0;lastGaitDistance=0;accumulator=0;}
-$('start').onclick=()=>{if(!ready)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');spawn(POIS[0],true);canvas.tabIndex=0;canvas.focus();
-  toast(matchMedia('(pointer:coarse)').matches?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · ← → o arrastra para mirar',7000);};
+$('start').onclick=()=>{if(!ready)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');goToStart(true);canvas.tabIndex=0;canvas.focus();
+  const tactil=matchMedia('(pointer:coarse)').matches;
+  toast(seat?(tactil?'Mueve el círculo para levantarte y caminar · arrastra para mirar':'W A S D para levantarte y caminar · ← → o arrastra para mirar')
+    :(tactil?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · ← → o arrastra para mirar'),7000);};
 $('cameraBtn').onclick=cameraMode;$('roofBtn').onclick=()=>setRoof(!openHouse);
 $('placesBtn').onclick=()=>{$('help').classList.add('hidden');togglePlaces();};$('closePlaces').onclick=()=>togglePlaces(false);$('placesTop')?.addEventListener('click',()=>{$('help').classList.add('hidden');togglePlaces();});
-$('resetBtn').onclick=()=>spawn(POIS[0]);
+$('resetBtn').onclick=()=>goToStart();
 $('helpBtn').onclick=()=>{const hidden=$('help').classList.toggle('hidden');if(!hidden){$('places').classList.add('hidden');$('placesBtn').setAttribute('aria-expanded','false');$('menu').classList.remove('abierto');$('closeHelp').focus();}resetKeys();if(hidden)canvas.focus();};$('closeHelp').onclick=()=>$('help').classList.add('hidden');
 $('lightBtn').onclick=()=>nextLightPreset();
 for(const id of ['cameraBtn','roofBtn','resetBtn','lightBtn','closeHelp','closePlaces'])$(id).addEventListener('click',()=>{$('help').classList.add('hidden');canvas.focus();});
@@ -1141,7 +1163,7 @@ window.addEventListener('keydown',e=>{
   // Keep a brief press until the next simulation step even if keyup arrives
   // first on a slow frame. resetKeys also clears this one-shot request.
   if(e.code==='Space')keys.jumpRequested=true;
-  if(e.code==='KeyC')cameraMode();if(e.code==='KeyT'&&!meta.soloPrimeraPersona)setRoof(!openHouse);if(e.code==='KeyM')togglePlaces();if(e.code==='KeyR')spawn(POIS[0]);
+  if(e.code==='KeyC')cameraMode();if(e.code==='KeyT'&&!meta.soloPrimeraPersona)setRoof(!openHouse);if(e.code==='KeyM')togglePlaces();if(e.code==='KeyR')goToStart();
   if(e.code==='KeyX')releaseClimb();if(e.code==='KeyE'&&!carAction())toggleSeat();if(e.code==='KeyL')nextLightPreset();
 });window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',resetKeys);
 document.addEventListener('visibilitychange',()=>{resetKeys();lastFrame=performance.now();});
@@ -1339,6 +1361,16 @@ function makeProbeLookup(p){
     const f=level?level.v[iy*p.nx+ix]:-1;return f<0?1:f;
   };
 }
+// meta.lightmap.ambiente: the baked light of a room was raised by `factor` (herramientas/luz_ambiente.py; Sergio,
+// 12/12/2026: «sube la luz ambiental dentro del estudio, se ve muy oscuro ahí»). What takes its light from the probes
+// (paintings, furniture, Sergio) is raised here with the same count. The exposure keeps reading the probes as they
+// were baked: if it saw the raised light the eye would close and the room would look the same.
+function ambientBoost(bx,by,bz){// Blender coordinates
+  const a=meta?.lightmap?.ambiente;if(!a)return 1;
+  const [x0,y0,x1,y1]=a.caja,[rO,rS,rE,rN]=a.rampa,T=.02,RZ=.05;
+  const ux=Math.max((x0-T-bx)/rO,(bx-x1-T)/rE,0),uy=Math.max((y0-T-by)/rS,(by-y1-T)/rN,0),uz=Math.max((-T-bz)/RZ,(bz-a.alto-T)/RZ,0);
+  const t=Math.min(1,Math.hypot(ux,uy,uz));return 1+(a.factor-1)*(1-t*t*(3-2*t));
+}
 // Scales the sky light (IBL irradiance and reflection) a material receives; works for the Lambert furniture too.
 function probeAmbient(material,value,source=material){
   const previous=source.onBeforeCompile,key=source.customProgramCacheKey?.()??'',u={value};
@@ -1358,10 +1390,11 @@ function applyProbeAmbient(root){
   root.traverse(m=>{
     if(!m.isMesh||m.geometry.attributes.uv1)return;
     box.setFromObject(m);if(box.isEmpty())return;box.getCenter(centre);
-    const f=probeAt(centre.x,-centre.z,box.min.y),g=groups.find(g=>g.re.test(meshName(m)));if(g)g.max=Math.max(g.max,f);todo.push({m,f,g});
+    const f=probeAt(centre.x,-centre.z,box.min.y),g=groups.find(g=>g.re.test(meshName(m)));if(g)g.max=Math.max(g.max,f);
+    todo.push({m,f,g,boost:ambientBoost(centre.x,-centre.z,centre.y)});
   });
-  for(const {m,f:own,g} of todo){
-    const f=g?g.max:own;if(f>.97)continue;
+  for(const {m,f:own,g,boost} of todo){
+    const probe=g?g.max:own,f=(probe>.97?1:probe)*boost;if(Math.abs(f-1)<.03)continue;
     const bucket=Math.max(.05,Math.round(f*20)/20);
     const convert=material=>{
       if(!(material.isMeshStandardMaterial||material.isMeshLambertMaterial||material.isMeshPhongMaterial)||/cristal|glass|vidrio|agua/i.test(material.name))return material;
@@ -1478,7 +1511,7 @@ function updateBakedAmbient(dt){
   if(!probeAt)return;
   const p=playing?player:camera.position,f=openHouse?1:probeAt(p.x,-p.z,p.y);// open house is seen from outside
   ambientNow+=(f-ambientNow)*Math.min(1,dt*2.5);
-  for(const u of avatarAmbient)u.value=ambientNow;
+  for(const u of avatarAmbient)u.value=ambientNow*ambientBoost(p.x,-p.z,p.y+1);
   // Deep rooms lit only from the shaded side of the patio (the studios) let the eye adapt further (Sergio, 06/12:
   // «los estudios se ven muy oscuros en el juego»). meta.lightmap.zonas: Blender rectangles with their own limits.
   const zone=(meta.lightmap.zonas??[]).find(z=>p.x>=z.rect[0]&&p.x<=z.rect[2]&&-p.z>=z.rect[1]&&-p.z<=z.rect[3]);
@@ -1633,6 +1666,27 @@ function configureDaylight(){
   sunFar.target.position.copy(SHADOW_FAR_CENTRE);sunFar.position.copy(SHADOW_FAR_CENTRE).addScaledVector(sunDirection,180);
   sunFar.target.updateMatrixWorld();sunFar.updateMatrixWorld();sunFar.shadow.needsUpdate=true;
 }
+// Web de Sergio Forés (Sergio, 12/12/2026: «Debe haber sol del norte para iluminar correctamente la cara norte del
+// estudio en el patio»; se suma al del sur, que sigue entrando por la celosía). Segundo sol, fijo (meta.solNorte, de
+// herramientas/sol.json): alumbra y da sombra con un mapa propio que se pinta una vez, porque la casa no se mueve,
+// ajustado a la caja de la casa sobre rasante. Es la luz 2 del sombreador; la 0 y la 1 son las dos capas del sol del
+// sur. Sus rebotes van en la luz horneada (herramientas/hornear_luz.sh hornea con los dos soles).
+function configureNorthSun(){
+  const N=meta.solNorte;if(!N||sunNorte)return;
+  const d=V(...N.sunDirection).normalize(),size=N.shadowMap??2048;
+  sunNorte=new THREE.DirectionalLight('#ffffff',sun.intensity*N.sun/(meta.lightPresets?.[0]?.sun??N.sun));
+  sunNorte.color.setRGB(...N.sunColorLinear,THREE.LinearSRGBColorSpace);
+  sunNorte.castShadow=true;sunNorte.shadow.autoUpdate=false;sunNorte.shadow.mapSize.set(size,size);
+  const [lo,hi]=meta.houseBoundsBlender,centre=b2t([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,1.5]);
+  sunNorte.target.position.copy(centre);sunNorte.position.copy(centre).addScaledVector(d,80);
+  scene.add(sunNorte,sunNorte.target);sunNorte.target.updateMatrixWorld();sunNorte.updateMatrixWorld();
+  const cam=sunNorte.shadow.camera,box=new THREE.Box3();
+  cam.position.copy(sunNorte.position);cam.lookAt(centre);cam.updateMatrixWorld();
+  for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [-.3,Math.max(hi[2],3.4)+.6])box.expandByPoint(b2t([x,y,z]).applyMatrix4(cam.matrixWorldInverse));
+  Object.assign(cam,{left:box.min.x-.5,right:box.max.x+.5,bottom:box.min.y-.5,top:box.max.y+.5,near:Math.max(1,-box.max.z-2),far:-box.min.z+2});
+  cam.updateProjectionMatrix();
+  sunNorte.shadow.radius=sun.shadow.radius;sunNorte.shadow.bias=-.0002;sunNorte.shadow.normalBias=.04;sunNorte.shadow.needsUpdate=true;
+}
 const shadowTexel=2*SHADOW_HALF/SHADOW_MAP,shadowFocus=new THREE.Vector3();
 function updateSunShadow(){
   // Follow Sergio (or the open-house view centre) in steps of one shadow texel.
@@ -1700,7 +1754,7 @@ async function load(){
       }});
       ambientSky.intensity=.35;sun.intensity=2.1;
       if(meta.photographicEnvironment.sunDirection){const d=V(...meta.photographicEnvironment.sunDirection).normalize();sun.position.copy(sun.target.position).addScaledVector(d,45);sunDirection.copy(d);}
-      configureDaylight();
+      configureDaylight();configureNorthSun();
     }
     if(meta.lightmap?.asset){
       $('loadStatus').textContent='Preparando la luz horneada…';
@@ -1757,9 +1811,9 @@ async function load(){
     for(const [clip,set] of [['LookAround',a=>lookAction=a],['SitDown',a=>sitDownAction=a],['Sit',a=>sitAction=a],['ChairDown',a=>chairDownAction=a],['ChairSit',a=>chairSitAction=a],['EggDown',a=>eggDownAction=a],['EggSit',a=>eggSitAction=a],['LoungeDownL',a=>loungeDownActions.left=a],['LoungeDownR',a=>loungeDownActions.right=a],['LoungeLie',a=>loungeLieAction=a]]){const c=person.animations.find(x=>x.name===clip);if(c){const a=mixer.clipAction(c).play();a.setEffectiveWeight(0);set(a);}}
     avatar.traverse(o=>{if(o.userData.rest?.chair)seatInfo={...seatInfo,...o.userData.rest.chair};if(o.userData.rest?.lounge)loungeInfo={...loungeInfo,...o.userData.rest.lounge};if(o.userData.rest?.egg)eggInfo={...eggInfo,...o.userData.rest.egg};});
     for(const [i,p]of POIS.entries()){const button=document.createElement('button');button.textContent=p.name;button.dataset.place=i;button.onclick=()=>{spawn(p);togglePlaces(false);button.blur();canvas.focus();};$('placeList').append(button);}
-    setupBroadphase();mergeScatteredPlants();setupSmallPieces();sunFar.shadow.needsUpdate=true;
+    setupBroadphase();mergeScatteredPlants();setupSmallPieces();sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;
     spawn(POIS[0],true);ready=true;setProgress(100);$('start').disabled=false;$('start').textContent='Entrar';$('loadStatus').textContent='Captando los reflejos…';
-    sunFar.shadow.needsUpdate=true;reflections=captureReflections();if(!/sinfundir/.test(location.search))staticDraw=mergeStaticForDraw(house.scene);   // ?sinfundir: compare
+    sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;reflections=captureReflections();if(!/sinfundir/.test(location.search))staticDraw=mergeStaticForDraw(house.scene);   // ?sinfundir: compare
     lightPresets=meta.lightPresets??[];daySun={intensity:sun.intensity,color:sun.color.clone()};
     if(lightPresets[0]&&meta.lightmap)lightPresets[0].lightmapIntensity=meta.lightmap.intensity;
     if(!lightPresets.length)$('lightBtn').classList.add('hidden');
@@ -1768,7 +1822,7 @@ async function load(){
     // Web de Sergio Forés (11/12/2026): «Sólo quiero la opción en primera persona». Sin cámara detrás de Sergio ni tecla C.
     if(meta.soloPrimeraPersona){firstPerson=true;$('cameraBtn').hidden=true;$('modeLabel').textContent='';}
     $('loadStatus').textContent='Todo listo. El estudio te espera.';window.__estudioListo=true;coverFrames=8;
-    sunFar.shadow.needsUpdate=true;   // con todo cargado: la capa lejana se pinta una vez
+    sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;   // con todo cargado: la capa lejana se pinta una vez
     window.__almadrava={_car:()=>car&&{...car.state,pos:car.state.pos.toArray(),wheels:car.wheels,driving,near:carNear},_carAction:()=>carAction(),_carState:()=>car?.state,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_louvres:()=>louvres.map(L=>({name:L.mesh.name,slats:L.slats.length,angle:+L.angle.toFixed(2),array:L.mesh.geometry.attributes.position.array.constructor.name,normalized:L.mesh.geometry.attributes.position.normalized,axes:L.slats.map(s=>s.axis.toArray().map(v=>+v.toFixed(3)))})),_faders:()=>viewFaders.length,_doors:()=>doors.filter(d=>d.sectional||d.sliding||/escalera_sur/.test(d.mesh.name)).map(d=>({name:d.mesh.name,travel:d.sectional?.travel??d.sliding?.travel,open:d.mesh.userData.doorOpen,opacity:+d.material.opacity.toFixed(2),center:d.center.toArray().map(v=>+v.toFixed(2)),world:d.mesh.getWorldPosition(V()).toArray().map(v=>+v.toFixed(2)),visible:d.mesh.visible,parent:d.mesh.parent?.name,type:d.mesh.type})),lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,climbing:climbView?.phase??null,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
   }catch(error){console.error(error);window.__sinEstudio('No se ha podido cargar el estudio');}
 }

@@ -6,5 +6,8 @@
  "color": [1, 0.879, 0.716],
  "recorte_hdr": 10,
  "muestras": 1024,
- "acimut_del_sol_del_hdr": 124.277
+ "acimut_del_sol_del_hdr": 124.277,
+ "norte": {"acimut": 0, "altura": 48, "intensidad": 4.6, "color": [1, 0.879, 0.716], "mapa_sombra": 2048},
+ "interior_estudio": {"caja": [-2.238, -8.765, 5.812, -4.651], "alto": 2.5, "rampa": [0.03, 0.25, 0.25, 0.25], "ambiente": 4,
+  "rect": [-2.45, -8.95, 5.9, -4.45], "adaptacion": 0.85, "adaptacion_max": 10.0}
 }

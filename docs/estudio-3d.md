@@ -4,7 +4,9 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 
 ## Qué es
 
-`index.html` carga el estudio en 3D, con barra de carga real. Sergio aparece en la zona chill del patio, junto a la paella, anda hasta la entrada de la galería (dos hojas de vidrio sin marco, pivotantes: giran sobre su eje central al acercarse) y entra al estudio. La página anterior queda en `clasica.html`.
+`index.html` carga el estudio en 3D, con barra de carga real. Se entra sentado en el sillón colgante del patio, de cara a la fachada norte del estudio (Sergio, 12/12/2026: «la web debe empezar con el jugador (siempre en primera persona) sentado en el sillón colgante»). Al moverse, Sergio se levanta, anda hasta la entrada de la galería y entra al estudio. El botón Inicio y la tecla R devuelven al sillón (`meta.inicioSentado`, `startSeated` en `game.js`).
+
+La entrada son dos hojas de vidrio sin marco que giran junto a su machón y se abren por el centro, hacia el patio, al acercarse (Sergio, 12/12/2026: «deben abrirse pivotando en los extremos (es decir se deben abrir por el centro)»; el día 11 giraban sobre su eje central). Hacia dentro, la hoja este taparía el paso del vestíbulo al estudio. Tope a 85°: a 90° la hoja este se mete en las plantas del parterre. Abiertas dejan 1,75 m de paso. La página anterior queda en `clasica.html`.
 
 ## Hasta dónde anda Sergio
 
@@ -16,7 +18,7 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 
 - **Viaja:** la arquitectura de la casa sobre rasante, el patio con la zona chill y la piscina, el estudio de Sergio con todo su contenido y la cubierta.
 - **No viaja:** sótano, coche, terreno, jardín, árboles, vallas, calle, placas solares y los muebles de todas las estancias que no se usan (ala norte, dormitorios, baños, garaje, estudio de Noelia).
-- Los cristales del ala norte van tintados en negro. Los ventanales del estudio no llevan cristal ni marco; tampoco el ventanal sur, que conserva su celosía de cortén. Los dos únicos vidrios del ala de estudios son las hojas de la entrada, con los pernos del modelo arriba y abajo de cada una.
+- Los cristales del ala norte van tintados en negro. Los ventanales del estudio no llevan cristal ni marco; tampoco el ventanal sur, que conserva su celosía de cortén. Los dos únicos vidrios del ala de estudios son las hojas de la entrada, con los pernos del modelo arriba y abajo de cada una, llevados al eje de giro (en el .blend siguen en el centro de la hoja).
 - La corredera entre los dos estudios y la cortina de la zona húmeda están corridas (cerradas).
 - **Arreglo del estudio** (`herramientas/arreglo_estudio.py`, solo en la web). El estudio viene del modelo tal como está en Blender: los cuadros colgados, el rollo de lino al pie de las bobinas y el suelo sin telas ni lienzos. La web cambia tres cosas que el modelo no recoge: la butaca no viaja, ni su bandeja ni el portátil, y en su sitio queda un taburete (uno de los de la cocina del modelo); de las cuatro mesas de ruedas quedan dos, en fila detrás de la cortina de la zona húmeda con lo que llevan encima; y esa cortina va corrida.
 - Qué viaja y qué no lo deciden las reglas de `herramientas/que_viaja.py`, las mismas para hornear la luz y para preparar la descarga.
@@ -25,7 +27,7 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 
 - Si el navegador no puede abrir el estudio (sin WebGL 2 o sin descompresión), la portada lo dice, no descarga nada y ofrece la web clásica. Si falla una descarga o el motor no arranca, lo dice y ofrece recargar. Lo decide un script corto en `index.html`, antes del motor.
 - Tras la portada, que es opaca, no se dibuja: solo unos fotogramas al terminar la carga, para que entrar no dé tirón.
-- Al entrar sale una vez cómo moverse (teclado o mando táctil, según el aparato). «Pulsa E para sentarte» solo sale donde E sienta de verdad.
+- Al entrar sale una vez cómo moverse (teclado o mando táctil, según el aparato); como se entra sentado, dice cómo levantarse. «Pulsa E para sentarte» solo sale donde E sienta de verdad.
 - Si el aparato pierde la imagen (móvil al volver de segundo plano), se avisa y la página se recarga sola.
 - La ayuda cuenta el teclado o el mando táctil según con qué se maneje. Sin pantalla completa en el navegador (iPhone), su botón no sale.
 - El estado de la carga lo oye un lector de pantalla; la barra dice su avance.
@@ -49,22 +51,27 @@ Versión experimental de sergiofores.es en three.js. Rama local; no se publica.
 
 ## Luz
 
-Un solo sol, del sur, a 48° sobre el horizonte (`herramientas/sol.json`). 48° es la altura del sol que trae el cielo HDR, mediodía de equinoccio: sol y cielo coinciden y el patio queda soleado salvo los 3 m pegados al estudio. Por el ventanal sur del estudio, a través de su celosía, entra sol directo (`herramientas/medir_sol.py`: 1,7 m² entre suelo y pared a 48°); el resto de la sala sigue con la luz de norte del ventanal al patio. La luz rebotada está horneada con ese sol, con el estudio ya arreglado y solo con lo que viaja (`herramientas/hornear_luz.sh`, unos 4 min); el sol directo y su sombra van en vivo. Dentro del estudio la exposición se abre (zona propia). No hay cambio de hora.
+Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
+
+- **Dos soles**, a 48° sobre el horizonte, iguales en fuerza y color. El del sur es el del cielo HDR, mediodía de equinoccio: deja soleado el patio salvo los 3 m pegados al estudio y entra por el ventanal sur a través de su celosía (`herramientas/medir_sol.py`: 1,7 m² entre suelo y pared). El del norte (`norte`) se suma desde el 12/12/2026 (Sergio: «Debe haber sol del norte para iluminar correctamente la cara norte del estudio en el patio»; el día 11 había pedido la luz desde el sur, y eligió sumar los dos): da de lleno en la fachada del estudio al patio y entra por sus huecos hasta unos 2,2 m. No es un sol real: aquí el sol no pasa por el norte, y el cielo de la foto sigue con el suyo al sur.
+- **Sombras en vivo:** la del sur en dos capas (una sigue a Sergio, la otra cubre la casa); la del norte, fija, de 2.048 px sobre toda la casa.
+- **Luz rebotada:** horneada con los dos soles, con el estudio ya arreglado y solo con lo que viaja (`herramientas/hornear_luz.sh`, unos 5 min).
+- **Interior del estudio** (`interior_estudio`): su luz ambiental va multiplicada por 4 (Sergio, 12/12/2026: «sube la luz ambiental dentro del estudio, se ve muy oscuro ahí»). `herramientas/luz_ambiente.py` sube la luz horneada de paredes, suelo y techo dentro de la caja del estudio, punto a punto, y la deja igual fuera; pasada la cara interior de un muro baja a 1 en 25 cm, para que el umbral y las jambas no enseñen un corte. Cuadros y muebles, que no llevan luz horneada, suben con el mismo factor en la web (`ambientBoost` en `game.js`). El sol directo no cambia, así que sus manchas se marcan menos. La exposición se sigue abriendo dentro como antes (zona propia, calculada con la luz sin subir). Para cambiar el factor: `ambiente` en `sol.json`, hornear y actualizar.
 
 ## De dónde sale
 
 - **Modelo:** el .blend vigente de Almadrava (`casa-almadrava-propuesta-qart.blend`), a través del tour de la casa (`/Users/a01234/CLAUDE-ESPACIO/almadrava-juego`), del que solo se lee.
 - **Recorte:** `herramientas/recortar_zonas.py` parte del modelo del tour ya arreglado y con su luz (`.trabajo/casa_luz.glb`, que deja `hornear_luz.sh` y no se guarda en git), se queda con lo de arriba, quita las notas internas del modelo y da a cada pieza sus propios datos. Después lo comprime el compresor del tour. De 2,9 millones de triángulos a 162.100.
-- **Metadatos:** `herramientas/meta_web.py`: lugares, sol (de `sol.json`), luz horneada, confinamiento, salto, módulos del estudio y versión de los datos (va también en las direcciones de `index.html`).
+- **Metadatos:** `herramientas/meta_web.py`: lugares, inicio sentado, soles e interior del estudio (de `sol.json`), luz horneada, confinamiento, salto, módulos del estudio y versión de los datos (va también en las direcciones de `index.html`).
 - **Cuadros:** viajan a 768 px en el modelo; `herramientas/cuadros.py` los saca a 1.536 px y `estudio3d/cuadros.js` los cambia ya dentro, sin alargar la carga.
 - **Motor:** copia del visor del tour en `estudio3d/`. Lo propio de la web va en módulos aparte, que `game.js` carga según `meta.modulosEstudio`:
   - `vidrio.js`: vidrio por reflejo (Fresnel), tintado negro del ala norte y vidrio como pared.
-  - `entrada-galeria.js`: las dos hojas pivotantes de la entrada (toma el vidrio de las hojas del modelo, que oculta, y las hace sin marco).
+  - `entrada-galeria.js`: las dos hojas de la entrada (toma el vidrio de las hojas del modelo, que oculta, las hace sin marco, pone su eje junto al machón y lleva ahí los pernos).
   - `corredera-estudios.js`: corredera corrida.
   - `agua-pisable.js`: el agua de la piscina, como suelo.
   - `suelo-estudio.js`: suelo pulido con el reflejo de la sala proyectado sobre su caja.
   - `cuadros.js`: cuadros a más resolución.
-- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, un solo sol, menú único, solo primera persona, una sola velocidad, giro de la vista con las flechas, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
+- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, sol del sur en dos capas de sombra y sol del norte con sombra fija, luz subida del interior del estudio para lo que toma su luz de las sondas, inicio sentado en el sillón colgante, menú único, solo primera persona, una sola velocidad, giro de la vista con las flechas, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
 
 ## Actualizar tras cambiar el modelo
 
@@ -88,5 +95,7 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 - Por los cristales claros del patio (dormitorios, estudio de Noelia) se ven las estancias vacías.
 - Desde lo alto de un salto se ve la mitad baja de la foto del paisaje donde estaban el terreno, la calle y los vecinos, que no viajan. A pie no se nota. Devolver el terreno pegado a la casa (unos 0,7 MB) o bajar el salto en la cubierta lo decide Sergio.
 - La página no enlaza a nada (ni a `clasica.html`, salvo cuando el estudio no puede abrirse) y lleva `noindex`. Qué página es la portada del dominio y qué enlaces lleva se decide antes de publicar.
-- Móvil, memoria gráfica: se estudia al final, por decisión de Sergio (11/12/2026). Calculado, sin medir en teléfono (`herramientas/texturas_inventario.py`): texturas del modelo 254 MB, que suben a 377 MB al llegar los 13 cuadros finos (1.536 px, 12,6 MB cada uno); luz horneada 45 MB; paisaje 11 MB; Sergio 11 MB; sombras unos 105 MB (3.072 y 4.096 px). Cerca de 550 MB en total. Opciones a decidir: texturas a KTX2 (254 → 64 MB; pide descargar el codificador de Khronos, 6,8 MB), cuadros finos solo en escritorio (−123 MB) o también en KTX2, sombras a 2.048 px en móvil (−70 MB).
-- La primera vista (zona chill) no enseña la entrada de la galería, que queda detrás de las plantas.
+- Móvil, memoria gráfica: se estudia al final, por decisión de Sergio (11/12/2026). Calculado, sin medir en teléfono (`herramientas/texturas_inventario.py`): texturas del modelo 254 MB, que suben a 377 MB al llegar los 13 cuadros finos (1.536 px, 12,6 MB cada uno); luz horneada 45 MB; paisaje 11 MB; Sergio 11 MB; sombras unos 120 MB (3.072, 4.096 y, desde el 12/12, 2.048 px del sol del norte). Cerca de 570 MB en total. Opciones a decidir: texturas a KTX2 (254 → 64 MB; pide descargar el codificador de Khronos, 6,8 MB), cuadros finos solo en escritorio (−123 MB) o también en KTX2, sombras a 2.048 px en móvil (−70 MB).
+- Desde el sillón del inicio la entrada de la galería queda a la derecha, medio tapada por las plantas del parterre.
+- Sol del norte: sin medir lo que cuesta por fotograma (un mapa de sombra más y una tercera sombra por píxel), ni en escritorio ni en móvil.
+- En el .blend las hojas de la entrada y sus cuatro pernos siguen con el eje en el centro de cada hoja: falta llevarlos a los extremos.
