@@ -18,4 +18,4 @@
 /* Pantalla de entrada limpia: solo el título y el botón (Sergio, 05/12). */
 body:not(.tour-active) .topbar{display:none}
 
-#touchCar{display:none}@media(pointer:coarse){#touchCar{display:block;position:fixed;right:36px;bottom:355px;width:78px;height:78px;border:1px solid #d5e6bf99;border-radius:50%;background:#102f35d9;color:#e2edca;font-size:12px}.tour-active #touchCar{bottom:178px;right:26px;width:62px;height:62px;opacity:.8}}
+@media(pointer:coarse){.tour-active }

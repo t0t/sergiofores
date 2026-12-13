@@ -3,9 +3,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createRealEnvironment } from './real-environment.js';
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { createLocomotion, resetLocomotion, advanceLocomotion, observeLocomotion, stepSimulation, MAX_FRAME_TIME, WALK_SPEED, RUN_SPEED, angleDelta } from './locomotion.js';
-import { createCar, CAR } from './vehicle.js';
-import { findEntranceClimbTarget, createClimbMotion, advanceClimbMotion } from './climbing.js';
-import { createEnvironment } from './environment.js';
 import { MeshoptDecoder } from './vendor/meshoptimizer/meshopt_decoder.module.js';
 import { createPostprocess } from './postproceso.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -80,7 +77,7 @@ let sunNorte=null;   // segundo sol de la web (configureNorthSun)
 const floor=new THREE.Mesh(new THREE.CircleGeometry(180,96),new THREE.MeshStandardMaterial({color:'#a6ab8e',roughness:1}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-4.5;floor.receiveShadow=true;scene.add(floor);
 
-let ready=false,playing=false,firstPerson=false,openHouse=false,avatar,mixer,idleAction,walkAction,runAction,airAction,climbAction,mantleAction,torso;
+let ready=false,playing=false,firstPerson=false,openHouse=false,avatar,mixer,idleAction,walkAction,runAction,airAction,torso;
 // Rest behaviour: standing still, Sergio looks around and later sits on the floor.
 // Moving or jumping stands him up first; the camera stays free to look around meanwhile.
 let lookAction,sitDownAction,sitAction,lookBlend=0,sitBlend=0;
@@ -92,20 +89,18 @@ let seatInfo={seatHeightM:.45,startForwardM:.45,backM:.2};
 let loungeDownActions={},loungeLieAction=null,seatClips=null,loungeInfo={seatHeightM:.33,sideM:.58,hingeBehindM:.34,backDeg:35};
 const seatMeshes=[],SEAT_NAME=/sofa|silla|sillon|sillón|butaca|banco|taburete|chair|stool|bench|puff|tumbona/,seatRay=new THREE.Raycaster();seatRay.firstHitOnly=true;
 let yaw=Math.PI*.5,pitch=0,vy=0,grounded=false,elapsed=0,accumulator=0,gaitPhase=0,lastGaitDistance=0,cameraDistance=3.15;
-let climbMotion=null,climbView=null,climbBlend=0,jumpArmed=0,climbCooldown=0;
 const EYE_HEIGHT=1.64;
 const motion=createLocomotion();
 const leanRotation=new THREE.Quaternion(),leanBasis=new THREE.Quaternion(),leanInverse=new THREE.Quaternion(),avatarWorldRotation=new THREE.Quaternion();
 const previousTorsoLean=new THREE.Quaternion();let torsoLeanApplied=false;
 const player=new THREE.Vector3(11,0,1.3),camTarget=new THREE.Vector3();
 const windowLeaves=[],movables=[],mirrors=[];
-const keys={},viewFaders=[],colliders=[],groundColliders=[],cameraColliders=[],climbWalls=[],climbTops=[],roofs=[],doors=[],water=[],mapMeshes=[];
+const keys={},viewFaders=[],colliders=[],groundColliders=[],cameraColliders=[],roofs=[],doors=[],water=[],mapMeshes=[];
 let POIS=[],meta={},mapSegments=[],visited=new Set(),lastPlace='';
 const ray=new THREE.Raycaster(),groundRay=new THREE.Raycaster();ray.firstHitOnly=true;groundRay.firstHitOnly=false;
 const downward=new THREE.Vector3(0,-1,0),radius=.28,stepHeight=.29,SHIN_RADIUS=.16;   // radius: half the shoulder width (Sergio, 05/12: he sank into the walls at .23)
 let drag=null,touchMove={x:0,y:0},toastTimeout,frame=0,lastHUD=0,lastFrame=performance.now();
 let lastSafeGround=null,unsupportedTime=0;
-let car=null,driving=false,carNear=false,carShadowAt=null,carReverseView=false;   // the garage Tesla (vehicle.js)
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const b2t=p=>V(p[0],p[2],-p[1]);
 
@@ -124,7 +119,7 @@ function nearObjects(list,origin,far){
   return origin.distanceTo(broad.at)+far<=BROAD_R?broad.lists.get(list):list;
 }
 function setupBroadphase(){
-  broad.dynamic=new Set([...doors.map(d=>d.mesh),...windowLeaves.map(l=>l.mesh),...movables.flatMap(u=>u.meshes),...(car?car.own:[])]);
+  broad.dynamic=new Set([...doors.map(d=>d.mesh),...windowLeaves.map(l=>l.mesh),...movables.flatMap(u=>u.meshes)]);
   broad.at.set(1e9,0,0);
 }
 // Then each ray keeps only what its own segment's box touches (a cached world box per static piece).
@@ -197,7 +192,7 @@ function addWind(m,materials){
   }
 }
 function mergeScatteredPlants(){
-  const busy=new Set([...colliders,...cameraColliders,...groundColliders,...climbTops,...viewFaders,...roofs,...water,...mapMeshes,...broad.dynamic]);
+  const busy=new Set([...colliders,...cameraColliders,...groundColliders,...viewFaders,...roofs,...water,...mapMeshes,...broad.dynamic]);
   const groups=new Map();
   scene.traverse(m=>{
     if(!m.isMesh||!/^GN_Instance/.test(m.name)||busy.has(m)||!m.visible||Array.isArray(m.material)||m.isSkinnedMesh||m.morphTargetInfluences)return;
@@ -225,7 +220,7 @@ function mergeScatteredPlants(){
 // size. With them, 4.300 meshes cast shadows and each frame drew 5.000–10.000 calls.
 const smallPieces=[];let smallTimer=0;
 function setupSmallPieces(){
-  const keep=new Set();avatar?.traverse(o=>keep.add(o));if(car)for(const m of car.own)keep.add(m);for(const m of roofs)keep.add(m);for(const d of doors)keep.add(d.mesh);for(const M of mirrors)keep.add(M.mesh);
+  const keep=new Set();avatar?.traverse(o=>keep.add(o));for(const m of roofs)keep.add(m);for(const d of doors)keep.add(d.mesh);for(const M of mirrors)keep.add(M.mesh);
   const sphere=new THREE.Sphere(),scale=V();
   scene.traverse(m=>{
     if(!m.isMesh||keep.has(m)||!m.visible||m.isSkinnedMesh||!m.geometry)return;
@@ -248,8 +243,8 @@ const STATIC_CELL=12,hiddenStandIns=new Map();let staticDraw=null;
 function hiddenStandIn(side){let h=hiddenStandIns.get(side);if(!h){h=new THREE.MeshBasicMaterial({visible:false,side});h.name='game_dibujo_fundido';hiddenStandIns.set(side,h);}return h;}
 function floatCopy(at){const n=at.count,s=at.itemSize,a=new Float32Array(n*s);for(let i=0;i<n;i++)for(let c=0;c<s;c++)a[i*s+c]=at.getComponent(i,c);return new THREE.BufferAttribute(a,s);}
 function mergeStaticForDraw(root){
-  const t0=performance.now(),keep=new Set([...roofs,...doors.map(d=>d.mesh),...water,...viewFaders,...mirrors.map(M=>M.mesh),...louvres.map(L=>L.mesh),...windowLeaves.map(l=>l.mesh),...movables.flatMap(u=>u.meshes),...broad.dynamic]);
-  avatar?.traverse(o=>keep.add(o));if(car)for(const m of car.own)keep.add(m);
+  const t0=performance.now(),keep=new Set([...roofs,...doors.map(d=>d.mesh),...water,...viewFaders,...mirrors.map(M=>M.mesh),...windowLeaves.map(l=>l.mesh),...movables.flatMap(u=>u.meshes),...broad.dynamic]);
+  avatar?.traverse(o=>keep.add(o));
   const small=new Map(smallPieces.map(p=>[p.mesh,p])),groups=new Map(),box=new THREE.Box3(),centre=V();
   root.updateMatrixWorld(true);
   root.traverse(m=>{
@@ -325,7 +320,6 @@ function floorAt(p,reach=12){
 function recoverSafeGround(){
   if(!lastSafeGround){spawn(POIS[0],true);return;}
   player.copy(lastSafeGround);vy=0;grounded=true;unsupportedTime=0;
-  climbMotion=climbView=null;climbBlend=0;jumpArmed=0;climbCooldown=.6;
   resetLocomotion(motion,yaw);gaitPhase=0;lastGaitDistance=0;accumulator=0;
   if(avatar)avatar.position.copy(player);
   updateCamera(.1,true);toast('De vuelta a suelo firme');
@@ -339,12 +333,11 @@ function spawn(poi,silent=false){
     const ground=floorAt(p,1.4);if(ground===null||Math.abs(ground-target.y)>.8)continue;p.y=ground+.015;
     if(canStand(p)){chosen=p;break;}
   }if(chosen)break;}
-  driving=false;player.copy(chosen??target);vy=0;grounded=true;unsupportedTime=0;rest.state="stand";rest.timer=0;rest.looks=0;seat=null;
+  player.copy(chosen??target);vy=0;grounded=true;unsupportedTime=0;rest.state="stand";rest.timer=0;rest.looks=0;seat=null;
   if(chosen)lastSafeGround=chosen.clone();
   yaw=poi.yaw??Math.PI*.5;pitch=0;
   if(poi.look){const d=b2t(poi.look).sub(player);yaw=Math.atan2(-d.x,-d.z);}
   resetLocomotion(motion,yaw);gaitPhase=0;lastGaitDistance=0;accumulator=0;
-  climbMotion=climbView=null;climbBlend=0;jumpArmed=0;climbCooldown=0;
   if(avatar){avatar.position.copy(player);avatar.rotation.y=yaw;}
   updateCamera(.1,true);if(!silent)toast(poi.name);
 }
@@ -543,66 +536,6 @@ function doorRoomContains(position,room,margin=.12){
   }
   return inside;
 }
-// Sectional doors (the garage): the leaf runs along its guide (house-meta sectionalDoors, Blender local frame of
-// the leaf: x inward, y up). Closed until Sergio comes near; then it climbs and folds under the ceiling.
-function makeSectionalDoor(d,spec){
-  const geo=d.mesh.geometry,ud=d.mesh.userData,T0=+(ud.recorrido_actual??spec.travelNow??0),open=+(ud.recorrido_abierta??spec.travelOpen??2.5);
-  const G=spec.guide.map(([x,y])=>new THREE.Vector2(x,y)),cum=[0];for(let i=1;i<G.length;i++)cum[i]=cum[i-1]+G[i].distanceTo(G[i-1]);
-  const frame=(s,p,n)=>{let i=1;while(i<G.length-1&&cum[i]<s)i++;const a=G[i-1],b=G[i],len=cum[i]-cum[i-1]||1,t=(s-cum[i-1])/len;
-    p.set(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);n.set(-(b.y-a.y)/len,(b.x-a.x)/len);return Math.atan2(b.y-a.y,b.x-a.x);};
-  // glTF local (x, lateral, -up) <-> leaf local in Blender (x, up, lateral).
-  const pos=geo.attributes.position,nor=geo.attributes.normal,count=pos.count;
-  const S=new Float32Array(count),N=new Float32Array(count),Z=new Float32Array(count),A=new Float32Array(count),NX=new Float32Array(count),NY=new Float32Array(count),NZ=new Float32Array(count);
-  const p=new THREE.Vector2(),n=new THREE.Vector2(),v=new THREE.Vector2();
-  for(let k=0;k<count;k++){
-    v.set(pos.getX(k),-pos.getZ(k));let best=Infinity;
-    for(let i=1;i<G.length;i++){const a=G[i-1],b=G[i],len=cum[i]-cum[i-1]||1,t=THREE.MathUtils.clamp(((v.x-a.x)*(b.x-a.x)+(v.y-a.y)*(b.y-a.y))/(len*len),0,1);
-      const cx=a.x+(b.x-a.x)*t,cy=a.y+(b.y-a.y)*t,dd=(v.x-cx)**2+(v.y-cy)**2;if(dd<best){best=dd;S[k]=cum[i-1]+t*len;}}
-    A[k]=frame(S[k],p,n);N[k]=(v.x-p.x)*n.x+(v.y-p.y)*n.y;S[k]-=T0;Z[k]=pos.getY(k);
-    if(nor){NX[k]=nor.getX(k);NY[k]=-nor.getZ(k);NZ[k]=nor.getY(k);}
-  }
-  const P=new THREE.Float32BufferAttribute(new Float32Array(count*3),3),Q=nor?new THREE.Float32BufferAttribute(new Float32Array(count*3),3):null;
-  geo.setAttribute('position',P);if(Q)geo.setAttribute('normal',Q);
-  const pose=travel=>{
-    for(let k=0;k<count;k++){
-      const ang=frame(S[k]+travel,p,n),x=p.x+n.x*N[k],y=p.y+n.y*N[k];P.setXYZ(k,x,Z[k],-y);
-      if(Q){const r=ang-A[k],c=Math.cos(r),s=Math.sin(r),nx=NX[k]*c-NY[k]*s,ny=NX[k]*s+NY[k]*c;Q.setXYZ(k,nx,NZ[k],-ny);}
-    }
-    P.needsUpdate=true;if(Q)Q.needsUpdate=true;geo.computeBoundingBox();geo.computeBoundingSphere();
-  };
-  d.sectional={pose,travel:0,open,near:spec.near??3.6,speed:spec.speed??1,settled:false};
-  pose(0);geo.boundsTree?.refit();
-  d.bounds.setFromObject(d.mesh);d.bounds.getCenter(d.center);d.material.opacity=d.opacity;
-}
-function updateSectionalDoor(d,dt){
-  const s=d.sectional,near=player.distanceTo(d.center)<s.near,target=near?s.open:0;
-  if(s.travel!==target){
-    s.travel=target>s.travel?Math.min(target,s.travel+s.speed*dt):Math.max(target,s.travel-s.speed*dt);
-    s.pose(s.travel);s.settled=false;
-  }else if(!s.settled){d.mesh.geometry.boundsTree?.refit();s.settled=true;}
-  d.mesh.userData.doorOpen=s.travel>s.open-.35;   // passable once the leaf clears head height
-}
-// Sliding leaf (corredera_corten_patio): runs along its guide when Sergio comes near and slides back once he
-// has gone. Spec in meta.slidingDoors: axis in the parent's space, travel in metres, near, speed.
-function makeSlidingDoor(d,spec){
-  let axis=V(...(spec.axis??[1,0,0])).normalize();
-  // worldAxisBlender: the run in Blender world coordinates, carried into the leaf's parent (any rotation or scale).
-  if(spec.worldAxisBlender&&d.mesh.parent){d.mesh.parent.updateMatrixWorld(true);const inv=d.mesh.parent.matrixWorld.clone().invert(),o=d.mesh.getWorldPosition(V());
-    axis=o.clone().add(b2t(spec.worldAxisBlender)).applyMatrix4(inv).sub(o.clone().applyMatrix4(inv));}
-  d.sliding={axis,open:spec.travel??2,near:spec.near??2.4,speed:spec.speed??1,travel:0,home:d.mesh.position.clone()};
-  d.material.opacity=d.opacity;d.material.transparent=d.opacity<1;d.material.depthWrite=d.opacity>=1||d.material.depthWrite;   // glass keeps its own depth write
-}
-function updateSlidingDoor(d,dt){
-  const s=d.sliding,target=Math.hypot(player.x-d.center.x,player.z-d.center.z)<s.near+(driving?4:0)?s.open:0;   // plan distance: the leaf's centre is at head height; the car calls it from further
-  if(s.travel!==target){
-    s.travel=target>s.travel?Math.min(target,s.travel+s.speed*dt):Math.max(target,s.travel-s.speed*dt);
-    d.mesh.position.copy(s.home).addScaledVector(s.axis,s.travel);d.mesh.updateMatrix();d.mesh.updateMatrixWorld(true);
-  }
-  // Passable while it runs, once a body-wide gap is open; fully open, the leaf is solid again where it is parked
-  // (the car drove through the gate's parked leaf, 10/12). The car only fits once it is fully open, so it never
-  // needs the leaf ignored.
-  d.mesh.userData.doorOpen=!driving&&s.travel>Math.min(1,s.open*.5)&&s.travel<s.open-.02;
-}
 // Hinged leaf (puerta_entrada, acceso_puerta_peatonal): closed in the .blend, it swings open about its hinge when
 // Sergio comes near and closes behind him (Sergio, 05/12). Spec in meta.swingDoors: hinge in Blender coordinates,
 // angle in degrees (sign = direction, as Blender's rotation about Z), near, speed in turns of the full angle per second.
@@ -623,9 +556,7 @@ function updateSwingDoor(d,dt){
 }
 const doorBody=new THREE.Vector3();
 function updateDoors(dt){for(const d of doors){
-  if(d.sectional){updateSectionalDoor(d,dt);continue;}
   if(d.swing){updateSwingDoor(d,dt);continue;}
-  if(d.sliding){updateSlidingDoor(d,dt);continue;}
   // Also by the nearest point of the leaf: the corten door at the foot of the basement stair is 4,4 m tall and its
   // centre, 3,8 m above the basement floor, never came within reach (Sergio, 10/12: «no puedo entrar al sótano»).
   const near=player.distanceTo(d.center)<2.1||d.bounds.distanceToPoint(doorBody.set(player.x,player.y+1,player.z))<.9;
@@ -636,39 +567,6 @@ function updateDoors(dt){for(const d of doors){
   d.material.opacity=THREE.MathUtils.damp(d.material.opacity,opacity,9,dt);
   d.material.transparent=true;d.material.depthWrite=!clearView;
 }}
-function climbRaycast(origin,direction,far,kind){return hitsAt(origin,direction,far,kind==='walls'?climbWalls:kind==='tops'?climbTops:colliders);}
-// Authored climbs: the entrance wall and every ladder listed in the metadata.
-function findAuthoredClimb(){
-  for(const entrance of [meta.entranceClimb,...(meta.ladderClimbs??[])].filter(Boolean)){
-    const target=findEntranceClimbTarget({position:player,raycast:climbRaycast,canStand,entrance});
-    if(target)return target;
-  }
-  return null;
-}
-function tryClimb(explicit=false){
-  if((!explicit&&(grounded||jumpArmed<=0))||climbCooldown>0||climbMotion)return false;
-  const target=findAuthoredClimb();
-  if(!target)return false;
-  climbMotion=createClimbMotion(target);climbView=advanceClimbMotion(climbMotion,0);
-  resetLocomotion(motion,Math.atan2(target.normal.x,target.normal.z));
-  // On a ladder the camera turns to watch Sergio from behind, facing the wall.
-  if(target.interaction==='ladder'){yaw=Math.atan2(target.normal.x,target.normal.z);pitch=0;}
-  vy=0;grounded=false;jumpArmed=0;keys.Space=false;keys.jumpRequested=false;
-  toast(target.interaction==='ladder'?'Subiendo por la escalera · X para soltarte':'Subiendo al techo · X para soltarte');return true;
-}
-function updateClimb(dt){
-  climbView=advanceClimbMotion(climbMotion,dt);player.copy(climbView.position);vy=0;grounded=false;
-  if(climbView.done){
-    climbMotion=null;grounded=true;climbCooldown=.6;resetLocomotion(motion);gaitPhase=0;lastGaitDistance=0;
-    toast('Arriba · puedes seguir caminando');
-  }
-}
-function releaseClimb(){
-  if(!climbMotion)return;
-  const normal=climbMotion.target?.normal;
-  if(normal)player.addScaledVector(normal,.12);
-  climbMotion=null;jumpArmed=0;climbCooldown=.7;vy=-.5;grounded=false;toast('Te has soltado');
-}
 function seatBoxes(){return seatBoxCache??=seatMeshes.map(mesh=>({mesh,box:new THREE.Box3().setFromObject(mesh)}));}
 const seatProbe={x:1e9,z:1e9,y:1e9,ok:false};
 function seatHere(){
@@ -822,7 +720,7 @@ function updateHangingSeats(dt){
 }
 function toggleSeat(){
   if(seat&&(rest.state==='chairDown'||rest.state==='chair')){standFromSeat();return;}
-  if(seat||climbMotion||!grounded||!chairDownAction||!['stand','look'].includes(rest.state))return;
+  if(seat||!grounded||!chairDownAction||!['stand','look'].includes(rest.state))return;
   const found=findHangingSeat()??findLounger()??findSeat();if(!found){toast('Aquí no hay dónde sentarse');return;}
   found.clips??={down:chairDownAction,sit:chairSitAction,up:REST.chairUp};
   seat=found;seatClips=found.clips;rest.state='chairDown';rest.t=0;rest.timer=0;seatNear=false;
@@ -867,7 +765,7 @@ function updateRest(dt,input){
   if(rest.state==='standUp'){rest.t+=dt;if(rest.t>=REST.standUp){rest.state='stand';rest.timer=0;rest.looks=0;}return true;}
   if(rest.state==='sitDown'){rest.t+=dt;if(rest.t>=sitTime){rest.state='sit';rest.t=0;}return false;}
   if(rest.state==='sit'){rest.t+=dt;return false;}
-  const still=grounded&&!input&&!climbMotion&&!firstPerson&&motion.movingBlend<.03&&motion.airBlend<.03;
+  const still=grounded&&!input&&!firstPerson&&motion.movingBlend<.03&&motion.airBlend<.03;
   if(!still){rest.timer=0;rest.looks=0;if(rest.state==='look')rest.state='stand';return false;}
   rest.timer+=dt;
   if(rest.state==='look'){rest.t+=dt;if(rest.t>=lookAction.getClip().duration)rest.state='stand';}
@@ -875,47 +773,8 @@ function updateRest(dt,input){
   else if(rest.timer>=REST.lookAfter+rest.looks*REST.lookAgain){rest.state='look';rest.t=0;rest.looks++;}
   return false;
 }
-// The garage Tesla: E (or Conducir) gets in beside it, E again gets out once it has stopped.
-function setupCar(root){
-  const meshes=[];root.traverse(m=>{if(m.isMesh&&/coche_tesla/.test(meshName(m))&&!/pivote|cargador|conector|cable/.test(meshName(m)))meshes.push(m);});
-  if(!meshes.length)return;   // la web no lleva coche
-  car=createCar({THREE,scene,meshes,lists:[colliders,cameraColliders,groundColliders,climbTops,viewFaders],groundColliders,hitsAt});
-}
-function carCanEnter(){return !driving&&!!car&&!seat&&!climbMotion&&grounded&&car.distanceTo(player)<CAR.enterReach&&Math.abs(player.y-car.state.base)<1.3;}
-function carAction(){
-  if(driving){exitCar();return true;}
-  if(!carCanEnter())return false;
-  driving=true;carReverseView=false;rest.state='stand';rest.timer=0;resetLocomotion(motion,yaw);touchMove.x=touchMove.y=0;
-  yaw=car.state.heading;pitch=-.12;carShadowAt=player.clone();
-  toast(matchMedia('(pointer:coarse)').matches?'Al volante · el mando acelera, frena y gira':'Al volante · W/S acelera y frena, A/D gira, Espacio freno de mano, E para bajar');
-  return true;
-}
-function exitCar(){
-  if(Math.abs(car.state.v)>1){toast('Para el coche antes de bajar');return;}
-  for(const p of car.exits()){
-    const g=floorAt(V(p.x,p.y+.6,p.z),3);if(g===null)continue;
-    const spot=V(p.x,g+.015,p.z);if(!canStand(spot))continue;
-    driving=false;car.state.v=0;player.copy(spot);vy=0;grounded=true;unsupportedTime=0;lastSafeGround=spot.clone();
-    yaw=car.state.heading;pitch=0;resetLocomotion(motion,yaw);gaitPhase=0;lastGaitDistance=0;accumulator=0;
-    if(avatar){avatar.position.copy(player);avatar.rotation.y=yaw;}
-    sunFar.shadow.needsUpdate=true;updateCamera(.1,true);return;
-  }
-  toast('Aquí no hay sitio para bajar');
-}
-function driveCar(dt){
-  keys.jumpRequested=false;
-  const throttle=THREE.MathUtils.clamp((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+touchMove.y,-1,1);
-  const steer=THREE.MathUtils.clamp((keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)-touchMove.x,-1,1);
-  car.update(dt,{throttle,steer,handbrake:!!keys.Space});
-  player.set(car.state.pos.x,car.state.base,car.state.pos.z);
-  // The far shadow layer is painted once: repaint it as the car leaves its last painted spot.
-  if(carShadowAt&&carShadowAt.distanceTo(player)>12){sunFar.shadow.needsUpdate=true;carShadowAt.copy(player);}
-}
 function updatePlayer(dt){
   if(!playing||!ready||!$('help').classList.contains('hidden'))return;
-  if(driving){updateDoors(dt);updateWindowLeaves(dt);driveCar(dt);return;}
-  if(climbMotion){keys.Space=false;keys.jumpRequested=false;updateClimb(dt);return;}
-  jumpArmed=Math.max(0,jumpArmed-dt);climbCooldown=Math.max(0,climbCooldown-dt);
   updateDoors(dt);updateWindowLeaves(dt);
   let wantsJump=keys.jumpRequested||keys.Space;keys.jumpRequested=false;
   const lateralConFlechas=!meta.flechasGiran;   // en la web las flechas izquierda y derecha giran la vista (turnWithArrows)
@@ -924,7 +783,6 @@ function updatePlayer(dt){
   if(restBlock){wantsJump=false;keys.Space=false;}
   // The entrance is an authored action: Space starts it from the ground,
   // before a held movement key or the ordinary jump changes the position.
-  if(wantsJump&&tryClimb(true))return;
   let ix=(keys.KeyD||lateralConFlechas&&keys.ArrowRight?1:0)-(keys.KeyA||lateralConFlechas&&keys.ArrowLeft?1:0)+touchMove.x;
   let iz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+touchMove.y;
   if(restBlock){ix=0;iz=0;}
@@ -941,8 +799,7 @@ function updatePlayer(dt){
       if(headRay.intersectObjects(colliders,false).some(h=>!h.object.userData.doorOpen&&!h.object.userData.movable))vy=0;}
     player.y+=vy*dt;grounded=false;if(gy!==null&&player.y<gy){player.y=gy+.008;vy=0;grounded=true;}}
   if(confine(old))return;
-  if(wantsJump&&grounded){vy=meta.jumpSpeed??4.6;player.y+=.04;grounded=false;keys.Space=false;jumpArmed=.8;}
-  if(tryClimb())return;
+  if(wantsJump&&grounded){vy=meta.jumpSpeed??4.6;player.y+=.04;grounded=false;keys.Space=false;}
   unsupportedTime=gy===null?unsupportedTime+dt:0;
   if(!Number.isFinite(player.x+player.y+player.z)||Math.abs(player.x)>170||Math.abs(player.z)>170||
     (unsupportedTime>.75&&(!lastSafeGround||player.y<lastSafeGround.y-.65))){recoverSafeGround();return;}
@@ -951,7 +808,7 @@ function updatePlayer(dt){
 }
 function updateAvatar(dt){
   if(avatar){
-    avatar.position.copy(player);avatar.visible=(!firstPerson||openHouse)&&!driving;
+    avatar.position.copy(player);avatar.visible=!firstPerson||openHouse;
     avatar.rotation.y=motion.facing;
     const distance=Math.max(0,motion.distance-lastGaitDistance);lastGaitDistance=motion.distance;
     const walkStride=WALK_SPEED*(walkAction?.getClip().duration??1),runStride=RUN_SPEED*(runAction?.getClip().duration??.72);
@@ -959,8 +816,7 @@ function updateAvatar(dt){
     const stride=THREE.MathUtils.lerp(walkStride,runStride,blend);
     gaitPhase=(gaitPhase+distance/stride)%1;
     const air=airAction?motion.airBlend:0;
-    climbBlend=THREE.MathUtils.damp(climbBlend,climbMotion?1:0,18,dt);
-    const climbing=climbAction?climbBlend:0,baseWeight=1-climbing;
+    const baseWeight=1;
     const moving=motion.movingBlend*(1-air);
     if(walkAction){walkAction.time=gaitPhase*walkAction.getClip().duration;walkAction.setEffectiveWeight(moving*(1-blend)*baseWeight);}
     if(runAction){runAction.time=gaitPhase*runAction.getClip().duration;runAction.setEffectiveWeight(moving*blend*baseWeight);}
@@ -997,10 +853,6 @@ function updateAvatar(dt){
     }
     updateHangingSeats(dt);
     if(airAction){airAction.time=THREE.MathUtils.clamp((3.5-vy)/7,0,.9999)*airAction.getClip().duration;airAction.setEffectiveWeight(air*baseWeight);}
-    const atEdge=climbView?.phase==='mantle'||climbView?.phase==='done';
-    const edgeBlend=atEdge&&mantleAction?THREE.MathUtils.smoothstep(climbView?.phaseProgress??0,0,.08):0;
-    if(climbAction){climbAction.time=((climbView?.climbDistance??0)/.65)%climbAction.getClip().duration;climbAction.setEffectiveWeight(climbing*(1-edgeBlend));}
-    if(mantleAction){mantleAction.time=THREE.MathUtils.clamp(climbView?.phaseProgress??0,0,.9999)*mantleAction.getClip().duration;mantleAction.setEffectiveWeight(climbing*edgeBlend);}
     // Both gaits share the same heel-contact phase, driven by distance travelled.
     // No motion into a wall means no pedalling of the feet.
     if(torso&&torsoLeanApplied)torso.quaternion.premultiply(leanInverse.copy(previousTorsoLean).invert()).normalize();
@@ -1014,38 +866,6 @@ function updateAvatar(dt){
       leanBasis.multiply(leanRotation).multiply(leanInverse);torso.quaternion.premultiply(leanBasis).normalize();
       previousTorsoLean.copy(leanBasis);torsoLeanApplied=true;
     }
-  }
-}
-// Patio visor louvres (meta.louvres): each slat turns on its own long axis while its key is held and stops
-// when it is released (Sergio, 05/12). The slats come from Blender as one mesh: split by connected vertices.
-const louvres=[];
-function makeLouvres(m,spec){
-  const g=m.geometry,P=g.attributes.position,N=g.attributes.normal,n=P.count;
-  const parent=[...Array(n).keys()],find=x=>{while(parent[x]!==x)x=parent[x]=parent[parent[x]];return x;},join=(a,b)=>{parent[find(a)]=find(b);};
-  const first=new Map();
-  for(let i=0;i<n;i++){const k=`${P.getX(i).toFixed(3)},${P.getY(i).toFixed(3)},${P.getZ(i).toFixed(3)}`;if(first.has(k))join(i,first.get(k));else first.set(k,i);}
-  if(g.index)for(let t=0;t<g.index.count;t+=3){join(g.index.getX(t),g.index.getX(t+1));join(g.index.getX(t+1),g.index.getX(t+2));}
-  const groups=new Map();for(let i=0;i<n;i++){const r=find(i);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(i);}
-  const slats=[...groups.values()].map(verts=>{
-    const pts=verts.map(i=>V(P.getX(i),P.getY(i),P.getZ(i))),c=pts.reduce((a,p)=>a.add(p),V()).multiplyScalar(1/pts.length);
-    const C=[[0,0,0],[0,0,0],[0,0,0]];for(const p of pts){const d=[p.x-c.x,p.y-c.y,p.z-c.z];for(let r=0;r<3;r++)for(let k=0;k<3;k++)C[r][k]+=d[r]*d[k];}
-    let axis=V(1,1,1);for(let it=0;it<40;it++)axis=V(C[0][0]*axis.x+C[0][1]*axis.y+C[0][2]*axis.z,C[1][0]*axis.x+C[1][1]*axis.y+C[1][2]*axis.z,C[2][0]*axis.x+C[2][1]*axis.y+C[2][2]*axis.z).normalize();
-    return {verts,center:c,axis,base:pts,normals:N?verts.map(i=>V(N.getX(i),N.getY(i),N.getZ(i))):null};
-  });
-  return {mesh:m,spec,slats,angle:0};
-}
-function updateLouvres(dt){
-  const q=new THREE.Quaternion(),v=V();
-  for(const L of louvres){
-    if(!keys[L.spec.key??'KeyV'])continue;
-    L.angle+=THREE.MathUtils.degToRad(L.spec.speed??60)*dt;
-    const g=L.mesh.geometry,P=g.attributes.position,N=g.attributes.normal;
-    for(const s of L.slats){
-      q.setFromAxisAngle(s.axis,L.angle);
-      s.verts.forEach((i,k)=>{v.copy(s.base[k]).sub(s.center).applyQuaternion(q).add(s.center);P.setXYZ(i,v.x,v.y,v.z);
-        if(N){v.copy(s.normals[k]).applyQuaternion(q);N.setXYZ(i,v.x,v.y,v.z);}});
-    }
-    P.needsUpdate=true;if(N)N.needsUpdate=true;g.computeBoundingSphere();g.computeBoundingBox();g.boundsTree?.refit();
   }
 }
 // Thin outdoor pieces (the corten fence, the access gates) would pull the camera up against Sergio's back.
@@ -1073,7 +893,7 @@ function fadeViewBlockers(dt){
 // llega en medio segundo a 125° por segundo. Va por fotograma, no por paso de simulación, para que no dé saltos.
 let turnRate=0,turnHeld=0,turnSign=0;const TURN_SLOW=1,TURN_FAST=2.2,TURN_RAMP=.5;
 function turnWithArrows(dt){
-  const on=meta?.flechasGiran&&playing&&ready&&!driving&&!climbMotion&&$('help').classList.contains('hidden');
+  const on=meta?.flechasGiran&&playing&&ready&&$('help').classList.contains('hidden');
   const giro=on?(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0):0;
   turnHeld=giro&&giro===turnSign?turnHeld+dt:0;turnSign=giro;
   const k=Math.min(1,turnHeld/TURN_RAMP),speed=TURN_SLOW+(TURN_FAST-TURN_SLOW)*k*k*(3-2*k);
@@ -1087,21 +907,6 @@ function updateCamera(dt,snap=false){
   let desired;
   if(!playing){const a=.5+elapsed*.025;target.set(3,0,0);desired=V(3+Math.cos(a)*25,22,Math.sin(a)*26);}
   else if(openHouse){target.copy(player).add(V(0,.5,0));desired=player.clone().add(V(10,18,14));}
-  else if(driving){
-    // Behind the car; dragging looks around and the view swings back behind it on release.
-    // Reversing, the chase camera swings round to look where the car is going (Sergio, 10/12: backing out of the
-    // garage he could not see the services box behind the car); forward again, it returns behind.
-    const s=car.state;if(s.v<-.8)carReverseView=true;else if(s.v>.3)carReverseView=false;
-    const aim=s.heading+(carReverseView?Math.PI:0);if(!drag)yaw=aim+angleDelta(aim,yaw)*Math.exp(-2.2*dt);
-    const look=V(s.pos.x,s.base+1.15,s.pos.z),dir=V(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
-    if(firstPerson){desired=car.eye();target.copy(desired).addScaledVector(dir,6);}
-    else{
-      target.copy(look).addScaledVector(V(dir.x,0,dir.z),2.4);
-      const back=V(Math.sin(yaw)*6.2,1.35-pitch*3,Math.cos(yaw)*6.2),len=back.length();back.normalize();
-      const hit=hitsAt(look,back,len,cameraColliders).find(h=>h.object.visible&&!car.own.has(h.object));
-      desired=look.clone().addScaledVector(back,hit?Math.max(1.2,hit.distance-.25):len);
-    }
-  }
   else if(firstPerson){desired=eye.clone();}
   else{
     desired=eye.clone().add(V(Math.sin(yaw)*3.15,0,Math.cos(yaw)*3.15));
@@ -1113,7 +918,7 @@ function updateCamera(dt,snap=false){
   }
   const factor=snap?1:1-Math.exp(-dt*(firstPerson?25:9));
   camera.position.lerp(desired,factor);camTarget.lerp(target,factor);camera.lookAt(camTarget);
-  if(playing&&!openHouse&&!driving){
+  if(playing&&!openHouse){
     // Web de Sergio Forés: en primera persona la cámara respira, unos milímetros arriba y abajo, como quien está de pie.
     camera.position.y=eye.y+(firstPerson&&!CALM?Math.sin(elapsed*1.4)*(meta?.breathM??.004):0);
     if(!firstPerson){
@@ -1142,21 +947,12 @@ function updateHUD(){
   $('explored').textContent=`${visited.size} / ${POIS.length} lugares`;
   const hb=meta.houseBoundsBlender,inHouse=!hb||(player.x>hb[0][0]-1&&player.x<hb[1][0]+1&&-player.z>hb[0][1]-1&&-player.z<hb[1][1]+1);
   $('level').textContent=!inHouse?'Calle y alrededores':player.y>2.3?'Cubierta':player.y<-1.5?'Sótano':'Planta principal';
-  const nearCar=carCanEnter();
-  if(nearCar&&!carNear)toast(matchMedia('(pointer:coarse)').matches?'Toca Conducir para subir al coche':'Pulsa E para subir al coche');
-  carNear=nearCar;
-  $('touchCar').classList.toggle('hidden',!(nearCar||driving));$('touchCar').textContent=driving?'Bajar':'Conducir';
-  const near=!driving&&!nearCar&&!seat&&!climbMotion&&grounded&&['stand','look'].includes(rest.state)&&!!chairDownAction&&nearbySeats(.8).length>0&&seatHere();
+  const near=!seat&&grounded&&['stand','look'].includes(rest.state)&&!!chairDownAction&&nearbySeats(.8).length>0&&seatHere();
   if(near&&!seatNear){const lie=loungerNear();toast(matchMedia('(pointer:coarse)').matches?(lie?'Toca Tumbarse para tumbarte':'Toca Sentarse para sentarte'):(lie?'Pulsa E para tumbarte':'Pulsa E para sentarte'));}
   seatNear=near;
   $('touchSit').classList.toggle('hidden',!(near||(seat&&rest.state!=='chairUp')));$('touchSit').textContent=seat?'Levantarse':near&&loungerNear()?'Tumbarse':'Sentarse';
-  const canClimbHere=!climbMotion&&climbCooldown<=0&&!!findAuthoredClimb();
-  $('touchJump').textContent=driving?'Freno':climbMotion?'Soltar':canClimbHere?'Subir':'Saltar';
-  $('touchJump').setAttribute('aria-label',climbMotion?'Soltarse del muro':canClimbHere?'Subir al techo':'Saltar');
-  if(driving)$('modeLabel').textContent=`Conduciendo · ${Math.round(Math.abs(car.state.v)*3.6)} km/h · E para bajar`;
-  else if(climbMotion)$('modeLabel').textContent=climbView?.phase==='mantle'?'Superando el borde':'Trepando · X para soltarte';
-  else{
-    $('modeLabel').textContent=canClimbHere?'Espacio · subir al techo':openHouse?'Casa abierta · puedes seguir caminando':firstPerson?'Desde los ojos de Sergio':'Siguiendo a Sergio';
+  {
+    $('modeLabel').textContent=openHouse?'Casa abierta · puedes seguir caminando':firstPerson?'Desde los ojos de Sergio':'Siguiendo a Sergio';
   }
   updateMap();
 }
@@ -1203,7 +999,7 @@ window.addEventListener('keydown',e=>{
   // first on a slow frame. resetKeys also clears this one-shot request.
   if(e.code==='Space')keys.jumpRequested=true;
   if(e.code==='KeyC')cameraMode();if(e.code==='KeyT'&&!meta.soloPrimeraPersona)setRoof(!openHouse);if(e.code==='KeyM')togglePlaces();if(e.code==='KeyR')goToStart();
-  if(e.code==='KeyX')releaseClimb();if(e.code==='KeyE'&&!carAction())toggleSeat();if(e.code==='KeyL')nextLightPreset();
+  if(e.code==='KeyE')toggleSeat();if(e.code==='KeyL')nextLightPreset();
 });window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',resetKeys);
 document.addEventListener('visibilitychange',()=>{resetKeys();lastFrame=performance.now();});
 canvas.addEventListener('pointerdown',e=>{if(!playing||drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
@@ -1225,9 +1021,8 @@ function alTocar(id,fn){
   for(const t of ['pointerup','pointercancel'])b.addEventListener(t,()=>ultimo=performance.now());
   b.addEventListener('click',()=>{if(performance.now()-ultimo>500)fn();});
 }
-alTocar('touchJump',()=>{if(climbMotion)releaseClimb();else keys.jumpRequested=true;});
+alTocar('touchJump',()=>{keys.jumpRequested=true;});
 alTocar('touchSit',()=>{toggleSeat();canvas.focus();});
-$('touchCar').onclick=()=>{carAction();canvas.focus();};
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=fovFor(camera.aspect);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);post?.setSize();});
 
 // Espejos que reflejan (Sergio, 05/12: «los espejos de los baños deben reflejar»). Solo juego: un plano sobre la cara
@@ -1330,36 +1125,6 @@ function renderMirror(){
   renderer.setRenderTarget(M.rt);renderer.clear();renderer.render(scene,cam);
   for(const o of away)o.visible=true;
   renderer.setRenderTarget(prevTarget);renderer.shadowMap.autoUpdate=prevShadow;M.mesh.visible=true;M.rendered=true;
-}
-const poolTinted=new WeakSet();
-function poolDepthTint(material){
-  if(poolTinted.has(material))return;poolTinted.add(material);
-  const P=meta.poolFinish??{},previous=material.onBeforeCompile,key=material.customProgramCacheKey?.()??'';
-  const u={uPoolSurface:{value:P.surfaceY??.016},uPoolAbsorb:{value:new THREE.Vector3(...(P.absorb??[.55,.16,.07]))},
-    uPoolDeep:{value:new THREE.Color().setRGB(...(P.deepColor??[.015,.2,.34]))},uPoolScatter:{value:P.scatter??.2}};
-  material.onBeforeCompile=(sh,r)=>{previous?.call(material,sh,r);Object.assign(sh.uniforms,u);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vPoolY;').replace('#include <project_vertex>','#include <project_vertex>\nvPoolY=(modelMatrix*vec4(transformed,1.)).y;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vPoolY;uniform float uPoolSurface,uPoolScatter;uniform vec3 uPoolAbsorb,uPoolDeep;')
-      .replace('#include <map_fragment>','#include <map_fragment>\n{float pd=max(uPoolSurface-vPoolY,0.);diffuseColor.rgb=mix(uPoolDeep,diffuseColor.rgb*exp(-pd*uPoolAbsorb),exp(-pd*uPoolScatter));}');};
-  material.customProgramCacheKey=()=>key+'|pool-depth';material.needsUpdate=true;
-}
-// Pool water ripples: a sum of travelling waves bends the surface normal, so reflections and the refracted floor wobble
-// like water instead of reading as a glass sheet (Sergio, 05/12: «el agua debe estar un poco en movimiento»).
-const rippleTime={value:0},rippleAmp={value:0},rippleCenter={value:new THREE.Vector2()};let rippleActivity=0,poolBox=null;const poolRay=new THREE.Raycaster(),poolRayOrigin=new THREE.Vector3(),poolRayDown=new THREE.Vector3(0,-1,0);
-function waterRipples(material){
-  if(material.userData.ripples)return;material.userData.ripples=true;
-  const R=meta.poolFinish?.ripples??{},previous=material.onBeforeCompile,key=material.customProgramCacheKey?.()??'';
-  const u={uRippleTime:rippleTime,uRippleAmp:rippleAmp,uRippleCenter:rippleCenter,uRippleCalm:{value:R.calm??.25},uRippleRing:{value:R.ring??.05},uRippleSlope:{value:R.slope??1},uRippleSpeed:{value:R.speed??.55}};
-  material.onBeforeCompile=(sh,r)=>{previous?.call(material,sh,r);Object.assign(sh.uniforms,u);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vRipplePos;').replace('#include <project_vertex>','#include <project_vertex>\nvRipplePos=(modelMatrix*vec4(transformed,1.)).xz;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec2 vRipplePos;uniform float uRippleTime,uRippleSlope,uRippleSpeed,uRippleAmp,uRippleCalm,uRippleRing;uniform vec2 uRippleCenter;
-void rippleWave(inout vec2 g,vec2 p,float t,vec2 d,float len,float slope){d=normalize(d);float k=6.2831853/len;g+=slope*cos(dot(d,p)*k-t*sqrt(9.81*k))*d;}
-vec2 rippleGrad(vec2 p,float t){vec2 g=vec2(0.);
-  rippleWave(g,p,t,vec2(1.,.35),1.7,.030);rippleWave(g,p,t,vec2(-.4,1.),1.1,.026);rippleWave(g,p,t,vec2(.8,-.6),.62,.020);
-  rippleWave(g,p,t,vec2(-.9,-.3),.37,.015);rippleWave(g,p,t,vec2(.2,.95),.23,.011);return g;}`)
-      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float t=uRippleTime*uRippleSpeed;vec2 g=rippleGrad(vRipplePos,t)*uRippleSlope*mix(uRippleCalm,1.,uRippleAmp);vec2 dc=vRipplePos-uRippleCenter;float rr=length(dc)+1e-4;g+=uRippleAmp*uRippleSlope*uRippleRing*cos(rr*9.-t*7.)*exp(-rr*.7)*(dc/rr);normal=normalize(normal+(viewMatrix*vec4(-g.x,0.,-g.y,0.)).xyz);}');};
-  material.customProgramCacheKey=()=>key+'|ripples';material.needsUpdate=true;
 }
 function meshName(m){return [m.name,m.parent?.name,m.userData.sourceName].filter(Boolean).join(' ');}
 function matchesSourceName(m,name){const sanitized=THREE.PropertyBinding.sanitizeNodeName(name);return [m.name,m.parent?.name,m.userData.sourceName,m.userData.name,m.parent?.userData.name].some(n=>n===name||n===sanitized);}
@@ -1484,7 +1249,7 @@ function captureReflections(){
       const key=t.uuid+zone.name;
       if(!clones.has(key)){
         const c=t.clone();c.onBeforeCompile=t.onBeforeCompile;c.customProgramCacheKey=t.customProgramCacheKey;
-        c.envMap=zone.env;c.envMapIntensity=(R.intensity??1)*(t.userData.poolWater?meta.poolFinish?.waterEnv??1:1);
+        c.envMap=zone.env;c.envMapIntensity=(R.intensity??1);
         // The capture already holds the room's light: the probe must not darken it a second time.
         if(t.userData.probeAmbient){const prev=t.onBeforeCompile;c.onBeforeCompile=(sh,r)=>{prev.call(t,sh,r);sh.uniforms.probeAmbient={value:1};};}
         clones.set(key,c);
@@ -1634,23 +1399,9 @@ function prepareHouse(root){
       if(/cristal|glass|vidrio/.test(material.name.toLowerCase())){// Thin glass by blending, not transmission: the transmission pass only sees opaque geometry and the HDR,
         // so the photographic backdrop (a transparent layer) vanished behind every window.
         material.transmission=0;material.transparent=true;material.opacity=.16;material.depthWrite=false;if(!meta.simpleMaterials&&!architecture){material.metalness=.08;material.roughness=.12;}}
-      if(material.userData.poolWater===true){m.castShadow=false;
-        // A thick refractive volume samples the screen around the pool (the deck) instead of its floor.
-        // A thin surface lets the view pass straight through to the tiles.
-        material.thickness=meta.poolFinish?.waterThickness??.02;if(meta.poolFinish?.waterColor)material.color.setRGB(...meta.poolFinish.waterColor);if(meta.poolFinish?.waterTransmission!=null)material.transmission=meta.poolFinish.waterTransmission;if(meta.poolFinish?.waterRoughness!=null)material.roughness=meta.poolFinish.waterRoughness;if(material.normalMap)material.normalMap.wrapS=material.normalMap.wrapT=THREE.RepeatWrapping;waterRipples(material);}
       if(material.transparent)material.depthWrite=false;
-      if(material.userData.poolWater!==true)material.side=THREE.DoubleSide;
+      material.side=THREE.DoubleSide;
     }
-    {const louvre=(meta.louvres??[]).find(spec=>matchesSourceName(m,spec.name));if(louvre)louvres.push(makeLouvres(m,louvre));}
-    // Pool walls a deeper blue than the floor tile, so the basin reads as a pool from the deck (Sergio, 05/12).
-    if(/(?:^|\s)(?:game_)?vaso_piscina/.test(lower)&&meta.poolFinish?.wallTint){
-      const tinted=materials.map(x=>{if(!x.userData.poolBasin)return x;const c=x.clone();c.color.setRGB(...meta.poolFinish.wallTint);return c;});
-      m.material=Array.isArray(m.material)?tinted:tinted[0];
-    }
-    // Agua azul de verdad (Sergio, 05/12: «el mosaico se ve lechoso, blanquecino… falta azul de agua»). The thin water
-    // surface cannot absorb, so the basin tiles carry the water column: red and green die with depth (path down and
-    // back folded into the coefficients) and the deep end fades towards the colour of the water itself.
-    for(const t of [].concat(m.material))if(t.userData.poolBasin)poolDepthTint(t);
     const roof=meta.roofs?meta.roofs.some(n=>matchesSourceName(m,n)):/techo|cubierta|forjado_superior/.test(lower)&&!/sotano|sótano|mueble|armario/.test(lower);
     const vegetation=isVegetation(m);
     const liquid=/agua|water|mar_mediterraneo/.test(lower);
@@ -1675,8 +1426,6 @@ function prepareHouse(root){
       const ground=(meta.floors??[]).some(n=>matchesSourceName(m,n))||/(?:^|\s)(?:game_)?(?:solera_|suelo_|plataforma_aplanamiento|terreno_|paisaje_mdt_ign|relleno_bajo_|calzada_|sotano_losa_|sotano_forjado_|escalera_sotano|escalera_publica|acera|calle_(?:acera|asfalto|continuacion|tramo)|arena_patio|losa_patio|fondo_piscina|vaso_piscina|escalones_piscina|playa_piscina|piscina)/.test(lower);   // escalones_piscina (05/12) and playa_piscina_norte (10/12): Sergio fell through them
       if(ground)m.userData.walkableTerrain=/(?:^|\s)(?:game_)?(?:terreno_|paisaje_mdt_ign|relleno_bajo_|calzada_|calle_)/.test(lower);
       if(ground||roof)groundColliders.push(m);
-      if(wall&&matchesSourceName(m,meta.entranceClimb?.wallName??'GAME_muro_nicho.001'))climbWalls.push(m);
-      if(wall||ground||roof)climbTops.push(m);
     }
     if(/muro|tabique|pared/.test(lower)&&!roof){
       const g=m.geometry,position=g.attributes.position;const idx=g.index;const cut=.85;
@@ -1791,7 +1540,7 @@ async function load(){
     const house=await loader.parseAsync(houseBytes,'');
     // The tour keeps its own camera and lighting when replacing the scene.
     house.scene.traverse(object=>{if(object.isLight)object.visible=false;});
-    scene.add(house.scene);cutPlanHoles(house.scene);prepareHouse(house.scene);setupSlidingWindows(house.scene);perforateScreens(house.scene);setupHangingSeats(house.scene);setupLoungers(house.scene);setupMovables(house.scene);setupMirrors(house.scene);setupCar(house.scene);
+    scene.add(house.scene);cutPlanHoles(house.scene);prepareHouse(house.scene);setupSlidingWindows(house.scene);perforateScreens(house.scene);setupHangingSeats(house.scene);setupLoungers(house.scene);setupMovables(house.scene);setupMirrors(house.scene);
     if(meta.fence?.asset){
       $('loadStatus').textContent='Preparando la valla y los accesos…';
       let fenceBytes;
@@ -1841,10 +1590,9 @@ async function load(){
         g.setAttribute('uv',new THREE.BufferAttribute(uv,2));m.material=screen;
       });
     }
-    for(const spec of meta.sectionalDoors??[]){const d=doors.find(x=>matchesSourceName(x.mesh,spec.name));if(d)makeSectionalDoor(d,spec);else console.warn('Puerta seccional no encontrada:',spec.name);}
     for(const spec of meta.swingDoors??[]){const d=doors.find(x=>matchesSourceName(x.mesh,spec.name));if(d)makeSwingDoor(d,spec);else console.warn('Puerta batiente no encontrada:',spec.name);}
-    for(const spec of meta.slidingDoors??[]){const ds=doors.filter(x=>matchesSourceName(x.mesh,spec.name));for(const d of ds)makeSlidingDoor(d,spec);if(!ds.length)console.warn('Corredera no encontrada:',spec.name);}   // every primitive of the leaf (frame and glass) slides together
-    const landscape=meta.environmentBuiltIn?{stats:{source:'model'}}:createEnvironment({THREE,scene,meta,groundMeshes:groundColliders});
+
+    const landscape={stats:{source:'model'}};
     // Web de Sergio Forés: mejoras propias del estudio, cada una en su módulo y en este orden (luz, materiales,
     // cuadros). Un módulo que falta o falla no impide entrar: se avisa en consola y se sigue.
     for(const nombre of meta.modulosEstudio??[]){
@@ -1864,12 +1612,10 @@ async function load(){
     avatar=person.scene;avatar.name='Sergio';
     torso=avatar.getObjectByName('tripoSpine_0')??avatar.getObjectByName('tripo::Spine_0');
     avatar.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;for(const mt of Array.isArray(m.material)?m.material:[m.material])if(mt.isMeshStandardMaterial||mt.isMeshLambertMaterial)avatarAmbient.push(probeAmbient(mt,1));}});scene.add(avatar);baseExposure=renderer.toneMappingExposure;
-    mixer=new THREE.AnimationMixer(avatar);const idle=person.animations.find(c=>c.name==='Idle'),walk=person.animations.find(c=>c.name==='Walk'),run=person.animations.find(c=>c.name==='Run'),air=person.animations.find(c=>c.name==='Jump'),climb=person.animations.find(c=>c.name==='Climb'),mantle=person.animations.find(c=>c.name==='Mantle');
+    mixer=new THREE.AnimationMixer(avatar);const idle=person.animations.find(c=>c.name==='Idle'),walk=person.animations.find(c=>c.name==='Walk'),run=person.animations.find(c=>c.name==='Run'),air=person.animations.find(c=>c.name==='Jump');
     if(idle)idleAction=mixer.clipAction(idle).play();if(walk){walkAction=mixer.clipAction(walk).play();walkAction.setEffectiveWeight(0);}
     if(run){runAction=mixer.clipAction(run).play();runAction.setEffectiveWeight(0);}
     if(air){airAction=mixer.clipAction(air).play();airAction.setEffectiveWeight(0);}
-    if(climb){climbAction=mixer.clipAction(climb).play();climbAction.setEffectiveWeight(0);}
-    if(mantle){mantleAction=mixer.clipAction(mantle).play();mantleAction.setEffectiveWeight(0);}
     for(const [clip,set] of [['LookAround',a=>lookAction=a],['SitDown',a=>sitDownAction=a],['Sit',a=>sitAction=a],['ChairDown',a=>chairDownAction=a],['ChairSit',a=>chairSitAction=a],['EggDown',a=>eggDownAction=a],['EggSit',a=>eggSitAction=a],['LoungeDownL',a=>loungeDownActions.left=a],['LoungeDownR',a=>loungeDownActions.right=a],['LoungeLie',a=>loungeLieAction=a]]){const c=person.animations.find(x=>x.name===clip);if(c){const a=mixer.clipAction(c).play();a.setEffectiveWeight(0);set(a);}}
     avatar.traverse(o=>{if(o.userData.rest?.chair)seatInfo={...seatInfo,...o.userData.rest.chair};if(o.userData.rest?.lounge)loungeInfo={...loungeInfo,...o.userData.rest.lounge};if(o.userData.rest?.egg)eggInfo={...eggInfo,...o.userData.rest.egg};});
     for(const [i,p]of POIS.entries()){const button=document.createElement('button');button.textContent=p.name;button.dataset.place=i;button.onclick=()=>{spawn(p);togglePlaces(false);button.blur();canvas.focus();};$('placeList').append(button);}
@@ -1885,27 +1631,13 @@ async function load(){
     if(meta.soloPrimeraPersona){firstPerson=true;$('cameraBtn').hidden=true;$('modeLabel').textContent='';}
     $('loadStatus').textContent='Todo listo. El estudio te espera.';window.__estudioListo=true;coverFrames=8;setTimeout(entrar,600);   // respaldo: si no se pintan fotogramas (pestaña en segundo plano), se entra igual
     sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;   // con todo cargado: la capa lejana se pinta una vez
-    window.__almadrava={_renderer:()=>renderer,_wind:windTime,_car:()=>car&&{...car.state,pos:car.state.pos.toArray(),wheels:car.wheels,driving,near:carNear},_carAction:()=>carAction(),_carState:()=>car?.state,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_louvres:()=>louvres.map(L=>({name:L.mesh.name,slats:L.slats.length,angle:+L.angle.toFixed(2),array:L.mesh.geometry.attributes.position.array.constructor.name,normalized:L.mesh.geometry.attributes.position.normalized,axes:L.slats.map(s=>s.axis.toArray().map(v=>+v.toFixed(3)))})),_faders:()=>viewFaders.length,_doors:()=>doors.filter(d=>d.sectional||d.sliding||/escalera_sur/.test(d.mesh.name)).map(d=>({name:d.mesh.name,travel:d.sectional?.travel??d.sliding?.travel,open:d.mesh.userData.doorOpen,opacity:+d.material.opacity.toFixed(2),center:d.center.toArray().map(v=>+v.toFixed(2)),world:d.mesh.getWorldPosition(V()).toArray().map(v=>+v.toFixed(2)),visible:d.mesh.visible,parent:d.mesh.parent?.name,type:d.mesh.type})),lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,climbing:climbView?.phase??null,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
+    window.__almadrava={_renderer:()=>renderer,_wind:windTime,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_faders:()=>viewFaders.length,lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
   }catch(error){console.error(error);window.__sinEstudio('No se ha podido cargar el estudio');}
-}
-// Still water at rest; it moves only while Sergio is in it and settles a few seconds after he leaves (Sergio, 05/12).
-function updatePoolWater(dt){
-  const pool=water.filter(mesh=>[].concat(mesh.material).some(m=>m.userData.poolWater===true));
-  if(!poolBox&&pool.length){poolBox=new THREE.Box3();for(const mesh of pool)poolBox.expandByObject(mesh);}   // the loop starts before the house loads
-  // The pool is an L since 05/12: its box also covers gravel, so a downward ray confirms the water is under Sergio.
-  let inWater=!!poolBox&&player.x>poolBox.min.x&&player.x<poolBox.max.x&&player.z>poolBox.min.z&&player.z<poolBox.max.z&&player.y<poolBox.max.y+.1;
-  if(inWater){poolRay.set(poolRayOrigin.set(player.x,poolBox.max.y+1,player.z),poolRayDown);inWater=poolRay.intersectObjects(pool,false).length>0;}
-  rippleActivity=THREE.MathUtils.damp(rippleActivity,inWater?1:0,inWater?2:.6,dt);if(rippleActivity<.002)rippleActivity=0;
-  rippleAmp.value=rippleActivity;rippleTime.value+=dt*rippleActivity;if(inWater)rippleCenter.value.set(player.x,player.z);
-  const time=rippleTime.value;
-  for(const mesh of water)for(const material of Array.isArray(mesh.material)?mesh.material:[mesh.material]){
-    if(material.userData.poolWater===true&&material.normalMap)material.normalMap.offset.set((time*.006)%1,(time*.003)%1);
-  }
 }
 let coverFrames=0;
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-lastFrame)/1000,MAX_FRAME_TIME);lastFrame=now;elapsed+=dt;windTime.value=elapsed;
   if(document.hidden)return;
   if(!playing){if(!ready||coverFrames<=0)return;coverFrames--;if(!coverFrames&&window.__estudioListo)entrar();}   // pintados los fotogramas de calentamiento tras la portada, se entra solo
-  accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);cullSmallPieces(dt);updateLouvres(dt);updatePoolWater(dt);photographicEnvironment?.update(camera);updateSunShadow();updateBakedAmbient(dt);renderMirror();if(post)post.render();else renderer.render(scene,camera);
+  accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);cullSmallPieces(dt);photographicEnvironment?.update(camera);updateSunShadow();updateBakedAmbient(dt);renderMirror();if(post)post.render();else renderer.render(scene,camera);
   if(playing&&now-lastHUD>200){updateHUD();lastHUD=now;}frame++;
 }load();requestAnimationFrame(animate);
