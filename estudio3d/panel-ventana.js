@@ -19,11 +19,21 @@ const LUZ = 2.0, ENTRA = 0.9, SALE = 0.45;        // brillo de la pantalla (lo b
 // Colores: los de la portada (css/tokens.css), leídos de la página; estos son el respaldo.
 const token = (nombre, respaldo) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || respaldo;
 const FONDO = token('--color-bg', '#f0f0f0'), TINTA = token('--color-fg', '#111111'), TENUE = token('--color-text-secondary', '#767676');
-// Los cuatro títulos de la portada de la web clásica, con su línea.
+// Los cuatro títulos de la portada de la web clásica, con su línea y su contenido (Sergio, 13/12/2026: «al clicar en
+// los botones de la pantalla debe abrirse el contenido del botón que he clicado no otra pantalla igual»). El
+// contenido es el que ya tiene cada título en la web clásica (clasica.html): su imagen o su vídeo y, en la pintura,
+// sus textos. «Desarrollo con IA» aún no tiene material propio.
 export const PAGINAS = [
-  { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es' },
-  { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA' },
-  { titulo: 'Pinto cuadros', linea: 'cuatro campos de color' },
+  { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es', imagen: { src: 'img/o1234/grafico-metamodelo-3.svg', alt: 'Diagrama de 01234', entera: true } },
+  { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA', imagen: { src: 'img/dialogo-poster-real.webp', alt: 'Vídeo: diálogo', entera: true, video: 'img/dialogo_web.mp4' } },
+  { titulo: 'Pinto cuadros', linea: 'cuatro campos de color', imagen: { src: 'img/obras/pinto/s1-mano-bola.webp', alt: 'Mano con una bola de óleo violeta sobre el lienzo' },
+    texto: [
+      ['El color lo tengo en la palma', 'lo peso con los dedos, lo siento en la piel'],
+      ['Los encuentros', 'Mi búsqueda es ir hacia ellos.', 'Un campo cambia con el que tiene al lado. Mis grises guardan un tono escondido, y el vecino lo despierta o lo calla. Creo que un gris así está vivo, porque guarda dos colores dentro.',
+        'Sello cada capa con calor y la superficie queda lisa, con un brillo sutil. En el lino quiero que el color pierda materia y se acerque a la luz.',
+        'El concepto de mis cuadros es 01234: el camino que hace cada uno, del lienzo vacío a la pintura terminada. Se explica por pasos, pero en la tela pasa todo a la vez.'],
+      ['En el estudio', 'Ahora tengo unos cincuenta cuadros curándose, a la espera de otra veladura. Todavía no toca enseñarlos.'],
+    ] },
   { titulo: 'Desarrollo con IA', linea: 'diseño y programo aplicaciones' },
 ];
 // La página de Sergio: la frase con la que ya se presenta la web (la descripción de la portada). Su nombre sale una
@@ -43,7 +53,9 @@ const PANTALLAS = [
 ];
 const todas = [];
 // Composición, en fracciones del alto de la pantalla; la usan igual el lienzo y la hoja de estilos (web.css, --u).
-const C = { margen: 0.09, marca: 0.042, entrada: 0.105, linea: 0.042, paso: 0.18, primera: 0.3, titulo: 0.15 };
+const C = { margen: 0.09, marca: 0.042, entrada: 0.105, linea: 0.042, paso: 0.18, primera: 0.3, titulo: 0.15,
+  // Página con contenido: texto a la izquierda (hasta `corte` del ancho) y su imagen a la derecha.
+  arriba: 0.2, abajo: 0.17, corte: 0.5, medio: 0.54, tituloPagina: 0.085, apartado: 0.05, parrafo: 0.036 };
 
 export default async function (motor3d) {
   const pantallas = {}; for (const cfg of PANTALLAS) pantallas[cfg.clave] = crear(motor3d, cfg);
@@ -60,6 +72,33 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   const ctx = lienzo.getContext('2d'), U = lienzo.height;
   const textura = new THREE.CanvasTexture(lienzo); textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const letra = (peso, tam, espacio = '0em') => { ctx.font = `${peso} ${Math.round(tam * U)}px Montserrat, sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = espacio; };
+  // Imágenes de las páginas, para el lienzo (la capa HTML carga las suyas).
+  const fotos = PAGINAS.map(p => { if (!p.imagen) return null; const im = new Image(); im.onload = () => pintar(); im.src = p.imagen.src; return im; });
+  function pintarPagina(p, x) {
+    const W = lienzo.width, tope = (p.imagen ? C.corte * W : W - x) - x, fin = (1 - C.abajo) * U;
+    const partir = texto => {
+      const renglones = []; let renglon = '';
+      for (const palabra of texto.split(' ')) {
+        if (renglon && ctx.measureText(renglon + ' ' + palabra).width > tope) { renglones.push(renglon); renglon = palabra; }
+        else renglon = renglon ? renglon + ' ' + palabra : palabra;
+      }
+      renglones.push(renglon); return renglones;
+    };
+    let y = C.arriba * U;
+    const escribe = (texto, color, tam, alto, antes) => {   // como lo compone la hoja de estilos: margen, tamaño e interlínea
+      y += antes * U; ctx.fillStyle = color; letra(500, tam);
+      for (const r of partir(texto)) { if (y + tam * alto * U <= fin) ctx.fillText(r, x, y + tam * (alto / 2 + 0.36) * U); y += tam * alto * U; }
+    };
+    escribe(p.titulo, TINTA, C.tituloPagina, 1.1, 0); escribe(p.linea, TENUE, C.linea, 1.3, 0.03);
+    for (const [cabeza, ...parrafos] of p.texto ?? []) { escribe(cabeza, TINTA, C.apartado, 1.2, 0.06); for (const q of parrafos) escribe(q, TENUE, C.parrafo, 1.4, 0.02); }
+    const im = fotos[PAGINAS.indexOf(p)];
+    if (im?.complete && im.naturalWidth) {
+      const rx = C.medio * W, ry = C.arriba * U, rw = W - x - rx, rh = (1 - C.margen - C.arriba) * U, a = im.naturalWidth / im.naturalHeight;
+      if (p.imagen.entera) { const w = Math.min(rw, rh * a), h = w / a; ctx.drawImage(im, rx + (rw - w) / 2, ry + (rh - h) / 2, w, h); }
+      else { const sw = Math.min(im.naturalWidth, im.naturalHeight * rw / rh), sh = sw * rh / rw; ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, rx, ry, rw, rh); }
+    }
+    if (!unica) { ctx.fillStyle = TINTA; letra(500, C.linea, '0.1em'); ctx.fillText('MENÚ', x, (1 - C.margen) * U); }
+  }
   function pintar() {
     ctx.fillStyle = FONDO; ctx.fillRect(0, 0, lienzo.width, U);
     ctx.textBaseline = 'alphabetic'; const x = C.margen * U;
@@ -74,6 +113,7 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
       });
     } else {
       const p = PAGINAS[estado.pagina];
+      if (!p.marca) { pintarPagina(p, x); textura.needsUpdate = true; return; }
       // Título y línea, partidos al ancho de la pantalla como los parte la capa HTML («Me doy cuenta de 01234» no cabe en un renglón).
       const tope = lienzo.width - 2 * x;
       const partir = texto => {
@@ -114,10 +154,13 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   // --- El mismo contenido en HTML ---------------------------------------------------------------------------
   const capa = document.createElement('section'); capa.id = cfg.id; capa.className = 'pantalla'; capa.hidden = true;
   capa.setAttribute('aria-label', cfg.rotulo);
+  const contenido = p => !p.imagen ? '' : `<figure class="pantalla-medio${p.imagen.entera ? ' pantalla-medio--entera' : ''}">` + (p.imagen.video
+    ? `<video src="${p.imagen.video}" poster="${p.imagen.src}" controls playsinline preload="none" aria-label="${p.imagen.alt}"></video>`
+    : `<img src="${p.imagen.src}" alt="${p.imagen.alt}">`) + '</figure>';
   function montar() {
     const p = estado.pagina === null ? null : PAGINAS[estado.pagina];
     capa.innerHTML = (p?.marca ? '' : '<p class="pantalla-marca">SERGIOFORES</p>') + (p
-      ? `<div class="pantalla-pagina"><h2${p.marca ? ` class="pantalla-nombre" style="font-size:calc(var(--u)*${(estado.marca ?? C.titulo).toFixed(4)})"` : ''}>${p.titulo}</h2><p>${p.linea}</p></div>` + (unica ? '' : '<button class="pantalla-volver" data-ir="menu">Menú</button>')
+      ? (p.marca ? '' : contenido(p)) + `<div class="pantalla-pagina${p.marca ? '' : ' pantalla-pagina--contenido' + (p.imagen ? '' : ' pantalla-pagina--ancha')}"><h2${p.marca ? ` class="pantalla-nombre" style="font-size:calc(var(--u)*${(estado.marca ?? C.titulo).toFixed(4)})"` : ''}>${p.titulo}</h2><p>${p.linea}</p>${(p.texto ?? []).map(([cabeza, ...parrafos]) => `<h3>${cabeza}</h3>` + parrafos.map(q => `<p class="pantalla-parrafo">${q}</p>`).join('')).join('')}</div>` + (unica ? '' : '<button class="pantalla-volver" data-ir="menu">Menú</button>')
       : '<nav class="pantalla-menu" aria-label="Menú principal">' + PAGINAS.map((q, i) => `<button data-ir="${i}"><span>${q.titulo}</span><small>${q.linea}</small></button>`).join('') + '</nav>')
       + '<button class="pantalla-salir" data-ir="salir" aria-label="Salir de la pantalla">×</button>';
   }
@@ -183,19 +226,24 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
     return obstaculos().some(o => rayo.intersectObject(o, false).length) ? null : h;
   }
   let tapan = null; const obstaculos = () => tapan ??= colliders.filter(o => o !== pantalla && o.isMesh && !/vidrio|cristal|hoja_/i.test(o.userData.sourceName || o.name || ''));
+  // Qué título del menú hay bajo el puntero (−1: ninguno, o la pantalla no está en el menú).
+  const titulo = h => estado.pagina === null && !unica ? PAGINAS.findIndex((p, i) => Math.abs((1 - h.uv.y) - (C.primera + i * C.paso - 0.02)) < C.paso / 2) : -1;
   let toque = null, encima = false;
   lienzo3d.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   lienzo3d.addEventListener('pointermove', e => {
     if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8) { toque = null; if (estado.hacia === 1) salir(); }   // arrastrar es mirar
     if (e.pointerType !== 'mouse' || e.buttons || !dentro() || estado.hacia === 1) return;
     const h = apunta(e); if (h) lienzo3d.style.cursor = 'pointer'; else if (encima) lienzo3d.style.cursor = ''; encima = !!h;   // cada pantalla quita solo el cursor que puso
-    const sobre = h && estado.pagina === null ? PAGINAS.findIndex((p, i) => Math.abs((1 - h.uv.y) - (C.primera + i * C.paso - 0.02)) < C.paso / 2) : -1;
+    const sobre = h ? titulo(h) : -1;
     if (sobre !== estado.sobre) { estado.sobre = sobre; pintar(); }
   });
   lienzo3d.addEventListener('pointerup', e => {
     const t = toque; toque = null;
     if (!t || !dentro() || performance.now() - t.t > 500 || estado.hacia === 1) return;
-    if (apunta(e)) entrar();
+    // Tocar un título del menú abre ya su contenido; tocar otra parte de la pantalla, la pantalla como esté.
+    const h = apunta(e); if (!h) return;
+    const i = titulo(h); if (i >= 0) ir(i);
+    entrar();
   });
   addEventListener('keydown', e => {
     if (estado.hacia !== 1) return;

@@ -2,6 +2,16 @@
 
 ---
 
+## [2026-12-13] — Pantalla del patio: cada botón abre su contenido
+
+Restaurar el estado previo: `git reset --hard pre-botones-con-contenido-20261213`.
+
+### Cambiado
+- Tocar un título del menú en la pantalla de la escena abre directamente su página (antes se abría otra vez el menú).
+- Cada página enseña su contenido, el de la web clásica: diagrama de 01234, vídeo del diálogo, imagen y textos de pintura. «Desarrollo con IA» sigue solo con título y línea: no hay material.
+
+---
+
 ## [2026-12-13] — Pantalla de Sergio: el nombre, una sola vez
 
 Restaurar el estado previo: `git reset --hard pre-nombre-una-vez-20261213`.
