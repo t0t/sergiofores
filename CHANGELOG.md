@@ -10,6 +10,7 @@ Restaurar el estado previo: `git reset --hard pre-video-boton-20261213` · produ
 - «Me doy cuenta de 01234» enseña el reel «Lo que las palabras dicen» (540 × 960); su .srt queda junto al vídeo, sin cargarse (los subtítulos van dentro de la imagen).
 - Vídeos de las pantallas: sin controles nativos; un botón reproduce o para y vuelve a la carátula.
 - Desplegado en producción (main).
+- Portada sin `noindex`.
 
 ---
 
