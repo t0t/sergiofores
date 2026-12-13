@@ -157,6 +157,15 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
 1. Guardar `modelo/casa-web.blend` (si se rehace desde el de arquitectura: copiarlo ahí y pasarle `herramientas/modelo_web.py`).
 2. `zsh herramientas/exportar_modelo.sh`, `zsh herramientas/hornear_luz.sh` (arregla el estudio y hornea la luz) y `zsh herramientas/actualizar.sh`. Si solo cambian metadatos o módulos, basta el último.
 
+## Líneas ya calculadas
+
+Sergio, 13/12/2026: «tarda en cargar, el loading se queda parado al final, no indica visualmente que algo está cargando con una animación»; «revisa rendimiento, optimiza el código».
+
+- `estudio3d/assets/lineas.json` guarda los tramos de línea ya calculados, con la firma del modelo (`REGLAS`, número de piezas de muro, vértices e índices, posición de las pantallas). `muros-linea.js` lo carga y dibuja en 0,1 s.
+- Si la firma no casa, calcula las líneas en el navegador (unos 10 s, a trozos, sin congelar) y avisa en la consola. Entonces hay que volver a guardarlas: en la consola, `copy(__almadrava._scene().userData.murosLinea.cocer())` y pegar en `estudio3d/assets/lineas.json`.
+- Toca regenerarlo tras cambiar el modelo (`house.glb`) o las reglas de las líneas; al cambiar reglas, subir `REGLAS` en `muros-linea.js`.
+- `scene.userData.murosLinea.cocidas` dice si vinieron del archivo; `scene.userData.tiempos`, lo que tarda cada módulo.
+
 ## Controles
 
 W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, girar la vista · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio · clic en una pantalla o en Sergio, abrirla · Esc, cerrarla. El menú es un único botón, un icono de tres rayas (Sergio, 13/12/2026: «convierte el botón MENÚ en un icono»; 20 px, trazo 1,5, casilla de 44 px), que se despliega al pasar el cursor. En móvil, mando táctil.
@@ -211,6 +220,7 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 - «sigo viendo líneas en el patio y muros del techo»: la regla anterior dependía de qué cara generaba cada arista y dejaba pies de muro y la cubierta. Ahora hay una pasada de cielo sobre todo lo dibujado, antes de los marcos de pantalla: se trocea cada línea cada 20 cm y se quita el trozo que está por encima de 2,52 m o que tiene cielo encima, o a 6 o 20 cm a sus lados (`aire`). Comprobación: ningún segmento con cielo encima en el patio ni en la cubierta.
 - «quita también el resto de 20 cm de fuera de la casa»: bajo techo es tener algo a más de 1,90 m de altura encima (`sinTecho`); una solera o un escalón no cuenta.
 - «sé coherente, sigue faltando alguna línea en el interior» (hueco de la pantalla del patio visto desde el estudio): cada pantalla interior dibuja su hueco entero. Se mide el fondo del hueco (de la pantalla a la cara del muro) y se añaden las cuatro aristas de fondo y los lados de la boca que falten, entre ellos el de arriba cuando el hueco llega al techo (`huecos`).
+- «las líneas desde dentro del estudio se mueven, como si otras líneas las superpusieran y generaran grosores distintos»: había líneas dobladas (la misma arista en dos piezas, o la de encuentro sobre la de malla) y las de encuentro quedaban a ras del rincón. Al final se funden en una las paralelas a menos de 1,2 cm que se solapan (manda la de encuentro, que está donde se ve; `fundidas`), y las de encuentro van 4 mm fuera del rincón.
 - Las líneas van 4 mm hacia la cámara, fijo a cualquier distancia; el marco de pantalla, 6 mm hacia dentro del hueco.
 - «la jardinera del techo sigue teniendo color marrón en lugar de blanco limpio»: `MAT_terreno_real_cercano` entra en los suelos blancos.
 - «elimina la planta que hay en medio de la puerta de entrada»: el palmito no viaja (`plantas_blend.py`); quedan siete plantas.

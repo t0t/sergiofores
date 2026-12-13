@@ -16,6 +16,7 @@ const SUELO = /^(grava_patio|hormigon_pulido_suelo|MAT_pavimento_hormigon|MAT_te
 const MURO = /^(hormigon_impreso|grava_patio|hormigon_pulido_suelo|MAT_pavimento_hormigon|MAT_hormigon_techo|MAT_dm_crudo|blanco_linea_)/i,   // + puerta del estudio de Noelia y cortina
       ANGULO = 25, TINTA = 0x111111, SOMBRA = 0.45, PROPIA = 0.42, TOPE = 1.25, GROSOR = 1.6;
 
+const REGLAS = 1;   // se sube al cambiar las reglas de las líneas: invalida assets/lineas.json
 const VERTICES = `
   uniform vec2 lienzo; uniform float grosor;
   attribute vec3 otro; attribute float lado;
@@ -45,10 +46,11 @@ function cintas(THREE, puntos) {
   return g;
 }
 
-export default function ({ THREE, scene }) {
+export default function ({ THREE, scene, meta }) {
   const listo = () => document.getElementById('loadStatus')?.textContent.startsWith('Todo listo');
   (async () => {
     while (!listo()) await new Promise(r => setTimeout(r, 400));
+    const t0 = performance.now();
     const piezas = [], blancos = new Set(), tope = { value: TOPE };
     scene.traverse(o => { if (o.isMesh && !o.userData.murosLinea && [].concat(o.material).some(m => MURO.test(m.name))) piezas.push(o); });
     if (!piezas.length) return;
@@ -71,6 +73,15 @@ export default function ({ THREE, scene }) {
       m.needsUpdate = true;
     }
 
+    // Las líneas viajan ya calculadas (Sergio, 13/12/2026: «tarda en cargar, el loading se queda parado al final»): el
+    // cálculo son decenas de miles de rayos y paraba la página unos 20 s al acabar la carga. assets/lineas.json guarda
+    // el resultado con la firma del modelo; si la firma no casa (modelo o reglas nuevas) se calcula aquí, a trozos, y hay
+    // que volver a guardarlo: copy(await __almadrava._scene().userData.murosLinea.cocer()) → estudio3d/assets/lineas.json.
+    const firma = [REGLAS, piezas.length, piezas.reduce((s, o) => s + o.geometry.getAttribute('position').count + (o.geometry.index?.count ?? 0), 0),
+      ...Object.values(scene.userData.pantallas ?? {}).map(P => P.malla ? P.malla.getWorldPosition(new THREE.Vector3()).toArray().map(v => Math.round(v * 100)).join('_') : '')].join('|');
+    let cocidas = null;
+    try { const r = await fetch(new URL('./assets/lineas.json', import.meta.url).href + (meta?.version ? '?v=' + meta.version : '')); if (r.ok) { const j = await r.json(); if (j.firma === firma) cocidas = j; } } catch { /* sin archivo: se calcula */ }
+    const calcular = async () => {
     // Aristas, en coordenadas del mundo: cada triángulo de muro apunta sus tres lados con su normal y su tercer vértice.
     const P = v => Math.round(v * 2000), lados = new Map(), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), ab = new THREE.Vector3(), ac = new THREE.Vector3();
     const clave = v => P(v.x) + ',' + P(v.y) + ',' + P(v.z);
@@ -115,6 +126,11 @@ export default function ({ THREE, scene }) {
     // la forma de los muros ya viene definida por el cielo»): arista horizontal de la que ninguna cara sube, sin nada
     // encima de ella ni encima del aire que tiene delante. El alféizar de un hueco tiene el dintel encima y se queda.
     const tapan = []; scene.traverse(o => { if (o.isMesh && o.visible && !o.userData.murosLinea && !/^(tmp|planta_|hiedra|enredadera|Cielo|Panorama|sombra)/i.test(o.name) && !/sergio/i.test(o.name)) tapan.push(o); });
+    // Rendimiento (Sergio, 13/12/2026: «revisa rendimiento, optimiza el código»): este cálculo lanza decenas de miles de
+    // rayos y bloqueaba la página unos 20 s al entrar. Ahora cada malla tiene su árbol de búsqueda (los rayos dejan de
+    // recorrer todos los triángulos) y el trabajo cede el paso cada 12 ms para no congelar el paseo.
+    let arboles = 0; for (const o of new Set([...tapan, ...piezas])) if (!o.isSkinnedMesh && o.geometry?.index !== undefined && !o.geometry.boundsTree && o.geometry.computeBoundsTree) { try { o.geometry.computeBoundsTree({ indirect: true }); arboles++; } catch { /* sin árbol: rayo normal */ } }
+    let tic = performance.now(), trabajo = 0; const respiro = async () => { const ahora = performance.now(); if (ahora - tic > 12) { trabajo += ahora - tic; await new Promise(r => setTimeout(r)); tic = performance.now(); } };
     const alto = new THREE.Raycaster(), ARRIBA = new THREE.Vector3(0, 1, 0), frente = new THREE.Vector3(); alto.near = 0; alto.far = 60;
     const libre = q => { alto.set(q, ARRIBA); return !alto.intersectObjects(tapan, false).some(h => { const m = Array.isArray(h.object.material) ? h.object.material[h.face?.materialIndex ?? 0] : h.object.material; return m?.visible !== false; }); };
     const corona = e => {
@@ -154,10 +170,11 @@ export default function ({ THREE, scene }) {
     const bisectriz = new THREE.Vector3();
     // A cielo abierto, ninguna línea (Sergio, 13/12/2026: «elimina las líneas también en el patio, quedan fatal»): las líneas son del interior.
     const aCielo = (e, f) => { medio.lerpVectors(e.a, e.b, f); return e.caras.some(k => libre(p.copy(medio).addScaledVector(k.n, 0.05))); };
-    const puntos = []; let juntas = 0, coronacion = 0, alCielo = 0, huecos = 0;
+    const puntos = [], puntosEnc = []; let preferidas = 0, juntas = 0, coronacion = 0, alCielo = 0, huecos = 0;
     // Cada arista se mide por tramos de TRAMO metros: se dibuja solo donde no es junta (una arista larga puede ser
     // junta en un trecho y borde de un hueco en otro).
     for (const e of lados.values()) {
+      await respiro();
       if (e.caras.length === 2 && e.caras[0].n.dot(e.caras[1].n) > coseno) continue;   // paño liso o curva suave
       if (e.caras.length === 1 && Math.abs(e.caras[0].n.y) > 0.9 && SUELO.test(e.caras[0].mat)) continue;   // el borde suelto de un suelo de una sola cara queda bajo el muro: no es forma
       const n = Math.max(1, Math.ceil(e.a.distanceTo(e.b) / TRAMO)), arriba = corona(e), hondo = e.a.y < 0.0015 && e.b.y < 0.0015, enc = e.caras.map(() => ({ desde: -1, d: 0 })); let desde = -1;
@@ -169,8 +186,8 @@ export default function ({ THREE, scene }) {
         e.caras.forEach((cara, k) => {
           const d = i < n ? encuentro(e, cara, (i + 0.5) / n) : null, st = enc[k]; if (d !== null) enterrada = true;
           if (st.desde >= 0 && (d === null || Math.abs(d - st.d) > 0.003)) {
-            haciaDentro(e, cara); u.lerpVectors(e.a, e.b, st.desde / n).addScaledVector(dentro, st.d); w.lerpVectors(e.a, e.b, i / n).addScaledVector(dentro, st.d);
-            puntos.push(u.x, u.y, u.z, w.x, w.y, w.z); encuentros++; st.desde = -1;
+            haciaDentro(e, cara); u.lerpVectors(e.a, e.b, st.desde / n).addScaledVector(dentro, st.d + 0.004).addScaledVector(cara.n, 0.004); w.lerpVectors(e.a, e.b, i / n).addScaledVector(dentro, st.d + 0.004).addScaledVector(cara.n, 0.004);   // 4 mm fuera del rincón: enterrada a ras, la línea asomaba a trozos al moverse
+            puntosEnc.push(u.x, u.y, u.z, w.x, w.y, w.z); encuentros++; st.desde = -1;
           }
           if (d !== null && st.desde < 0) { st.desde = i; st.d = d; }
         });
@@ -197,8 +214,9 @@ export default function ({ THREE, scene }) {
       // o un escalón encima no es techo.
       const sinTecho = v => { alto.set(q.set(v.x, v.y + 0.03, v.z), ARRIBA); let tope = -Infinity; for (const h of alto.intersectObjects(tapan, false)) { const m = Array.isArray(h.object.material) ? h.object.material[h.face?.materialIndex ?? 0] : h.object.material; if (m?.visible !== false) tope = Math.max(tope, h.point.y); } return tope < 1.9; };
       const aire = v => v.y > 2.52 || v.y < -0.02 || sinTecho(v) || LADOS.some(([x, z]) => libre(q.set(v.x + x, v.y + 0.03, v.z + z)) || libre(q.set(v.x + x, v.y + 0.25, v.z + z)));
-      const todos = puntos.splice(0);
+      for (const lista of [puntosEnc, puntos]) { const todos = lista.splice(0), puntos = lista;
       for (let i = 0; i < todos.length; i += 6) {
+        await respiro();
         A.set(todos[i], todos[i + 1], todos[i + 2]); B.set(todos[i + 3], todos[i + 4], todos[i + 5]);
         const n = Math.max(1, Math.ceil(A.distanceTo(B) / 0.2)); let desde = -1;
         for (let k = 0; k <= n; k++) {
@@ -207,7 +225,8 @@ export default function ({ THREE, scene }) {
           if (!queda && desde >= 0) { u.lerpVectors(A, B, desde / n); w.lerpVectors(A, B, k / n); puntos.push(u.x, u.y, u.z, w.x, w.y, w.z); desde = -1; }
           if (!queda && k < n) alCielo++;
         }
-      }
+      } }
+      preferidas = puntosEnc.length / 6; puntos.unshift(...puntosEnc);   // las de encuentro, delante: están calculadas donde se ven
     }
     {
       const d = new THREE.Vector3(), q = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Vector3(), base = puntos.length;
@@ -259,6 +278,30 @@ export default function ({ THREE, scene }) {
     }
 
     for (const [m, lado] of DS) m.side = lado;
+    // Una sola línea por sitio (Sergio, 13/12/2026: «las líneas se mueven, como si otras líneas las superpusieran y
+    // generaran grosores distintos»): dos líneas paralelas a menos de 1,2 cm que se solapan se funden en una.
+    let fundidas = 0;
+    {
+      const segs = []; for (let i = 0; i < puntos.length; i += 6) { const A = new THREE.Vector3(puntos[i], puntos[i + 1], puntos[i + 2]), B = new THREE.Vector3(puntos[i + 3], puntos[i + 4], puntos[i + 5]); if (A.distanceTo(B) > 1e-4) segs.push({ A, B, L: A.distanceTo(B), c: i / 6 < preferidas ? 0 : 1 }); }
+      segs.sort((x, y) => x.c - y.c || y.L - x.L);   // manda la que se ve (encuentro) y, después, la más larga
+      const quedan = [], d = new THREE.Vector3(), r = new THREE.Vector3(), lejos = (s, P) => { r.subVectors(P, s.A); const t = r.dot(d); return [t, r.addScaledVector(d, -t).length()]; };
+      for (const s of segs) {
+        let puesto = false;
+        for (const k of quedan) {
+          d.subVectors(k.B, k.A).normalize();
+          const [t0, l0] = lejos(k, s.A), [t1, l1] = lejos(k, s.B); if (l0 > 0.012 || l1 > 0.012) continue;
+          const lo = Math.min(t0, t1), hi = Math.max(t0, t1), L = k.A.distanceTo(k.B); if (hi < -0.01 || lo > L + 0.01) continue;
+          const A0 = k.A.clone(); if (hi > L) k.B.copy(A0).addScaledVector(d, hi); if (lo < 0) k.A.copy(A0).addScaledVector(d, lo);
+          puesto = true; fundidas++; break;
+        }
+        if (!puesto) quedan.push(s);
+      }
+      puntos.length = 0; for (const s of quedan) puntos.push(s.A.x, s.A.y, s.A.z, s.B.x, s.B.y, s.B.z);
+    }
+      return { puntos: puntos.map(v => Math.round(v * 1000) / 1000), datos: { juntas, coronacion, marcos, encuentros, alCielo, huecos, fundidas, trabajo: Math.round(trabajo + performance.now() - tic), arboles } };
+    };
+    if (!cocidas) console.info('Líneas: se calculan ahora (lineas.json no casa con el modelo); firma', firma);
+    const R = cocidas ?? await calcular(), puntos = R.puntos;
     const lienzo = new THREE.Vector2(1, 1);
     // Las líneas se pintan al final, con lo transparente: así no las aclara el resplandor de las pantallas ni otra veladura.
     const linea = new THREE.ShaderMaterial({ name: 'muros_linea', side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false, vertexShader: VERTICES,
@@ -268,6 +311,6 @@ export default function ({ THREE, scene }) {
     l.onBeforeRender = r => { r.getDrawingBufferSize(lienzo); linea.uniforms.grosor.value = GROSOR * r.getPixelRatio(); tope.value = TOPE / Math.max(r.toneMappingExposure, 0.05); };
     scene.add(l);
     for (const o of piezas) o.userData.murosLinea = true;
-    scene.userData.murosLinea = { piezas: piezas.length, materiales: blancos.size, segmentos: puntos.length / 6, juntas, coronacion, marcos, encuentros, alCielo, huecos };
+    scene.userData.murosLinea = { piezas: piezas.length, materiales: blancos.size, segmentos: puntos.length / 6, ...R.datos, cocidas: !!cocidas, ms: Math.round(performance.now() - t0), cocer: () => JSON.stringify({ firma, puntos, datos: R.datos }) };
   })();
 }

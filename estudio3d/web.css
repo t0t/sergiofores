@@ -16,6 +16,14 @@ body{font-family:'Montserrat',var(--font-primary);background:var(--color-bg,#f0f
 .carga{display:flex;flex-direction:column;align-items:center;gap:var(--ritmo-1,.875rem);width:min(18rem,60vw)}
 .carga .loading-track{display:block;width:100%;height:1px;margin:0;background:color-mix(in srgb,var(--color-fg,#111) 18%,transparent);border-radius:0;overflow:visible}
 .carga #progress{display:block;height:1px;width:0;background:var(--color-fg,#111);transition:width .25s linear;box-shadow:none;border-radius:0}
+/* Sergio, 13/12/2026: «el loading se queda parado al final, no indica visualmente que algo está cargando con una
+   animación»: un destello recorre la línea sin parar mientras dura la carga, también cuando el número no avanza. */
+.carga .loading-track{position:relative;overflow:hidden}
+.carga .loading-track::after{content:"";position:absolute;inset:0;width:30%;background:linear-gradient(90deg,transparent,var(--color-bg,#fff) 50%,transparent);animation:carga-destello 1.2s linear infinite}
+@keyframes carga-destello{from{transform:translateX(-100%)}to{transform:translateX(434%)}}
+.carga #loadPct{animation:carga-pulso 1.2s ease-in-out infinite}
+@keyframes carga-pulso{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.carga .loading-track::after,.carga #loadPct{animation:none}}
 .carga p,.intro #loadStatus{margin:0;font-size:var(--font-size-body,.8125rem);font-weight:500;letter-spacing:var(--letter-spacing-caps,.1em);text-transform:uppercase;color:var(--color-fg,#111);font-variant-numeric:tabular-nums}
 .intro #start:disabled{display:none}
 .intro:has(#start:not(:disabled)) .carga{display:none}
