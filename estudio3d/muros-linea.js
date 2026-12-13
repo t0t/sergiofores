@@ -154,7 +154,7 @@ export default function ({ THREE, scene }) {
     const bisectriz = new THREE.Vector3();
     // A cielo abierto, ninguna línea (Sergio, 13/12/2026: «elimina las líneas también en el patio, quedan fatal»): las líneas son del interior.
     const aCielo = (e, f) => { medio.lerpVectors(e.a, e.b, f); return e.caras.some(k => libre(p.copy(medio).addScaledVector(k.n, 0.05))); };
-    const puntos = []; let juntas = 0, coronacion = 0, alCielo = 0;
+    const puntos = []; let juntas = 0, coronacion = 0, alCielo = 0, huecos = 0;
     // Cada arista se mide por tramos de TRAMO metros: se dibuja solo donde no es junta (una arista larga puede ser
     // junta en un trecho y borde de un hueco en otro).
     for (const e of lados.values()) {
@@ -231,6 +231,26 @@ export default function ({ THREE, scene }) {
           const esq = [[bb.min.x, bb.min.y], [bb.max.x, bb.min.y], [bb.max.x, bb.max.y], [bb.min.x, bb.max.y]].map(([x, y]) => new THREE.Vector3(x, y, z).applyMatrix4(m.matrixWorld));
           const fuera = new THREE.Vector3(0, 0, sentido).transformDirection(m.matrixWorld), lados4 = esq.map((A, k) => [A, esq[(k + 1) % 4]]);
           if (libre(esq[0].clone().add(esq[2]).multiplyScalar(0.5).addScaledVector(fuera, 0.1))) continue;   // cara al patio: sin línea
+          // El hueco entero (Sergio, 13/12/2026: «sé coherente, sigue faltando alguna línea en el interior»): donde el hueco
+          // llega al techo no hay arista de dintel, y las aristas de fondo caen en el grueso del muro, pegadas al exterior.
+          // Se mide el fondo del hueco (de la pantalla a la cara del muro) y se dibujan las cuatro aristas de fondo y
+          // los lados de la boca que falten.
+          {
+            const c0 = esq[0].clone().add(esq[2]).multiplyScalar(0.5); let fondo = 0;
+            for (const [A, B] of [lados4[1], lados4[3]]) {   // los dos lados verticales
+              const mm = A.clone().add(B).multiplyScalar(0.5); mm.add(q.subVectors(mm, c0).setLength(0.06)).addScaledVector(fuera, 0.8);
+              rayoE.far = 0.8; rayoE.set(mm, q.copy(fuera).negate()); const h = rayoE.intersectObjects(piezas, false)[0];
+              if (h && 0.8 - h.distance > fondo) fondo = 0.8 - h.distance;
+            }
+            if (fondo > 0.03 && fondo < 0.6) {
+              const boca = esq.map(v => v.clone().addScaledVector(fuera, fondo));
+              for (let k = 0; k < 4; k++) {
+                puntos.push(esq[k].x, esq[k].y, esq[k].z, boca[k].x, boca[k].y, boca[k].z); huecos++;
+                const A = boca[k], B = boca[(k + 1) % 4];
+                if (!cubierto(A, B, fuera, 0.03)) { puntos.push(A.x, A.y, A.z, B.x, B.y, B.z); huecos++; }
+              }
+            }
+          }
           if (lados4.every(([A, B]) => cubierto(A, B, fuera, 0.45))) continue;
           const centro = esq[0].clone().add(esq[2]).multiplyScalar(0.5), meter = v => v.clone().add(q.subVectors(centro, v).setLength(0.006)).addScaledVector(fuera, 0.002);   // 4 mm hacia dentro por lado: pegada al muro del hueco no se vería
           for (const [A, B] of lados4) if (!cubierto(A, B, fuera, 0.03)) { const A2 = meter(A), B2 = meter(B); puntos.push(A2.x, A2.y, A2.z, B2.x, B2.y, B2.z); marcos++; }
@@ -248,6 +268,6 @@ export default function ({ THREE, scene }) {
     l.onBeforeRender = r => { r.getDrawingBufferSize(lienzo); linea.uniforms.grosor.value = GROSOR * r.getPixelRatio(); tope.value = TOPE / Math.max(r.toneMappingExposure, 0.05); };
     scene.add(l);
     for (const o of piezas) o.userData.murosLinea = true;
-    scene.userData.murosLinea = { piezas: piezas.length, materiales: blancos.size, segmentos: puntos.length / 6, juntas, coronacion, marcos, encuentros, alCielo };
+    scene.userData.murosLinea = { piezas: piezas.length, materiales: blancos.size, segmentos: puntos.length / 6, juntas, coronacion, marcos, encuentros, alCielo, huecos };
   })();
 }

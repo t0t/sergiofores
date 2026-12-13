@@ -2,6 +2,16 @@
 
 ---
 
+## [2026-12-13] — Huecos de pantalla completos en el interior
+
+Restaurar el estado previo: `git reset --hard pre-huecos-completos-20261213`.
+
+### Corregido
+- Al hueco de las pantallas, visto desde dentro, le faltaban el canto de arriba y las aristas de fondo de las esquinas. Ahora se dibuja el hueco entero.
+- Fuera el último resto de línea exterior: bajo techo es tener algo a más de 1,90 m encima.
+
+---
+
 ## [2026-12-13] — Patio y cubierta sin ninguna línea
 
 Restaurar el estado previo: `git reset --hard pre-patio-sin-lineas-20261213`.
