@@ -83,7 +83,7 @@ button{touch-action:manipulation}
 .pantalla-pagina h2{font-size:calc(var(--u)*.15);font-weight:500;line-height:1.1}
 .pantalla-pagina p{font-size:calc(var(--u)*.055);margin-top:calc(var(--u)*.03)}
 /* Página con contenido: texto a la izquierda (se desplaza si no cabe) y su imagen o su vídeo a la derecha. */
-.pantalla-pagina--contenido{top:calc(var(--u)*.2);bottom:calc(var(--u)*.17);right:50%;overflow-y:auto;scrollbar-width:thin}
+.pantalla-pagina--contenido{top:calc(var(--u)*.2);bottom:calc(var(--u)*.09);right:50%;overflow-y:auto;scrollbar-width:thin}
 .pantalla-pagina--ancha{right:calc(var(--u)*.09)}
 .pantalla-pagina--contenido h2{font-size:calc(var(--u)*.085)}
 .pantalla-pagina--contenido>p{font-size:calc(var(--u)*.042)}
@@ -93,7 +93,6 @@ button{touch-action:manipulation}
 .pantalla-medio img,.pantalla-medio video{display:block;width:100%;height:100%;object-fit:cover}
 .pantalla-medio--entera img,.pantalla-medio--entera video{object-fit:contain}
 .pantalla-pagina h2.pantalla-nombre{font-weight:700;letter-spacing:.35em;white-space:nowrap}
-.pantalla .pantalla-volver{position:absolute;left:calc(var(--u)*.09);bottom:calc(var(--u)*.08);font-size:calc(var(--u)*.042);letter-spacing:.1em;text-transform:uppercase}
 .pantalla .pantalla-salir{position:absolute;right:calc(var(--u)*.07);top:calc(var(--u)*.06);font-size:calc(var(--u)*.09);line-height:1}
 /* Guía de teclas al entrar (estudio3d/guia-teclas.js): W A S D y ← →, dibujadas abajo en el centro, que se pulsan
    solas en bucle. Blanco sobre la escena, como el menú. Entrada: cada tecla sube y aparece, una tras otra (--e).

@@ -2,6 +2,16 @@
 
 ---
 
+## [2026-12-13] — Pantalla: vídeo «Corriente de formas» y sin botones «Menú»
+
+Restaurar el estado previo: `git reset --hard pre-video-corriente-20261213`.
+
+### Cambiado
+- «Creo con la palabra» enseña el reel «Corriente de formas» en versión web (540 × 960, 15 MB) en vez del vídeo del diálogo.
+- Las páginas ya no llevan botón «Menú»: al salir con la ×, la pantalla vuelve al menú.
+
+---
+
 ## [2026-12-13] — Pantalla del patio: cada botón abre su contenido
 
 Restaurar el estado previo: `git reset --hard pre-botones-con-contenido-20261213`.

@@ -25,7 +25,7 @@ const FONDO = token('--color-bg', '#f0f0f0'), TINTA = token('--color-fg', '#1111
 // sus textos. «Desarrollo con IA» aún no tiene material propio.
 export const PAGINAS = [
   { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es', imagen: { src: 'img/o1234/grafico-metamodelo-3.svg', alt: 'Diagrama de 01234', entera: true } },
-  { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA', imagen: { src: 'img/dialogo-poster-real.webp', alt: 'Vídeo: diálogo', entera: true, video: 'img/dialogo_web.mp4' } },
+  { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA', imagen: { src: 'img/corriente-formas-poster.webp', alt: 'Vídeo: Corriente de formas', entera: true, video: 'img/corriente-formas_web.mp4' } },   // el reel, a 540 × 960 para la web (15 MB; se descarga al darle a reproducir)
   { titulo: 'Pinto cuadros', linea: 'cuatro campos de color', imagen: { src: 'img/obras/pinto/s1-mano-bola.webp', alt: 'Mano con una bola de óleo violeta sobre el lienzo' },
     texto: [
       ['El color lo tengo en la palma', 'lo peso con los dedos, lo siento en la piel'],
@@ -55,7 +55,7 @@ const todas = [];
 // Composición, en fracciones del alto de la pantalla; la usan igual el lienzo y la hoja de estilos (web.css, --u).
 const C = { margen: 0.09, marca: 0.042, entrada: 0.105, linea: 0.042, paso: 0.18, primera: 0.3, titulo: 0.15,
   // Página con contenido: texto a la izquierda (hasta `corte` del ancho) y su imagen a la derecha.
-  arriba: 0.2, abajo: 0.17, corte: 0.5, medio: 0.54, tituloPagina: 0.085, apartado: 0.05, parrafo: 0.036 };
+  arriba: 0.2, abajo: 0.09, corte: 0.5, medio: 0.54, tituloPagina: 0.085, apartado: 0.05, parrafo: 0.036 };
 
 export default async function (motor3d) {
   const pantallas = {}; for (const cfg of PANTALLAS) pantallas[cfg.clave] = crear(motor3d, cfg);
@@ -97,7 +97,6 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
       if (p.imagen.entera) { const w = Math.min(rw, rh * a), h = w / a; ctx.drawImage(im, rx + (rw - w) / 2, ry + (rh - h) / 2, w, h); }
       else { const sw = Math.min(im.naturalWidth, im.naturalHeight * rw / rh), sh = sw * rh / rw; ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, rx, ry, rw, rh); }
     }
-    if (!unica) { ctx.fillStyle = TINTA; letra(500, C.linea, '0.1em'); ctx.fillText('MENÚ', x, (1 - C.margen) * U); }
   }
   function pintar() {
     ctx.fillStyle = FONDO; ctx.fillRect(0, 0, lienzo.width, U);
@@ -133,7 +132,6 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
       partir(p.marca ? p.titulo.replace(/ /g, '\u00a0') : p.titulo).forEach((r, i) => { if (i) y += C.titulo * 1.1 * U; ctx.fillText(r, x, y); });
       ctx.fillStyle = TENUE; letra(500, C.linea * 1.3); y += 0.1 * U;
       for (const r of partir(p.linea)) { ctx.fillText(r, x, y); y += C.linea * 1.3 * 1.3 * U; }
-      if (!unica) { ctx.fillStyle = TINTA; letra(500, C.linea, '0.1em'); ctx.fillText('MENÚ', x, (1 - C.margen) * U); }
     }
     textura.needsUpdate = true;
   }
@@ -160,7 +158,7 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   function montar() {
     const p = estado.pagina === null ? null : PAGINAS[estado.pagina];
     capa.innerHTML = (p?.marca ? '' : '<p class="pantalla-marca">SERGIOFORES</p>') + (p
-      ? (p.marca ? '' : contenido(p)) + `<div class="pantalla-pagina${p.marca ? '' : ' pantalla-pagina--contenido' + (p.imagen ? '' : ' pantalla-pagina--ancha')}"><h2${p.marca ? ` class="pantalla-nombre" style="font-size:calc(var(--u)*${(estado.marca ?? C.titulo).toFixed(4)})"` : ''}>${p.titulo}</h2><p>${p.linea}</p>${(p.texto ?? []).map(([cabeza, ...parrafos]) => `<h3>${cabeza}</h3>` + parrafos.map(q => `<p class="pantalla-parrafo">${q}</p>`).join('')).join('')}</div>` + (unica ? '' : '<button class="pantalla-volver" data-ir="menu">Menú</button>')
+      ? (p.marca ? '' : contenido(p)) + `<div class="pantalla-pagina${p.marca ? '' : ' pantalla-pagina--contenido' + (p.imagen ? '' : ' pantalla-pagina--ancha')}"><h2${p.marca ? ` class="pantalla-nombre" style="font-size:calc(var(--u)*${(estado.marca ?? C.titulo).toFixed(4)})"` : ''}>${p.titulo}</h2><p>${p.linea}</p>${(p.texto ?? []).map(([cabeza, ...parrafos]) => `<h3>${cabeza}</h3>` + parrafos.map(q => `<p class="pantalla-parrafo">${q}</p>`).join('')).join('')}</div>`
       : '<nav class="pantalla-menu" aria-label="Menú principal">' + PAGINAS.map((q, i) => `<button data-ir="${i}"><span>${q.titulo}</span><small>${q.linea}</small></button>`).join('') + '</nav>')
       + '<button class="pantalla-salir" data-ir="salir" aria-label="Salir de la pantalla">×</button>';
   }
@@ -179,7 +177,8 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   let lado = -1;                                // −1: se mira desde el patio; +1: desde el estudio
   const dentro = () => document.body.classList.contains('tour-active');
   function entrar() { if (!dentro() || estado.hacia === 1) return; for (const otra of todas) if (otra !== salir) otra(); estado.hacia = 1; ancla.copy(camera.position); lado = camera.position.z > centro.z + GRUESO / 2 ? 1 : -1; lienzo3d.style.cursor = ''; }
-  function salir() { if (estado.hacia === 0) return; estado.hacia = 0; capa.hidden = true; lienzo3d.focus({ preventScroll: true }); }
+  // Sin botón «Menú» (Sergio, 13/12/2026: «elimina los botones "MENU" de debajo»): al salir, la pantalla vuelve a su inicio.
+  function salir() { if (estado.hacia === 0) return; estado.hacia = 0; capa.hidden = true; if (estado.pagina !== cfg.inicio) ir(cfg.inicio); lienzo3d.focus({ preventScroll: true }); }
   const suave = t => t * t * (3 - 2 * t);
   let antes = performance.now(), ultimoRect = '';
   const previoAntes = scene.onBeforeRender, previoDespues = scene.onAfterRender;
