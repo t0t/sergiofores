@@ -2,6 +2,15 @@
 
 ---
 
+## [2026-12-13] — Patio y cubierta sin ninguna línea
+
+Restaurar el estado previo: `git reset --hard pre-patio-sin-lineas-20261213`.
+
+### Corregido
+- Seguían saliendo líneas al pie de los muros del patio y en los muros de la cubierta. Pasada de cielo sobre todo lo dibujado: fuera lo que tiene cielo encima o al lado y todo lo que pasa de 2,52 m.
+
+---
+
 ## [2026-12-13] — Líneas solo en el interior, suelo del patio de una sola cara y una planta menos
 
 Restaurar el estado previo: `git reset --hard pre-lineas-coherentes-20261213` (el modelo de antes: `.trabajo/casa-web.antes-suelo-limpio.blend`).

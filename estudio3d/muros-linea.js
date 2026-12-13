@@ -154,7 +154,7 @@ export default function ({ THREE, scene }) {
     const bisectriz = new THREE.Vector3();
     // A cielo abierto, ninguna línea (Sergio, 13/12/2026: «elimina las líneas también en el patio, quedan fatal»): las líneas son del interior.
     const aCielo = (e, f) => { medio.lerpVectors(e.a, e.b, f); return e.caras.some(k => libre(p.copy(medio).addScaledVector(k.n, 0.05))); };
-    const puntos = []; let juntas = 0, coronacion = 0;
+    const puntos = []; let juntas = 0, coronacion = 0, alCielo = 0;
     // Cada arista se mide por tramos de TRAMO metros: se dibuja solo donde no es junta (una arista larga puede ser
     // junta en un trecho y borde de un hueco en otro).
     for (const e of lados.values()) {
@@ -187,6 +187,25 @@ export default function ({ THREE, scene }) {
     // hueco llega al techo, el techo sigue liso por encima y no hay arista que dibujar: si al contorno de la cara
     // encendida de una pantalla le falta algún lado en las líneas del muro, se dibuja el contorno de la pantalla.
     let marcos = 0;
+    // Pasada de cielo, antes de los marcos de pantalla (Sergio, 13/12/2026: «sigo viendo líneas en el patio y muros del techo»): de todo lo dibujado solo queda lo
+    // que está bajo techo. Se trocea cada línea y se quita el trozo que, 3 cm por encima, tiene cielo sobre él o a 6 cm
+    // a cualquiera de sus cuatro lados. Así no depende de qué cara lo generó (pie de muro, canto de losa, cubierta).
+    {
+      const A = new THREE.Vector3(), B = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Vector3(), LADOS = [[0, 0], [0.06, 0], [-0.06, 0], [0, 0.06], [0, -0.06], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]];
+      // por encima del techo (2,50 m) todo es cubierta; se mira a dos alturas y a 6 y 20 cm
+      const aire = v => v.y > 2.52 || v.y < -0.02 || LADOS.some(([x, z]) => libre(q.set(v.x + x, v.y + 0.03, v.z + z)) || libre(q.set(v.x + x, v.y + 0.25, v.z + z)));
+      const todos = puntos.splice(0);
+      for (let i = 0; i < todos.length; i += 6) {
+        A.set(todos[i], todos[i + 1], todos[i + 2]); B.set(todos[i + 3], todos[i + 4], todos[i + 5]);
+        const n = Math.max(1, Math.ceil(A.distanceTo(B) / 0.2)); let desde = -1;
+        for (let k = 0; k <= n; k++) {
+          const queda = k < n && !aire(c.lerpVectors(A, B, (k + 0.5) / n));
+          if (queda && desde < 0) desde = k;
+          if (!queda && desde >= 0) { u.lerpVectors(A, B, desde / n); w.lerpVectors(A, B, k / n); puntos.push(u.x, u.y, u.z, w.x, w.y, w.z); desde = -1; }
+          if (!queda && k < n) alCielo++;
+        }
+      }
+    }
     {
       const d = new THREE.Vector3(), q = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Vector3(), base = puntos.length;
       const cubierto = (A, B, fuera, hondo) => {
@@ -226,6 +245,6 @@ export default function ({ THREE, scene }) {
     l.onBeforeRender = r => { r.getDrawingBufferSize(lienzo); linea.uniforms.grosor.value = GROSOR * r.getPixelRatio(); tope.value = TOPE / Math.max(r.toneMappingExposure, 0.05); };
     scene.add(l);
     for (const o of piezas) o.userData.murosLinea = true;
-    scene.userData.murosLinea = { piezas: piezas.length, materiales: blancos.size, segmentos: puntos.length / 6, juntas, coronacion, marcos, encuentros };
+    scene.userData.murosLinea = { piezas: piezas.length, materiales: blancos.size, segmentos: puntos.length / 6, juntas, coronacion, marcos, encuentros, alCielo };
   })();
 }
