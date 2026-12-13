@@ -67,7 +67,7 @@ export function crear(E){
       // cuadros). Un módulo que falta o falla no impide entrar: se avisa en consola y se sigue.
       for(const [iModulo,nombre] of (meta.modulosEstudio??[]).entries()){
         const tM=performance.now();   // cuánto tarda cada módulo: scene.userData.tiempos (ms)
-        try{const mod=await modulosPedidos[iModulo];if(mod.error)throw mod.error;const tI=performance.now();await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight,seatMeshes,movables,luzAmbiente:(x,y,z)=>(E.probeAt?E.probeAt(x,y,z):1)*ambientBoost(x,y,z),brisa:m=>{if(!CALM)addWind(m,[].concat(m.material));}});(scene.userData.tiempos??={})[nombre]=[Math.round(tI-tM),Math.round(performance.now()-tI)];}
+        try{const mod=await modulosPedidos[iModulo];if(mod.error)throw mod.error;const tI=performance.now();await mod.default({THREE,scene,renderer,camera,meta,ligero:E.ligero,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight,seatMeshes,movables,luzAmbiente:(x,y,z)=>(E.probeAt?E.probeAt(x,y,z):1)*ambientBoost(x,y,z),brisa:m=>{if(!CALM)addWind(m,[].concat(m.material));}});(scene.userData.tiempos??={})[nombre]=[Math.round(tI-tM),Math.round(performance.now()-tI)];}
         catch(error){console.warn('Módulo del estudio no aplicado:',nombre,error);}
       }
       $('loadStatus').textContent='Preparando el paseo…';setProgress(90);

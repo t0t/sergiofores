@@ -24,6 +24,11 @@ export function crear({meta,ASSETS,VER,loco,createPostprocess,createRealEnvironm
   const canvas = $('game');
   // Con postproceso, el suavizado lo hace el búfer HDR (MSAA); ?nopost vuelve al render directo.
   const wantPost=!/[?&]nopost\b/.test(location.search);const CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Perfil ligero (Sergio, 13/12/2026: «revisa y optimiza el riesgo real en móvil: la memoria gráfica»): en teléfonos y
+  // tabletas pequeñas (puntero táctil y lado corto de la pantalla hasta 820 px) la memoria gráfica es lo que cierra la
+  // pestaña. Con él, los mapas de sombra son más pequeños (motor/luz.js) y solo unos pocos cuadros están a la vez en
+  // su versión fina (cuadros.js). ?ligero y ?completo lo fuerzan, para comparar.
+  const ligero=/[?&]ligero\b/.test(location.search)||!/[?&]completo\b/.test(location.search)&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820;
   const renderer = new THREE.WebGLRenderer({canvas,antialias:!wantPost,powerPreference:'high-performance'});
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('Se ha perdido la imagen. Recargando…',60000);});
   canvas.addEventListener('webglcontextrestored',()=>location.reload());
@@ -57,7 +62,7 @@ export function crear({meta,ASSETS,VER,loco,createPostprocess,createRealEnvironm
   window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.fov=fovFor(camera.aspect);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);post?.setSize();});
   return {
     // Fijo.
-    meta,ASSETS,VER,loco,createRealEnvironment,$,V,b2t,toast,meshName,matchesSourceName,CALM,
+    meta,ASSETS,VER,loco,createRealEnvironment,$,V,b2t,toast,meshName,matchesSourceName,CALM,ligero,
     canvas,renderer,scene,camera,post,fovFor,ambientSky,sun,sunFar,floor,
     POIS:meta.pois??[{name:'Entrada',pos:[13.3,1.3,0]},{name:'Patio',pos:[3,0,0]}],
     player:new THREE.Vector3(11,0,1.3),   // los pies del visitante

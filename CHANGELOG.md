@@ -2,6 +2,28 @@
 
 ---
 
+## [2026-12-13] — Menos memoria gráfica en teléfonos
+
+Restaurar el estado previo: `git reset --hard pre-memoria-movil-20261213`.
+
+Sergio: «revisa y optimiza el riesgo real en móvil: la memoria gráfica».
+
+### Rendimiento
+- Medido: tras recorrer todos los lugares la web ocupaba unos 520 MB de memoria gráfica (398 de texturas, 121 de mapas de sombra), suficiente para que un teléfono modesto cierre la pestaña.
+- Perfil ligero, solo en teléfonos y tabletas pequeñas (puntero táctil y lado corto de pantalla hasta 820 px): unos 290 MB, 225 menos.
+  - Mapas de sombra más pequeños (2.048, 2.048 y 1.024 px), con la penumbra ajustada para que mida lo mismo.
+  - Como mucho 4 cuadros en su versión fina a la vez, los más cercanos; el resto, el del modelo, que de lejos se ve igual.
+- El escritorio no cambia.
+
+### Comprobado
+- En pantalla de teléfono emulada (375 × 812), seis vistas con perfil completo y con perfil ligero: difieren lo mismo que dos cargas iguales entre sí. Sin errores de consola.
+- Sin medir en un teléfono real.
+
+### Técnico
+- `?ligero` y `?completo` fuerzan el perfil, para comparar. Los módulos del estudio reciben `ligero`.
+
+---
+
 ## [2026-12-13] — Motor troceado en módulos
 
 Restaurar el estado previo: `git reset --hard 8328206` (lo publicado antes del troceo, con las pantallas navegables). `pre-modulos-20261213` es el punto de partida del troceo, anterior a esas pantallas.

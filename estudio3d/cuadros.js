@@ -67,7 +67,7 @@ function tramaDeLino(THREE, fino) {
   return t;
 }
 
-export default function ({ THREE, scene, renderer, camera, ASSETS, colliders, meta }) {
+export default function ({ THREE, scene, renderer, camera, ASSETS, colliders, meta, ligero }) {
   const V = meta?.version ? '?v=' + meta.version : '';   // con versión, el servidor los deja guardar un año (vercel.json)
   try { scene.userData.sombrasCuadros = sombrasDeContacto(THREE, scene, colliders); } catch (error) { console.warn('Sombras de los cuadros no aplicadas:', error); }
   const listo = () => document.getElementById('loadStatus')?.textContent.startsWith('Todo listo');
@@ -84,7 +84,11 @@ export default function ({ THREE, scene, renderer, camera, ASSETS, colliders, me
     // Cada cuadro fino se descarga cuando se está a menos de CERCA metros, el más próximo primero (Sergio, 13/12/2026:
     // «revisa rendimiento, optimiza el código»): quien no pasea hasta el patio no baja sus cuadros. De lejos, el del
     // modelo ocupa en pantalla menos píxeles de los que tiene.
+    // Perfil ligero (teléfonos): cada cuadro fino ocupa 12 MB de memoria gráfica y hay 19. Solo los TOPE más cercanos
+    // están a la vez en fino; al cargar otro, el más lejano vuelve al del modelo, que de lejos se ve igual.
+    const TOPE = ligero ? 4 : Infinity, finos = [];
     const CERCA = 7, donde = new Map(), p = new THREE.Vector3(), ojo = new THREE.Vector3();
+    const lejos = nombre => Math.min(...donde.get(nombre).map(q => p.copy(q).sub(ojo).length()));
     scene.traverse(o => { if (o.isMesh) for (const t of [].concat(o.material)) if (lienzos.has(t)) { if (!donde.has(t.name)) donde.set(t.name, []); donde.get(t.name).push(o.getWorldPosition(new THREE.Vector3())); } });
     const faltan = Object.entries(indice).filter(([nombre]) => donde.has(nombre));
     scene.userData.cuadrosFinos = { total: faltan.length, cargados: 0 };
@@ -92,6 +96,8 @@ export default function ({ THREE, scene, renderer, camera, ASSETS, colliders, me
       camera.getWorldPosition(ojo);
       let mejor = -1, d = CERCA;
       faltan.forEach(([nombre], i) => { for (const q of donde.get(nombre)) { const dq = p.copy(q).sub(ojo).length(); if (dq < d) { d = dq; mejor = i; } } });
+      // Lleno: solo entra uno claramente más cercano que el más lejano de los finos (medio metro, para que no bailen).
+      if (mejor >= 0 && finos.length >= TOPE && d > Math.max(...finos.map(f => lejos(f.nombre))) - .5) mejor = -1;
       if (mejor < 0) { await new Promise(r => setTimeout(r, 500)); continue; }
       const [nombre, dato] = faltan.splice(mejor, 1)[0], usos = [...lienzos].filter(t => t.name === nombre);
       try {
@@ -100,7 +106,16 @@ export default function ({ THREE, scene, renderer, camera, ASSETS, colliders, me
         nueva.offset.copy(vieja.offset); nueva.repeat.copy(vieja.repeat); nueva.rotation = vieja.rotation; nueva.center.copy(vieja.center);
         nueva.anisotropy = fino; nueva.needsUpdate = true;
         for (const t of usos) { t.map = nueva; t.needsUpdate = true; }
-        vieja.dispose(); scene.userData.cuadrosFinos.cargados++;
+        scene.userData.cuadrosFinos.cargados++;
+        if (!ligero) vieja.dispose();
+        else {
+          finos.push({ nombre, dato, usos, nueva, vieja });
+          while (finos.length > TOPE) {
+            const f = finos.reduce((a, b) => lejos(b.nombre) > lejos(a.nombre) ? b : a); finos.splice(finos.indexOf(f), 1);
+            for (const t of f.usos) { t.map = f.vieja; t.needsUpdate = true; }
+            f.nueva.dispose(); faltan.push([f.nombre, f.dato]); scene.userData.cuadrosFinos.cargados--;
+          }
+        }
       } catch (error) { console.warn('Cuadro sin versión fina:', nombre, error); }
     }
   })();

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 
 export function crear(E){
   const {V,b2t,$,toast,meta,ASSETS,VER,meshName,renderer,scene,camera,player,sun,sunFar,ambientSky,refreshReflections}=E;
+  const ligero=E.ligero;
   // Sombra del sol en dos capas: la 0 (cerca, nítida, sigue a Sergio) y la 1 (todo el solar, fija, pintada una vez).
   // La luz 1 no alumbra (intensidad 0); solo presta su mapa donde la 0 no llega, con un fundido en el borde.
   // Una tercera luz con sombra (la 2: el sol del norte de la web) usa su propio mapa, sin capas.
@@ -176,7 +177,9 @@ float sunCascadeShadow(){
   const sunDirection=new THREE.Vector3(-15,28,-20).normalize();
   // Near layer 32 m wide at 3072 px: the same ~1 cm per texel as 44 m at 4096, with half the casters and pixels to
   // redraw each frame (11/12); beyond it the far layer takes over as before.
-  const SHADOW_HALF=16,SHADOW_MAP=3072,SHADOW_MAP_FAR=4096,SHADOW_FAR=75,SHADOW_FAR_CENTRE=new THREE.Vector3(3,0,0);
+  // Perfil ligero (teléfonos): mapas de 2048 px, 84 MB menos de memoria gráfica entre las tres sombras. La penumbra se
+  // da en téxeles: se reduce en la misma proporción para que mida lo mismo en el suelo.
+  const SHADOW_HALF=16,SHADOW_MAP=ligero?2048:3072,SHADOW_MAP_FAR=ligero?2048:4096,SHADOW_FAR=75,SHADOW_FAR_CENTRE=new THREE.Vector3(3,0,0);
   function configureDaylight(){
     const L=meta.lighting??{};
     renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=L.exposure??1.05;
@@ -186,14 +189,14 @@ float sunCascadeShadow(){
     sun.shadow.mapSize.set(SHADOW_MAP,SHADOW_MAP);sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;shadowLast.x=NaN;
     Object.assign(sun.shadow.camera,{left:-SHADOW_HALF,right:SHADOW_HALF,top:SHADOW_HALF,bottom:-SHADOW_HALF,near:20,far:100});   // ±40 m along the ray around Sergio
     sun.shadow.camera.updateProjectionMatrix();
-    sun.shadow.radius=L.shadowSoftness??2.2;sun.shadow.blurSamples=12;
+    sun.shadow.radius=(L.shadowSoftness??2.2)*SHADOW_MAP/3072;sun.shadow.blurSamples=12;
     sun.shadow.bias=-.00008;sun.shadow.normalBias=.022;
     // Capa lejana: 150 m de lado centrados en la casa, 3,7 cm por texel; fija mientras no cambie el sol.
     sunFar.shadow.mapSize.set(SHADOW_MAP_FAR,SHADOW_MAP_FAR);sunFar.shadow.map?.dispose();sunFar.shadow.map=null;
     Object.assign(sunFar.shadow.camera,{left:-SHADOW_FAR,right:SHADOW_FAR,top:SHADOW_FAR,bottom:-SHADOW_FAR,near:1,far:400});
     sunFar.shadow.camera.updateProjectionMatrix();
-    sunFar.shadow.radius=L.shadowSoftness??2.2;sunFar.shadow.blurSamples=12;
-    sunFar.shadow.bias=-.0002;sunFar.shadow.normalBias=.07;
+    sunFar.shadow.radius=(L.shadowSoftness??2.2)*SHADOW_MAP_FAR/4096;sunFar.shadow.blurSamples=12;
+    sunFar.shadow.bias=-.0002;sunFar.shadow.normalBias=.07*4096/SHADOW_MAP_FAR;
     sunFar.target.position.copy(SHADOW_FAR_CENTRE);sunFar.position.copy(SHADOW_FAR_CENTRE).addScaledVector(sunDirection,180);
     sunFar.target.updateMatrixWorld();sunFar.updateMatrixWorld();sunFar.shadow.needsUpdate=true;
   }
@@ -204,7 +207,7 @@ float sunCascadeShadow(){
   // sur. Sus rebotes van en la luz horneada (herramientas/hornear_luz.sh hornea con los dos soles).
   function configureNorthSun(){
     const N=meta.solNorte;if(!N||E.sunNorte)return;
-    const d=V(...N.sunDirection).normalize(),size=N.shadowMap??2048;
+    const d=V(...N.sunDirection).normalize(),size=(N.shadowMap??2048)/(ligero?2:1);
     E.sunNorte=new THREE.DirectionalLight('#ffffff',sun.intensity*N.sun/(meta.lightPresets?.[0]?.sun??N.sun));
     E.sunNorte.color.setRGB(...N.sunColorLinear,THREE.LinearSRGBColorSpace);
     E.sunNorte.castShadow=true;E.sunNorte.shadow.autoUpdate=false;E.sunNorte.shadow.mapSize.set(size,size);
@@ -216,7 +219,7 @@ float sunCascadeShadow(){
     for(const x of [lo[0],hi[0]])for(const y of [lo[1],hi[1]])for(const z of [-.3,Math.max(hi[2],3.4)+.6])box.expandByPoint(b2t([x,y,z]).applyMatrix4(cam.matrixWorldInverse));
     Object.assign(cam,{left:box.min.x-.5,right:box.max.x+.5,bottom:box.min.y-.5,top:box.max.y+.5,near:Math.max(1,-box.max.z-2),far:-box.min.z+2});
     cam.updateProjectionMatrix();
-    E.sunNorte.shadow.radius=sun.shadow.radius;E.sunNorte.shadow.bias=-.0002;E.sunNorte.shadow.normalBias=.04;E.sunNorte.shadow.needsUpdate=true;
+    E.sunNorte.shadow.radius=sun.shadow.radius*3072/SHADOW_MAP/(ligero?2:1);E.sunNorte.shadow.bias=-.0002;E.sunNorte.shadow.normalBias=.04;E.sunNorte.shadow.needsUpdate=true;
   }
   const shadowTexel=2*SHADOW_HALF/SHADOW_MAP,shadowFocus=new THREE.Vector3(),shadowLast=new THREE.Vector3(NaN,0,0),shadowLastSun=new THREE.Vector3();let shadowIdle=0;
   function updateSunShadow(){
