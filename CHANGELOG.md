@@ -4,7 +4,7 @@
 
 ## [2026-12-13] — Motor troceado en módulos
 
-Restaurar el estado previo: `git reset --hard pre-modulos-20261213`.
+Restaurar el estado previo: `git reset --hard 8328206` (lo publicado antes del troceo, con las pantallas navegables). `pre-modulos-20261213` es el punto de partida del troceo, anterior a esas pantallas.
 
 Sergio: «revisa rendimiento, optimiza el código». No cambia nada de lo que se ve ni de cómo se maneja.
 
@@ -29,6 +29,18 @@ Sergio: «revisa rendimiento, optimiza el código». No cambia nada de lo que se
 - Siguen en el código, sin uso con el modelo actual: espejos, valla, televisor, horas del sol (hay una sola) y hojas correderas de vidrio. No estaban en el encargo.
 - Los avisos de WebGL en consola («Mismatch between texture format and sampler type») ya salían antes del troceo.
 - El taburete del estudio no es un asiento: lo ocupa la figura de Sergio (`sergio-sentado.js` lo retira de los asientos). Donde se puede sentar el visitante es en el banco de la zona chill.
+
+---
+
+## [2026-12-13] — Pantallas navegables desde la escena
+
+Restaurar el estado previo: `git reset --hard pre-pantallas-directas-20261213`.
+
+Sergio: «haz el camino 1 mixto en las pantallas».
+
+### Cambiado
+- Tocar un título del menú de la pantalla cambia la página ahí mismo, sin acercar la cámara; el botón «<» de cada página vuelve al menú en la misma posición (`estudio3d/panel-ventana.js`).
+- La cámara solo se acerca al tocar el contenido de una página (vídeo, texto largo) o la pantalla de Sergio. Lo demás, igual: Esc, moverse o arrastrar la cierran.
 
 ---
 
