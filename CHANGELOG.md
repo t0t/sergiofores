@@ -2,6 +2,21 @@
 
 ---
 
+## [2026-12-13] — Carga sin parón y barra animada
+
+Restaurar el estado previo: `git reset --hard pre-rendimiento-20261213`.
+
+### Corregido
+- La página se quedaba parada unos 20 s en «Cargando 100 %»: el dibujo de las líneas se calculaba en ese momento (decenas de miles de rayos). Ahora las líneas viajan ya calculadas en `estudio3d/assets/lineas.json` (15 KB) y se ponen en 0,1 s.
+- La barra de carga no daba señal de vida cuando el número no avanzaba: ahora la recorre un destello continuo y el porcentaje late.
+
+### Técnico
+- `lineas.json` lleva la firma del modelo. Si no casa (modelo o reglas nuevas), las líneas se calculan en el navegador a trozos, sin congelar, y hay que volver a guardarlas (ver `docs/estudio-3d.md`).
+- Medido: el fotograma cuesta unos 5 ms (277 llamadas de dibujo); ahí no había nada que arreglar.
+- `scene.userData.tiempos` guarda lo que tarda cada módulo del estudio; `__almadrava._renderer()` da acceso a las cifras de dibujo.
+
+---
+
 ## [2026-12-13] — Huecos de pantalla completos en el interior
 
 Restaurar el estado previo: `git reset --hard pre-huecos-completos-20261213`.

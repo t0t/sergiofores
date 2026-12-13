@@ -157,6 +157,15 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
 1. Guardar `modelo/casa-web.blend` (si se rehace desde el de arquitectura: copiarlo ahí y pasarle `herramientas/modelo_web.py`).
 2. `zsh herramientas/exportar_modelo.sh`, `zsh herramientas/hornear_luz.sh` (arregla el estudio y hornea la luz) y `zsh herramientas/actualizar.sh`. Si solo cambian metadatos o módulos, basta el último.
 
+## Líneas ya calculadas
+
+Sergio, 13/12/2026: «tarda en cargar, el loading se queda parado al final, no indica visualmente que algo está cargando con una animación»; «revisa rendimiento, optimiza el código».
+
+- `estudio3d/assets/lineas.json` guarda los tramos de línea ya calculados, con la firma del modelo (`REGLAS`, número de piezas de muro, vértices e índices, posición de las pantallas). `muros-linea.js` lo carga y dibuja en 0,1 s.
+- Si la firma no casa, calcula las líneas en el navegador (unos 10 s, a trozos, sin congelar) y avisa en la consola. Entonces hay que volver a guardarlas: en la consola, `copy(__almadrava._scene().userData.murosLinea.cocer())` y pegar en `estudio3d/assets/lineas.json`.
+- Toca regenerarlo tras cambiar el modelo (`house.glb`) o las reglas de las líneas; al cambiar reglas, subir `REGLAS` en `muros-linea.js`.
+- `scene.userData.murosLinea.cocidas` dice si vinieron del archivo; `scene.userData.tiempos`, lo que tarda cada módulo.
+
 ## Controles
 
 W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, girar la vista · arrastrar, mirar · Espacio, saltar · E, sentarse · M, menú · R, inicio · clic en una pantalla o en Sergio, abrirla · Esc, cerrarla. El menú es un único botón, un icono de tres rayas (Sergio, 13/12/2026: «convierte el botón MENÚ en un icono»; 20 px, trazo 1,5, casilla de 44 px), que se despliega al pasar el cursor. En móvil, mando táctil.
