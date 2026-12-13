@@ -2,6 +2,16 @@
 
 ---
 
+## [2026-12-13] — Enredadera con hojas de verdad
+
+Restaurar el estado previo: `git reset --hard pre-enredadera-20261213`.
+
+### Cambiado
+- La enredadera del muro del estudio al patio deja los pentágonos planos (textura de 256 px) por hojas de hiedra recortadas, con nervios, relieve y brillo, curvadas y colgando con la punta hacia abajo; más espesor (14.200 hojas), tallos que las sostienen, sombra propia y brisa. `estudio3d/enredadera.js`; nada nuevo que descargar.
+- El resto suelto de la enredadera de la fachada norte (244 triángulos de un solo verde) deja de pintarse.
+
+---
+
 ## [2026-12-13] — Copy: «Desarrollo con IA»
 
 Restaurar el estado previo: `git reset --hard pre-copy-desarrollo-con-ia-20261213`.
