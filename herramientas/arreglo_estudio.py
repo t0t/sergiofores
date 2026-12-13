@@ -21,7 +21,7 @@ Uso: python3 herramientas/arreglo_estudio.py casa.glb salida.glb informe.json
 import sys, json, struct, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from que_viaja import destino
+from que_viaja import destino, PLANTAS_APARTE
 
 entrada, salida, informe = sys.argv[1:4]
 raw = open(entrada, 'rb').read(); nj = struct.unpack_from('<I', raw, 12)[0]
@@ -127,6 +127,7 @@ fuera = {}
 for i in con_malla:
     if 'mesh' not in N[i]: continue
     d = destino(N[i].get('name', ''), N[raiz(i)].get('name', ''), cajas[i][0].tolist(), cajas[i][1].tolist())
+    if PLANTAS_APARTE.search(N[i].get('name', '')): d = 'plantas'
     if d not in ('casa', 'apoyo'): fuera[d] = fuera.get(d, 0) + 1; del N[i]['mesh']
 
 cab = json.dumps(J, separators=(',', ':')).encode(); cab += b' ' * (-len(cab) % 4)

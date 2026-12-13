@@ -1,6 +1,6 @@
 {
- "triangulos_antes": 89635,
- "triangulos_despues": 65222,
+ "triangulos_antes": 85171,
+ "triangulos_despues": 60961,
  "primitivas_fuera": 36,
  "piezas_fuera": [
   "antepecho_ventanal_norte_salon",
@@ -153,16 +153,6 @@
    "fuera": 72
   },
   {
-   "pieza": "enredadera_web_muro_norte_estudio_2",
-   "triangulos": 6000,
-   "fuera": 63
-  },
-  {
-   "pieza": "cojin_banco_chill_3",
-   "triangulos": 1500,
-   "fuera": 63
-  },
-  {
    "pieza": "tabique_lavanderia_bano",
    "triangulos": 60,
    "fuera": 60
@@ -188,11 +178,6 @@
    "fuera": 52
   },
   {
-   "pieza": "cojin_banco_chill_1",
-   "triangulos": 1500,
-   "fuera": 48
-  },
-  {
    "pieza": "fachada_norte_cocina_oeste",
    "triangulos": 42,
    "fuera": 42
@@ -206,11 +191,6 @@
    "pieza": "plataforma_aplanamiento",
    "triangulos": 658,
    "fuera": 33
-  },
-  {
-   "pieza": "cojin_banco_chill_2",
-   "triangulos": 1500,
-   "fuera": 32
   },
   {
    "pieza": "puerta_corredera_despensa_cocina",
@@ -239,6 +219,26 @@
   },
   {
    "pieza": "puerta_dormitorio_norte",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "puerta_bano_oeste",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "pano_entre_ventanas_norte",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "muro_web_recibidor_jardin",
+   "triangulos": 12,
+   "fuera": 12
+  },
+  {
+   "pieza": "muro_web_norte_salon",
    "triangulos": 12,
    "fuera": 12
   }

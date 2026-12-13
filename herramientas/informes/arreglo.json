@@ -789,9 +789,10 @@
   }
  },
  "no_viajan": {
-  "vaciado": 488,
-  "lejos": 1027,
-  "fuera": 39,
+  "vaciado": 482,
+  "lejos": 1019,
+  "fuera": 42,
+  "plantas": 51,
   "sotano": 1182,
   "hueco": 11
  },

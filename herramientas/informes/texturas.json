@@ -28,9 +28,24 @@
    "mr": 324
   }
  },
+ "MAT_tela_exterior_ocre_rojizo_gastado_repetible": {
+  "color_medio": [
+   132.1,
+   90.9,
+   63.2
+  ],
+  "rugosidad_media": 0.92,
+  "antes_kb": 53,
+  "despues_kb": 618,
+  "kb": {
+   "color": 254,
+   "normal": 305,
+   "mr": 60
+  }
+ },
  "total": {
-  "antes_kb": 409,
-  "despues_kb": 2200,
-  "imagenes": 48
+  "antes_kb": 462,
+  "despues_kb": 2818,
+  "imagenes": 53
  }
 }

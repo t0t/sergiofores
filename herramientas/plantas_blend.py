@@ -25,6 +25,13 @@ QUEDAN = {
     'lentisco': ('mata_lentisco_patio_01', None),
     'hojas_largas': ('planta_hojas_largas_04', None),
 }
+# Plantas que la web pone en otro sitio: metros en x e y (Blender) desde donde están en el .blend y giro en planta
+# (grados, sobre su pie).
+# Sergio, 13/12/2026: «reubica las plantas del lado este del patio en otro lugar y en esa pared cuelga 2 o 3 cuadros»:
+# la strelitzia nicolai pasa del muro este al parterre de la entrada, contra el machón de hiedra que hay entre la
+# entrada de la galería y la pantalla (girada para que su abanico siga ese muro); la cordyline, a la esquina
+# suroeste, junto al filodendro. En el lado este no cabe sin tapar un cuadro o la corredera de corten.
+MOVER = {'strelitzia_nicolai': (-6.805, -0.65, -90), 'cordyline': (-10.2, -1.9, 0)}
 sc = bpy.context.scene; informe = {}; fuera = []
 
 def caja(puntos):
@@ -59,8 +66,11 @@ for especie, (nombre, original) in QUEDAN.items():
         fuera += [x for x in nuevos if x is not d]
     else:
         d = o.copy(); sc.collection.objects.link(d)
+    if especie in MOVER:
+        dx, dy, giro = MOVER[especie]; pie = Matrix.Translation(o.matrix_world.translation)
+        d.matrix_world = Matrix.Translation((dx, dy, 0)) @ pie @ Matrix.Rotation(giro * pi / 180, 4, 'Z') @ pie.inverted() @ d.matrix_world
     d.name = 'planta_web_' + especie; d.hide_viewport = False; d.hide_render = False; d.hide_set(False)
-    dato['caras'] = len(d.data.polygons); dato['posicion'] = [round(x, 3) for x in o.matrix_world.translation]; dato['escala'] = [round(x, 3) for x in o.matrix_world.to_scale()]
+    dato['caras'] = len(d.data.polygons); dato['posicion'] = [round(x, 3) for x in d.matrix_world.translation]; dato['escala'] = [round(x, 3) for x in o.matrix_world.to_scale()]
     dato['materiales'] = [m.name for m in d.data.materials if m]; informe[especie] = dato
 
 for x in bpy.data.objects:   # también lo oculto que el .blend guardó seleccionado: select_all no lo alcanza

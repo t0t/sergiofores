@@ -2,6 +2,20 @@
 
 ---
 
+## [2026-12-13] — Muro este con cuadros, plantas reubicadas y banco de madera
+
+Restaurar el estado previo: `git reset --hard pre-pared-este-y-banco-20261213` (y el modelo: `.trabajo/casa-web.antes-pared-este.blend` sobre `modelo/casa-web.blend`).
+
+### Cambiado
+- Muro este del patio: tres cuadros de 1,30 m (los que quedaban guardados).
+- La strelitzia nicolai pasa al parterre de la entrada, entre la entrada de la galería y la pantalla; la cordyline, a la esquina suroeste.
+- Banco de la zona chill: tablones de madera de foto; sin cojines.
+- Las plantas ya no dejan sombra horneada (la da el sol en vivo).
+- «Desarrollo con IA»: animación de una interfaz que se construye (HTML y CSS, en blanco, negro y grises, sin fondo).
+- Pantallas: su blanco, dentro de la escena, baja a un gris claro que casa con la luz; al abrirse vuelve al blanco.
+
+---
+
 ## [2026-12-13] — Pantalla: vídeo «Corriente de formas» y sin botones «Menú»
 
 Restaurar el estado previo: `git reset --hard pre-video-corriente-20261213`.

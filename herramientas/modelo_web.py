@@ -143,7 +143,8 @@ informe['dentro_del_vaso'] = sorted(o.name for o in sc.objects if visible(o) and
 AQUI = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(os.path.dirname(AQUI), 'modelo', 'texturas')
 EXPO_Z, SEPARA = 1.55, .006
 # muro: (un punto de su línea, sentido a lo largo); hacia el patio queda a la derecha de ese sentido
-MUROS_EXPO = {'oeste': (Vector((-3.45, 0, 0)), Vector((0, 1, 0))), 'norte': (Vector((-3.4, 4.45, 0)), Vector((11.5, -3.3, 0)).normalized())}
+MUROS_EXPO = {'oeste': (Vector((-3.45, 0, 0)), Vector((0, 1, 0))), 'norte': (Vector((-3.4, 4.45, 0)), Vector((11.5, -3.3, 0)).normalized()),
+              'este': (Vector((8.146, 0, 0)), Vector((0, -1, 0)))}
 EXPO = [  # lienzo, muro, metros a lo largo de la línea del muro
  ('cuadro130_beraja_fachada_norte', 'oeste', 2.95),
  ('cuadro130_tela_amarillo_verde_fachada_norte', 'oeste', 0.95),
@@ -153,6 +154,11 @@ EXPO = [  # lienzo, muro, metros a lo largo de la línea del muro
  ('cuadro130_chartreuse_violeta_frambuesa_gris_agua_garaje', 'norte', 5.35),   # donde colgaban los sillones
  ('cuadro130_carmin_limon_cian_gris_lavanda_parking', 'norte', 7.35),
  ('cuadro_naranja_rojo_cocina', 'norte', 9.275),                               # 1,15 m: mismo hueco de 70 cm que los demás
+ # Muro este (Sergio, 13/12/2026: «en esa pared cuelga 2 o 3 cuadros de 130cm, los que quepan»): caben tres en sus
+ # 5,8 m (de la esquina con el muro norte a la corredera de corten), con 47,5 cm entre ellos y a los extremos.
+ ('cuadro130_ceruleo_ciruela_ocre_gris_salvia_garaje', 'este', 0.02),
+ ('cuadro_multicolor_recibidor', 'este', 1.795),
+ ('cuadro130_miel_indigo_gris_musgo_orquidea_parking', 'este', 3.57),
 ]
 # Paredes del patio enrasadas: muro: (un punto de su línea, sentido a lo largo, tramo en el que se mide). Hacia el patio
 # queda a la derecha del sentido.

@@ -84,7 +84,16 @@ def suelo(media, color0, rug0):
     mr = np.dstack([np.full_like(rug, 255), rug, np.zeros_like(rug)])
     return {'color': (jpg(c, 84), .5), 'mr': (jpg(mr, 85), .5), 'factor_rugosidad': 1.0}
 
+# Banco de la zona chill (Sergio, 13/12/2026: «dale una textura real al banco de la zona chill y elimina los cojines»):
+# tablones de madera de foto (brown_planks_09, repetible), con su relieve y su brillo; se repite cada 2 m.
+TABLONES = os.environ.get('FOTO_TABLONES', '/Users/a01234/CEREBRO-DIGITAL/2/CASAS/casa-almadrava-blanes/blender/textures/brown_planks_09_%s_2k.jpg')
+def banco(media, color0, rug0):
+    foto = lambda k, modo: np.asarray(Image.open(TABLONES % k).convert(modo).resize((1024, 1024), Image.LANCZOS)).astype(float)
+    rug = foto('rough', 'L'); mr = np.dstack([np.full_like(rug, 255), rug, np.zeros_like(rug)])
+    return {'color': (jpg(foto('diff', 'RGB'), 86), 1.0), 'normal': (jpg(foto('nor_gl', 'RGB'), 90), 1.0), 'mr': (jpg(mr, 85), 1.0), 'factor_rugosidad': 1.0}
+
 MATERIALES = {'hormigon_impreso_repetible': muros, 'hormigon_pulido_suelo_repetible': suelo}
+if os.path.exists(TABLONES % 'diff'): MATERIALES['MAT_tela_exterior_ocre_rojizo_gastado_repetible'] = banco
 SIGNO_Y = 1    # verde hacia arriba (convención de glTF), comprobado contra el relieve que horneó el tour
 
 raw = open(entrada, 'rb').read()

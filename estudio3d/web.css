@@ -92,6 +92,38 @@ button{touch-action:manipulation}
 .pantalla-medio{position:absolute;margin:0;left:54%;right:calc(var(--u)*.09);top:calc(var(--u)*.2);bottom:calc(var(--u)*.09)}
 .pantalla-medio img,.pantalla-medio video{display:block;width:100%;height:100%;object-fit:cover}
 .pantalla-medio--entera img,.pantalla-medio--entera video{object-fit:contain}
+/* Animación de «Desarrollo con IA»: una interfaz que se construye, en blanco, negro y grises, sin fondo. A la izquierda
+   se escribe el código; a la derecha aparece lo que crea. Cada pieza entra en su segundo (--d); a los 12 s el módulo la reinicia. */
+.pantalla-ui{--l:calc(var(--u)*.003);border:var(--l) solid #111;display:grid;grid-template-columns:38% 62%;overflow:hidden}
+.ui-codigo,.ui-vista{animation:ui-fin .5s 11.4s both}
+.ui-codigo{padding:8% 5%;border-right:var(--l) solid #d0d0d0;font:calc(var(--u)*.017)/2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#767676}
+.ui-codigo span{display:block;white-space:nowrap;overflow:hidden;max-width:0;animation:ui-escribe .8s steps(24) var(--d) both}
+.ui-codigo .s{margin-left:1.2em}
+.ui-codigo .c{color:#111}
+.ui-vista{padding:0 8%;display:grid;grid-template:6% 9% 3% 56% 3% 9%/22% 1fr;column-gap:5%}
+.ui-barra,.ui-lado,.ui-tarjeta,.ui-boton{animation:ui-entra .5s var(--d) both}
+.ui-barra{grid-area:2/1/3/-1;border:var(--l) solid #111;display:flex;align-items:center;gap:5%;padding:0 4%}
+.ui-barra i{width:calc(var(--u)*.022);height:calc(var(--u)*.022);background:#111;border-radius:50%;margin-right:auto}
+.ui-barra b{width:12%;height:calc(var(--u)*.008);background:#999}
+.ui-lado{grid-area:4/1/7/2;background:#e4e4e4;padding:14%;display:flex;flex-direction:column;gap:calc(var(--u)*.02)}
+.ui-lado b{height:calc(var(--u)*.01);background:#999}
+.ui-lado b:nth-child(2){width:70%}.ui-lado b:nth-child(4){width:55%}
+.ui-rejilla{grid-area:4/2/5/3;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:6%}
+.ui-tarjeta{border:var(--l) solid #111;padding:8%;display:flex;flex-direction:column;gap:calc(var(--u)*.012)}
+.ui-tarjeta i{display:block;flex:1;background:#cfcfcf}
+.ui-tarjeta b{height:calc(var(--u)*.008);background:#999}
+.ui-tarjeta b:last-child{width:60%}
+.ui-tarjeta.ui-nueva{background:#111}
+.ui-tarjeta.ui-nueva i{background:#555}
+.ui-tarjeta.ui-nueva b{background:#ddd}
+.ui-boton{grid-area:6/2/7/3;justify-self:start;display:flex;align-items:center;font:500 calc(var(--u)*.024)/1 'Montserrat',sans-serif;color:#111;padding:0 1.3em;border:var(--l) solid #111;animation:ui-entra .5s var(--d) both,ui-pulsa .6s 7.6s both}
+.ui-cursor{position:absolute;width:calc(var(--u)*.03);left:60%;top:96%;animation:ui-cursor 12s ease-in-out both}
+@keyframes ui-escribe{to{max-width:100%}}
+@keyframes ui-entra{from{opacity:0;transform:translateY(calc(var(--u)*.02))}}
+@keyframes ui-pulsa{0%{background:transparent;color:#111}35%{background:#111;color:#fff;transform:scale(.93)}100%{background:#111;color:#fff}}
+@keyframes ui-fin{to{opacity:0}}
+@keyframes ui-cursor{0%{left:85%;top:96%;opacity:0}4%{opacity:1}9%{left:72%;top:10%}19%{left:48%;top:42%}33%{left:66%;top:30%}43%{left:86%;top:30%}55%{left:62%;top:80%}62%{left:62%;top:81%;transform:none}64%{transform:scale(.8)}67%{transform:none}80%{left:66%;top:60%;opacity:1}94%{left:90%;top:92%;opacity:1}100%{left:90%;top:92%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.pantalla-ui *{animation:none!important}.ui-codigo span{max-width:100%}.ui-cursor{display:none}}
 .pantalla-pagina h2.pantalla-nombre{font-weight:700;letter-spacing:.35em;white-space:nowrap}
 .pantalla .pantalla-salir{position:absolute;right:calc(var(--u)*.07);top:calc(var(--u)*.06);font-size:calc(var(--u)*.09);line-height:1}
 /* Guía de teclas al entrar (estudio3d/guia-teclas.js): W A S D y ← →, dibujadas abajo en el centro, que se pulsan

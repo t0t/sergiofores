@@ -1,88 +1,23 @@
 {
  "entrada": "/Users/a01234/CLAUDE-ESPACIO/sergiofores-estudio-3d/.trabajo/casa_luz.glb",
- "bytes_entrada": 394930116,
- "bytes_salida": 11825956,
- "bytes_gz": 8542009,
+ "bytes_entrada": 394933004,
+ "bytes_salida": 11864228,
+ "bytes_gz": 8643995,
  "nodos_con_malla": 245,
  "triangulos": {
-  "casa": 101985,
+  "casa": 97521,
   "apoyo": 494
  },
- "triangulos_total": 102479,
- "notas_quitadas": 4891,
+ "triangulos_total": 98015,
+ "notas_quitadas": 4895,
  "huecos_estudio": [],
  "interiores_vaciados": {
   "objetos": 0,
   "triangulos": 0
  },
  "mallas": 185,
- "materiales": 78,
- "texturas": 54,
- "imagenes": 54,
- "quitado_mas_pesado": [
-  [
-   "techo",
-   50748
-  ],
-  [
-   "cordyline_red_star_patio_1",
-   6000
-  ],
-  [
-   "cordyline_red_star_patio_02",
-   6000
-  ],
-  [
-   "GIRO_NORTE_QART",
-   4654
-  ],
-  [
-   "strelitzia_reginae_patio_1_web",
-   4500
-  ],
-  [
-   "strelitzia_reginae_terraza_1_web",
-   4500
-  ],
-  [
-   "colocasia_black_magic_patio_1_web",
-   4000
-  ],
-  [
-   "filodendro_selloum_patio_01_web",
-   4000
-  ],
-  [
-   "filodendro_selloum_patio_2_web",
-   4000
-  ],
-  [
-   "filodendro_selloum_patio_3_web",
-   4000
-  ],
-  [
-   "filodendro_selloum_patio_4_web",
-   4000
-  ],
-  [
-   "filodendro_selloum_patio_5_web",
-   4000
-  ],
-  [
-   "strelitzia_nicolai_patio_1_web",
-   4000
-  ],
-  [
-   "strelitzia_nicolai_patio_02_web",
-   4000
-  ],
-  [
-   "strelitzia_nicolai_patio_03_web",
-   4000
-  ],
-  [
-   "palmito_terraza_1",
-   1229
-  ]
- ]
+ "materiales": 80,
+ "texturas": 57,
+ "imagenes": 57,
+ "quitado_mas_pesado": []
 }

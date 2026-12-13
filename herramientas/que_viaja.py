@@ -15,10 +15,12 @@ APOYO = re.compile(r'^(suelo_meseta_casa|plataforma_aplanamiento|solera_acceso_e
 # La enredadera del garaje nace en el terreno, que no viaja: sin esta regla quedaban tres matas sueltas en lo alto.
 # El relleno de tierra al pie de la celosía del ventanal sur es terreno: sin el resto quedaba una losa de campo en el aire.
 FUERA = re.compile(r'coche_tesla|escalera_sotano|relleno_bajo_|^relleno_terreno_|^calle_|^terreno_|^valla_|^pino_|^seto_|^placas?_solar'
-                   r'|^sotano_|dintel_instalaciones|enredadera_fachada_sur_garaje', re.I)
+                   r'|^sotano_|dintel_instalaciones|enredadera_fachada_sur_garaje'
+                   r'|^cojin_banco_chill', re.I)   # Sergio, 13/12/2026: «elimina los cojines» (del banco de la zona chill)
 # Plantas (Sergio, 13/12/2026: «elimina las plantas duplicadas y, las que queden, dales un mesh más completo»): las
 # del modelo de la casa no viajan; la web pone una por especie, con su malla entera, desde su propio archivo
-# (herramientas/plantas.sh → estudio3d/plantas.js). Solo lo aplica el recorte: en el horneado de la luz siguen dando sombra.
+# (herramientas/plantas.sh → estudio3d/plantas.js). Tampoco entran en el horneado de la luz: la web las pone en otro
+# sitio y su sombra la da el sol en vivo.
 PLANTAS_APARTE = re.compile(r'^(?:colocasia|filodendro|strelitzia|cordyline|palmito|mata_palmito|mata_lentisco|planta_hojas_largas)_', re.I)
 # Huecos del estudio (Sergio, 11/12/2026): «quita los marcos negros de los ventanales del estudio y también los
 # cristales, los únicos 2 cristales serán los de la entrada a los estudios». El ventanal al patio (sobre su

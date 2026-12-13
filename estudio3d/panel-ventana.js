@@ -18,11 +18,16 @@ const FONDO_ESTUDIO = 3.9;                        // metros que la cámara puede
 const LUZ = 2.0, ENTRA = 0.9, SALE = 0.45;        // brillo de la pantalla (lo blanco, tras la exposición); segundos
 // Colores: los de la portada (css/tokens.css), leídos de la página; estos son el respaldo.
 const token = (nombre, respaldo) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || respaldo;
+// Blanco de la pantalla dentro de la escena (Sergio, 13/12/2026: «el fondo blanco de las pantallas está demasiado
+// quemado, no está engamado con la iluminación de la escena, debería ser un blanco más roto […] un blanco más gris
+// claro»): la pantalla no recibe luz, así que su blanco se baja a este tanto para que case con el hormigón que la
+// rodea; al acercarse vuelve al blanco entero, que es el de la página que se abre encima.
+const BLANCO_EN_ESCENA = 0.62;
 const FONDO = token('--color-bg', '#f0f0f0'), TINTA = token('--color-fg', '#111111'), TENUE = token('--color-text-secondary', '#767676');
 // Los cuatro títulos de la portada de la web clásica, con su línea y su contenido (Sergio, 13/12/2026: «al clicar en
 // los botones de la pantalla debe abrirse el contenido del botón que he clicado no otra pantalla igual»). El
 // contenido es el que ya tiene cada título en la web clásica (clasica.html): su imagen o su vídeo y, en la pintura,
-// sus textos. «Desarrollo con IA» aún no tiene material propio.
+// sus textos. «Desarrollo con IA» lleva una animación propia (ANIMACION_UI).
 export const PAGINAS = [
   { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es', imagen: { src: 'img/o1234/grafico-metamodelo-3.svg', alt: 'Diagrama de 01234', entera: true } },
   { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA', imagen: { src: 'img/corriente-formas-poster.webp', alt: 'Vídeo: Corriente de formas', entera: true, video: 'img/corriente-formas_web.mp4' } },   // el reel, a 540 × 960 para la web (15 MB; se descarga al darle a reproducir)
@@ -34,12 +39,26 @@ export const PAGINAS = [
         'El concepto de mis cuadros es 01234: el camino que hace cada uno, del lienzo vacío a la pintura terminada. Se explica por pasos, pero en la tela pasa todo a la vez.'],
       ['En el estudio', 'Ahora tengo unos cincuenta cuadros curándose, a la espera de otra veladura. Todavía no toca enseñarlos.'],
     ] },
-  { titulo: 'Desarrollo con IA', linea: 'diseño y programo aplicaciones' },
+  { titulo: 'Desarrollo con IA', linea: 'diseño y programo aplicaciones', ui: true },   // su contenido es la animación de abajo
 ];
 // La página de Sergio: la frase con la que ya se presenta la web (la descripción de la portada). Su nombre sale una
 // sola vez, como la marca en grande (Sergio, 13/12/2026: «no repitas mi nombre, debe aparecer una sola vez con la
 // tipo SERGIOFORES en grande»): `marca` quita el rótulo pequeño de arriba y pinta el título con su letra.
 export const SOBRE = [{ titulo: 'SERGIOFORES', marca: true, linea: 'Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones.' }];
+// Animación de «Desarrollo con IA» (Sergio, 13/12/2026: «añade una animación con el fondo blanco o transparente en
+// blanco, negro y grises con motiongraphics donde animadamente se vea simulación de interacción en una UI donde se
+// van creando elementos html, layouts, css, etc»). Es HTML y CSS de verdad (web.css, .pantalla-ui), sin fondo: a la
+// izquierda se escribe el código y a la derecha aparece lo que crea (barra, lateral, rejilla de tarjetas, botón); el
+// cursor pulsa el botón y nace otra tarjeta. Dura 12 s y vuelve a empezar. La vista se reparte en tantos por ciento
+// del recuadro, para que el cursor acierte con cada pieza a cualquier tamaño. `--d`: segundo en que entra cada pieza.
+const CODIGO_UI = [[0.2, '&lt;header&gt;'], [1.4, '&lt;nav&gt;'], [2.6, '&lt;main&gt;'], [3.0, 'display: grid', 'c'], [3.5, '&lt;article&gt;', 's'], [4.7, '&lt;article&gt;', 's'],
+  [5.6, '&lt;button&gt;'], [6.4, 'border: 1px solid', 'c'], [7.6, 'crear()', 'c'], [8.1, '&lt;article&gt;', 's']];
+const tarjeta = (d, clase = '') => `<div class="ui-tarjeta${clase}" style="--d:${d}s"><i></i><b></b><b></b></div>`;
+const ANIMACION_UI = '<figure class="pantalla-medio pantalla-ui" role="img" aria-label="Animación: una interfaz que se va construyendo, con su código"><div class="ui-codigo">'
+  + CODIGO_UI.map(([d, linea, clase]) => `<span${clase ? ` class="${clase}"` : ''} style="--d:${d}s">${linea}</span>`).join('') + '</div><div class="ui-vista">'
+  + '<div class="ui-barra" style="--d:.7s"><i></i><b></b><b></b><b></b></div><div class="ui-lado" style="--d:1.9s"><b></b><b></b><b></b><b></b></div>'
+  + `<div class="ui-rejilla">${tarjeta(3.9)}${tarjeta(5.1)}${tarjeta(8.5, ' ui-nueva')}</div><div class="ui-boton" style="--d:6.1s">Crear</div></div>`
+  + '<svg class="ui-cursor" viewBox="0 0 12 16" aria-hidden="true"><path d="M1 1v12l3.2-3 2 4.6 1.9-.8-2-4.5H11z" fill="#111" stroke="#fff" stroke-width=".8"/></svg></figure>';
 // hueco: Blender, metros; y: cara de la pantalla. fondo: cuánto puede retirarse la cámara a cada lado (−1, al norte
 // de la pantalla; +1, al sur). caras: por cuáles se ve encendida. inicio: página con la que nace (null: el menú).
 // ras: la cara del muro a cada lado (y). Con la pantalla abierta, la capa HTML llega hasta ahí y tapa el canto
@@ -75,7 +94,7 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   // Imágenes de las páginas, para el lienzo (la capa HTML carga las suyas).
   const fotos = PAGINAS.map(p => { if (!p.imagen) return null; const im = new Image(); im.onload = () => pintar(); im.src = p.imagen.src; return im; });
   function pintarPagina(p, x) {
-    const W = lienzo.width, tope = (p.imagen ? C.corte * W : W - x) - x, fin = (1 - C.abajo) * U;
+    const W = lienzo.width, tope = (p.imagen || p.ui ? C.corte * W : W - x) - x, fin = (1 - C.abajo) * U;
     const partir = texto => {
       const renglones = []; let renglon = '';
       for (const palabra of texto.split(' ')) {
@@ -91,6 +110,15 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
     };
     escribe(p.titulo, TINTA, C.tituloPagina, 1.1, 0); escribe(p.linea, TENUE, C.linea, 1.3, 0.03);
     for (const [cabeza, ...parrafos] of p.texto ?? []) { escribe(cabeza, TINTA, C.apartado, 1.2, 0.06); for (const q of parrafos) escribe(q, TENUE, C.parrafo, 1.4, 0.02); }
+    if (p.ui) {   // la animación, quieta y ya construida
+      const rx = C.medio * W, ry = C.arriba * U, rw = W - x - rx, rh = (1 - C.margen - C.arriba) * U, l = Math.max(1, .003 * U), vx = rx + .38 * rw, vw = .62 * rw;
+      ctx.strokeStyle = TINTA; ctx.lineWidth = l; ctx.strokeRect(rx, ry, rw, rh);
+      ctx.fillStyle = '#d0d0d0'; ctx.fillRect(vx, ry, l, rh);
+      ctx.fillStyle = '#999'; for (let i = 0; i < 10; i++) ctx.fillRect(rx + .02 * rw + (i > 3 && i < 6 || i > 8 ? .03 * rw : 0), ry + (.07 + i * .058) * rh, (.12 + (i * 7 % 5) * .035) * rw, .012 * rh);
+      ctx.strokeRect(vx + .05 * vw, ry + .05 * rh, .9 * vw, .07 * rh); ctx.fillStyle = '#e4e4e4'; ctx.fillRect(vx + .05 * vw, ry + .16 * rh, .2 * vw, .5 * rh);
+      [[.29, 0], [.62, 0], [.29, 1]].forEach(([fx, fila], i) => { const a = [vx + fx * vw, ry + (.16 + fila * .27) * rh, .3 * vw, .23 * rh]; if (i === 2) { ctx.fillStyle = TINTA; ctx.fillRect(...a); } else ctx.strokeRect(...a); });
+      ctx.fillStyle = TINTA; ctx.fillRect(vx + .29 * vw, ry + .74 * rh, .22 * vw, .07 * rh);
+    }
     const im = fotos[PAGINAS.indexOf(p)];
     if (im?.complete && im.naturalWidth) {
       const rx = C.medio * W, ry = C.arriba * U, rw = W - x - rx, rh = (1 - C.margen - C.arriba) * U, a = im.naturalWidth / im.naturalHeight;
@@ -147,18 +175,18 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   pantalla.position.copy(centro).add(new THREE.Vector3(0, 0, GRUESO / 2)); pantalla.castShadow = true;
   scene.add(pantalla); pantalla.updateMatrixWorld(true); colliders.push(pantalla); cameraColliders.push(pantalla);
   // Una pantalla no se aclara ni se apaga con la exposición de la cámara: su brillo en imagen es siempre el mismo.
-  pantalla.onBeforeRender = () => encendida.color.setScalar(LUZ / Math.max(renderer.toneMappingExposure, 0.05));
+  pantalla.onBeforeRender = () => encendida.color.setScalar(LUZ * THREE.MathUtils.lerp(BLANCO_EN_ESCENA, 1, estado.t * estado.t) / Math.max(renderer.toneMappingExposure, 0.05));
 
   // --- El mismo contenido en HTML ---------------------------------------------------------------------------
   const capa = document.createElement('section'); capa.id = cfg.id; capa.className = 'pantalla'; capa.hidden = true;
   capa.setAttribute('aria-label', cfg.rotulo);
-  const contenido = p => !p.imagen ? '' : `<figure class="pantalla-medio${p.imagen.entera ? ' pantalla-medio--entera' : ''}">` + (p.imagen.video
+  const contenido = p => p.ui ? ANIMACION_UI : !p.imagen ? '' : `<figure class="pantalla-medio${p.imagen.entera ? ' pantalla-medio--entera' : ''}">` + (p.imagen.video
     ? `<video src="${p.imagen.video}" poster="${p.imagen.src}" controls playsinline preload="none" aria-label="${p.imagen.alt}"></video>`
     : `<img src="${p.imagen.src}" alt="${p.imagen.alt}">`) + '</figure>';
   function montar() {
     const p = estado.pagina === null ? null : PAGINAS[estado.pagina];
     capa.innerHTML = (p?.marca ? '' : '<p class="pantalla-marca">SERGIOFORES</p>') + (p
-      ? (p.marca ? '' : contenido(p)) + `<div class="pantalla-pagina${p.marca ? '' : ' pantalla-pagina--contenido' + (p.imagen ? '' : ' pantalla-pagina--ancha')}"><h2${p.marca ? ` class="pantalla-nombre" style="font-size:calc(var(--u)*${(estado.marca ?? C.titulo).toFixed(4)})"` : ''}>${p.titulo}</h2><p>${p.linea}</p>${(p.texto ?? []).map(([cabeza, ...parrafos]) => `<h3>${cabeza}</h3>` + parrafos.map(q => `<p class="pantalla-parrafo">${q}</p>`).join('')).join('')}</div>`
+      ? (p.marca ? '' : contenido(p)) + `<div class="pantalla-pagina${p.marca ? '' : ' pantalla-pagina--contenido' + (p.imagen || p.ui ? '' : ' pantalla-pagina--ancha')}"><h2${p.marca ? ` class="pantalla-nombre" style="font-size:calc(var(--u)*${(estado.marca ?? C.titulo).toFixed(4)})"` : ''}>${p.titulo}</h2><p>${p.linea}</p>${(p.texto ?? []).map(([cabeza, ...parrafos]) => `<h3>${cabeza}</h3>` + parrafos.map(q => `<p class="pantalla-parrafo">${q}</p>`).join('')).join('')}</div>`
       : '<nav class="pantalla-menu" aria-label="Menú principal">' + PAGINAS.map((q, i) => `<button data-ir="${i}"><span>${q.titulo}</span><small>${q.linea}</small></button>`).join('') + '</nav>')
       + '<button class="pantalla-salir" data-ir="salir" aria-label="Salir de la pantalla">×</button>';
   }
@@ -167,6 +195,8 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
     const b = e.target.closest('[data-ir]'); if (!b) return;
     if (b.dataset.ir === 'salir') salir(); else ir(b.dataset.ir === 'menu' ? null : +b.dataset.ir);
   });
+  // La animación de la interfaz vuelve a empezar cuando acaba su cursor.
+  capa.addEventListener('animationend', e => { if (e.animationName === 'ui-cursor') { const f = capa.querySelector('.pantalla-ui'); f?.replaceWith(f.cloneNode(true)); } });
   montar(); document.body.append(capa);
 
   // --- Acercarse: la cámara se pone delante; el motor sigue llevando a Sergio --------------------------------
