@@ -29,7 +29,7 @@ const FONDO = token('--color-bg', '#f0f0f0'), TINTA = token('--color-fg', '#1111
 // contenido es el que ya tiene cada título en la web clásica (clasica.html): su imagen o su vídeo y, en la pintura,
 // sus textos. «Desarrollo con IA» lleva una animación propia (ANIMACION_UI).
 export const PAGINAS = [
-  { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es', imagen: { src: 'img/lo-que-las-palabras-dicen-poster.webp', alt: 'Vídeo: Lo que las palabras dicen', entera: true, video: 'img/lo-que-las-palabras-dicen_web.mp4', subtitulos: 'img/lo-que-las-palabras-dicen_web.vtt' } },   // Sergio, 13/12/2026: «en lugar de la imagen muestra este reel optimizado para web […] con su .srt al lado»: 540 × 960 (18 MB), con sus subtítulos (el .srt, y su copia .vtt, que es lo que lee el navegador)
+  { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es', imagen: { src: 'img/lo-que-las-palabras-dicen-poster.webp', alt: 'Vídeo: Lo que las palabras dicen', entera: true, video: 'img/lo-que-las-palabras-dicen_web.mp4' } },   // Sergio, 13/12/2026: «en lugar de la imagen muestra este reel optimizado para web […] con su .srt al lado»: 540 × 960 (18 MB). Lleva los subtítulos dentro de la imagen: el .srt queda junto al vídeo, sin cargarse como pista («los subtítulos aparecen duplicados»)
   { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA', imagen: { src: 'img/corriente-formas-poster.webp', alt: 'Vídeo: Corriente de formas', entera: true, video: 'img/corriente-formas_web.mp4' } },   // el reel, a 540 × 960 para la web (15 MB; se descarga al darle a reproducir)
   { titulo: 'Pinto cuadros', linea: 'cuatro campos de color', imagen: { src: 'img/obras/pinto/s1-mano-bola.webp', alt: 'Mano con una bola de óleo violeta sobre el lienzo' },
     texto: [
@@ -181,7 +181,7 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   const capa = document.createElement('section'); capa.id = cfg.id; capa.className = 'pantalla'; capa.hidden = true;
   capa.setAttribute('aria-label', cfg.rotulo);
   const contenido = p => p.ui ? ANIMACION_UI : !p.imagen ? '' : `<figure class="pantalla-medio${p.imagen.entera ? ' pantalla-medio--entera' : ''}">` + (p.imagen.video
-    ? `<video src="${p.imagen.video}" poster="${p.imagen.src}" controls playsinline preload="none" aria-label="${p.imagen.alt}">${p.imagen.subtitulos ? `<track kind="subtitles" srclang="es" label="Español" src="${p.imagen.subtitulos}" default>` : ''}</video>`
+    ? `<video src="${p.imagen.video}" poster="${p.imagen.src}" playsinline preload="none" aria-label="${p.imagen.alt}"></video><button class="pantalla-play" data-video aria-label="Reproducir"></button>`
     : `<img src="${p.imagen.src}" alt="${p.imagen.alt}">`) + '</figure>';
   function montar() {
     const p = estado.pagina === null ? null : PAGINAS[estado.pagina];
@@ -193,9 +193,18 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   // Texto que no cabe (Sergio, 13/12/2026: «cuando haya scroll pon un degradado abajo en blanco que aclare la parte
   // inferior de la caja de texto que tiene scroll»): la caja lleva `con-mas` mientras quede texto por debajo.
   function fundido() { const caja = capa.querySelector('.pantalla-pagina--contenido'); caja?.classList.toggle('con-mas', caja.scrollHeight - caja.clientHeight - caja.scrollTop > 2); }
+  for (const t of ['play', 'pause', 'ended', 'emptied']) capa.addEventListener(t, e => {
+    const b = capa.querySelector('.pantalla-play'); if (!b || e.target.tagName !== 'VIDEO') return;
+    if (t === 'ended') e.target.load();
+    const suena = t === 'play'; b.classList.toggle('suena', suena); b.setAttribute('aria-label', suena ? 'Parar' : 'Reproducir');
+  }, true);
   capa.addEventListener('scroll', fundido, true); new ResizeObserver(fundido).observe(capa);
   function ir(pagina) { estado.pagina = pagina; estado.sobre = -1; pintar(); montar(); fundido(); if (!capa.hidden) capa.querySelector('button')?.focus({ preventScroll: true }); }
   capa.addEventListener('click', e => {
+    // Vídeo sin controles nativos (Sergio, 13/12/2026: «el reel no debe mostrar los controles nativos sino un botón para
+    // play/stop»): un solo botón, que reproduce o para y devuelve el vídeo a su carátula.
+    const v = e.target.closest('[data-video]');
+    if (v) { const video = capa.querySelector('video'); if (video.paused) video.play(); else { video.pause(); video.load(); } return; }
     const b = e.target.closest('[data-ir]'); if (!b) return;
     if (b.dataset.ir === 'salir') salir(); else ir(b.dataset.ir === 'menu' ? null : +b.dataset.ir);
   });

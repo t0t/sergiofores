@@ -2,6 +2,17 @@
 
 ---
 
+## [2026-12-13] — Reel en 01234 y vídeos con un solo botón
+
+Restaurar el estado previo: `git reset --hard pre-video-boton-20261213` · producción anterior al estudio 3D: tag `pre-deploy-estudio-3d-20261213`.
+
+### Cambiado
+- «Me doy cuenta de 01234» enseña el reel «Lo que las palabras dicen» (540 × 960); su .srt queda junto al vídeo, sin cargarse (los subtítulos van dentro de la imagen).
+- Vídeos de las pantallas: sin controles nativos; un botón reproduce o para y vuelve a la carátula.
+- Desplegado en producción (main).
+
+---
+
 ## [2026-12-13] — Sin corredera de cortén y banco bien mapeado
 
 Restaurar el estado previo: `git reset --hard pre-sin-corten-y-banco-20261213` (y el modelo: `.trabajo/casa-web.antes-sin-corten.blend` sobre `modelo/casa-web.blend`).
