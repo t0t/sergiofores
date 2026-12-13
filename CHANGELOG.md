@@ -2,6 +2,15 @@
 
 ---
 
+## [2026-12-13] — Pantalla de Sergio: el nombre, una sola vez
+
+Restaurar el estado previo: `git reset --hard pre-nombre-una-vez-20261213`.
+
+### Cambiado
+- La pantalla del ventanal sur ya no repite el nombre («SERGIOFORES» arriba y «Sergio Forés» de título): queda solo SERGIOFORES en grande, con la letra de la marca, y la frase debajo.
+
+---
+
 ## [2026-12-13] — Plantas: una por especie, con la malla entera
 
 Restaurar el estado previo: `git reset --hard pre-plantas-20261213`.

@@ -26,8 +26,10 @@ export const PAGINAS = [
   { titulo: 'Pinto cuadros', linea: 'cuatro campos de color' },
   { titulo: 'Desarrollo con IA', linea: 'diseño y programo aplicaciones' },
 ];
-// La página de Sergio: su nombre y la frase con la que ya se presenta la web (la descripción de la portada).
-export const SOBRE = [{ titulo: 'Sergio Forés', linea: 'Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones.' }];
+// La página de Sergio: la frase con la que ya se presenta la web (la descripción de la portada). Su nombre sale una
+// sola vez, como la marca en grande (Sergio, 13/12/2026: «no repitas mi nombre, debe aparecer una sola vez con la
+// tipo SERGIOFORES en grande»): `marca` quita el rótulo pequeño de arriba y pinta el título con su letra.
+export const SOBRE = [{ titulo: 'SERGIOFORES', marca: true, linea: 'Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones.' }];
 // hueco: Blender, metros; y: cara de la pantalla. fondo: cuánto puede retirarse la cámara a cada lado (−1, al norte
 // de la pantalla; +1, al sur). caras: por cuáles se ve encendida. inicio: página con la que nace (null: el menú).
 // ras: la cara del muro a cada lado (y). Con la pantalla abierta, la capa HTML llega hasta ahí y tapa el canto
@@ -61,7 +63,8 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   function pintar() {
     ctx.fillStyle = FONDO; ctx.fillRect(0, 0, lienzo.width, U);
     ctx.textBaseline = 'alphabetic'; const x = C.margen * U;
-    ctx.fillStyle = TINTA; letra(700, C.marca, '0.35em'); ctx.fillText('SERGIOFORES', x, (C.margen + C.marca) * U);
+    const enGrande = estado.pagina !== null && PAGINAS[estado.pagina].marca;
+    if (!enGrande) { ctx.fillStyle = TINTA; letra(700, C.marca, '0.35em'); ctx.fillText('SERGIOFORES', x, (C.margen + C.marca) * U); }
     if (estado.pagina === null) {
       PAGINAS.forEach((p, i) => {
         const y = (C.primera + i * C.paso) * U;
@@ -82,8 +85,12 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
         renglones.push(renglon); return renglones;
       };
       let y = 0.5 * U;
-      ctx.fillStyle = TINTA; letra(500, C.titulo);
-      partir(p.titulo).forEach((r, i) => { if (i) y += C.titulo * 1.1 * U; ctx.fillText(r, x, y); });
+      ctx.fillStyle = TINTA;
+      if (p.marca) {   // la marca, tan grande como quepa en un renglón
+        letra(700, C.titulo, '0.35em'); estado.marca = Math.min(C.titulo, C.titulo * tope / ctx.measureText(p.titulo).width);
+        letra(700, estado.marca, '0.35em');
+      } else letra(500, C.titulo);
+      partir(p.marca ? p.titulo.replace(/ /g, '\u00a0') : p.titulo).forEach((r, i) => { if (i) y += C.titulo * 1.1 * U; ctx.fillText(r, x, y); });
       ctx.fillStyle = TENUE; letra(500, C.linea * 1.3); y += 0.1 * U;
       for (const r of partir(p.linea)) { ctx.fillText(r, x, y); y += C.linea * 1.3 * 1.3 * U; }
       if (!unica) { ctx.fillStyle = TINTA; letra(500, C.linea, '0.1em'); ctx.fillText('MENÚ', x, (1 - C.margen) * U); }
@@ -91,7 +98,7 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
     textura.needsUpdate = true;
   }
   pintar();
-  Promise.all([document.fonts.load('500 40px Montserrat'), document.fonts.load('700 40px Montserrat')]).then(pintar, () => {});
+  Promise.all([document.fonts.load('500 40px Montserrat'), document.fonts.load('700 40px Montserrat')]).then(() => { pintar(); montar(); }, () => {});
 
   const encendida = new THREE.MeshBasicMaterial({ name: cfg.nombre, map: textura });
   const trasera = new THREE.MeshStandardMaterial({ name: cfg.nombre + '_trasera', color: 0x1c1c1c, roughness: 0.85 });
@@ -109,8 +116,8 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   capa.setAttribute('aria-label', cfg.rotulo);
   function montar() {
     const p = estado.pagina === null ? null : PAGINAS[estado.pagina];
-    capa.innerHTML = '<p class="pantalla-marca">SERGIOFORES</p>' + (p
-      ? `<div class="pantalla-pagina"><h2>${p.titulo}</h2><p>${p.linea}</p></div>` + (unica ? '' : '<button class="pantalla-volver" data-ir="menu">Menú</button>')
+    capa.innerHTML = (p?.marca ? '' : '<p class="pantalla-marca">SERGIOFORES</p>') + (p
+      ? `<div class="pantalla-pagina"><h2${p.marca ? ` class="pantalla-nombre" style="font-size:calc(var(--u)*${(estado.marca ?? C.titulo).toFixed(4)})"` : ''}>${p.titulo}</h2><p>${p.linea}</p></div>` + (unica ? '' : '<button class="pantalla-volver" data-ir="menu">Menú</button>')
       : '<nav class="pantalla-menu" aria-label="Menú principal">' + PAGINAS.map((q, i) => `<button data-ir="${i}"><span>${q.titulo}</span><small>${q.linea}</small></button>`).join('') + '</nav>')
       + '<button class="pantalla-salir" data-ir="salir" aria-label="Salir de la pantalla">×</button>';
   }

@@ -82,6 +82,7 @@ button{touch-action:manipulation}
 .pantalla-pagina{position:absolute;left:calc(var(--u)*.09);right:calc(var(--u)*.09);top:calc(var(--u)*.36)}
 .pantalla-pagina h2{font-size:calc(var(--u)*.15);font-weight:500;line-height:1.1}
 .pantalla-pagina p{font-size:calc(var(--u)*.055);margin-top:calc(var(--u)*.03)}
+.pantalla-pagina h2.pantalla-nombre{font-weight:700;letter-spacing:.35em;white-space:nowrap}
 .pantalla .pantalla-volver{position:absolute;left:calc(var(--u)*.09);bottom:calc(var(--u)*.08);font-size:calc(var(--u)*.042);letter-spacing:.1em;text-transform:uppercase}
 .pantalla .pantalla-salir{position:absolute;right:calc(var(--u)*.07);top:calc(var(--u)*.06);font-size:calc(var(--u)*.09);line-height:1}
 /* Guía de teclas al entrar (estudio3d/guia-teclas.js): W A S D y ← →, dibujadas abajo en el centro, que se pulsan
