@@ -2,6 +2,36 @@
 
 ---
 
+## [2026-12-13] — Motor troceado en módulos
+
+Restaurar el estado previo: `git reset --hard pre-modulos-20261213`.
+
+Sergio: «revisa rendimiento, optimiza el código». No cambia nada de lo que se ve ni de cómo se maneja.
+
+### Técnico
+- `estudio3d/game.js` pasa de 133 KB en un archivo a un punto de entrada de 4 KB que compone 13 módulos de `estudio3d/motor/` (120 KB entre todos): estado, colisiones, puertas, jugador, cámara, asientos, casa, dibujo, luz, reflejos, interfaz, carga y depuración.
+- El estado que compartían todas las partes es ahora un objeto explícito, `E` (`motor/estado.js`), que se entrega a cada módulo. Cómo se componen y cómo añadir uno: `docs/estudio-3d.md`.
+- Todo el código propio se pide con versión, también `locomotion.js`, `postproceso.js`, `real-environment.js` y `movimientos.glb.gz`, que iban sin ella: se cierra el pendiente de `postproceso.js`.
+- El modelo sigue empezando a bajar en cuanto llegan los metadatos; los módulos llegan mientras tanto.
+
+### Quitado (confirmado sin uso)
+- Sillones colgantes y tumbonas: el modelo de la web no tiene ninguno.
+- Cámara detrás del visitante, cuerpo animado y casa abierta (quitar el techo): la web es solo en primera persona. De `movimientos.glb.gz` ya solo se lee cuánto dura sentarse y las medidas del asiento.
+- Datos incrustados en la página (`window.__ASSETS__`): la web siempre los pide por red.
+
+### Comprobado
+- `node --check` en los 14 archivos; carga limpia sin errores de consola, en escritorio y en móvil emulado (375 × 812).
+- Mismo recorrido con el motor de antes y con el de ahora (andar, girar, moverse de lado, saltar, saltar andando por el patio, sentarse y levantarse dos veces en el banco): la cámara coincide al milímetro, salvo los 4 mm de la respiración.
+- Las cinco vistas (inicio, zona chill, entrada, estudio, techo) difieren de las de antes menos que dos cargas seguidas del motor de antes entre sí.
+- `murosLinea.segmentos` 428 y `cocidas` true. Teclado, arrastre, rueda, menú, lugares, ayuda, botones táctiles y pantallas responden.
+
+### Sin tocar
+- Siguen en el código, sin uso con el modelo actual: espejos, valla, televisor, horas del sol (hay una sola) y hojas correderas de vidrio. No estaban en el encargo.
+- Los avisos de WebGL en consola («Mismatch between texture format and sampler type») ya salían antes del troceo.
+- El taburete del estudio no es un asiento: lo ocupa la figura de Sergio (`sergio-sentado.js` lo retira de los asientos). Donde se puede sentar el visitante es en el banco de la zona chill.
+
+---
+
 ## [2026-12-13] — Motor más ligero: fuera lo que la web no usa
 
 Restaurar el estado previo: `git reset --hard pre-optimizacion-20261213`.

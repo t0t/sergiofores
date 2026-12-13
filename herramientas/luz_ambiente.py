@@ -6,7 +6,7 @@ rebotes) de lo que queda dentro de la caja del interior: paredes, suelo y techo.
 posición en la casa, no por pieza: el suelo y el techo son piezas que siguen fuera del estudio. Pasada la cara
 interior de un muro el factor baja a 1 en el ancho de la rampa, para que el umbral de la entrada y las jambas de las
 ventanas no enseñen un corte; fuera no cambia nada. Las sondas no se tocan: lo que toma su luz de ellas (cuadros,
-muebles) la sube con el mismo factor en la web (`ambientBoost` en estudio3d/game.js) y la exposición se sigue
+muebles) la sube con el mismo factor en la web (`ambientBoost` en estudio3d/motor/luz.js) y la exposición se sigue
 calculando con la luz sin subir. Los datos están en `interior_estudio` de herramientas/sol.json. Guarda el original de
 cada página (…_sin_ambiente.npy) y parte siempre de él: se puede repetir con otro factor sin volver a hornear.
 Uso: python3 luz_ambiente.py carpeta_del_horneado sol.json
@@ -18,7 +18,7 @@ carpeta, sol = sys.argv[1:3]
 z = json.load(open(sol)).get('interior_estudio')
 if not z or float(z.get('ambiente', 1)) == 1: print('ambiente: sin cambios'); sys.exit()
 (x0, y0, x1, y1), alto, k = z['caja'], z['alto'], float(z['ambiente'])
-rO, rS, rE, rN = z['rampa']; TOL, RZ = .02, .05   # la misma cuenta que ambientBoost en game.js
+rO, rS, rE, rN = z['rampa']; TOL, RZ = .02, .05   # la misma cuenta que ambientBoost en motor/luz.js
 
 def factor(P):
     """Factor de cada punto (Blender, metros): k dentro de la caja, 1 a una rampa de distancia de sus caras."""

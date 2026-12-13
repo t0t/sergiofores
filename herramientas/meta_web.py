@@ -70,7 +70,7 @@ m.pop('lightPresetsNote', None)
 # Sol del norte (Sergio, 12/12/2026: «Debe haber sol del norte para iluminar correctamente la cara norte del estudio
 # en el patio»; preguntado, se suma al del sur). Segundo sol, en `norte` de sol.json: el mismo sol reflejado al norte.
 # El cielo no cambia: su sol pintado sigue al sur. En la web alumbra en tiempo real con sombra fija (configureNorthSun
-# en game.js) y sus rebotes van horneados.
+# en estudio3d/motor/luz.js) y sus rebotes van horneados.
 if _s.get('norte'):
     _n = _s['norte']; _a2, _e2 = math.radians(_n['acimut']), math.radians(_n['altura'])
     m['solNorte'] = {'sunDirection': [round(math.sin(_a2) * math.cos(_e2), 5) + 0.0, round(math.sin(_e2), 5), round(-math.cos(_a2) * math.cos(_e2), 5) + 0.0],

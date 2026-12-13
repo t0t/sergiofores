@@ -110,13 +110,13 @@ Al entrar con teclado, en vez del aviso de texto sale una animación (Sergio, 12
 Pasada de realismo sobre el mismo motor (13/12/2026). Con «reducir movimiento» en el sistema no hay respiración, estela, brisa ni grano que se mueva.
 
 - **Objetivo** (`estudio3d/postproceso.js`, en la pasada final; fuerzas en `POST_DEFAULTS`): caída de luz hacia las esquinas (`vignette` .16), grano de película (`grain` .014) y estela al girar la cámara (`motionBlur` .5 del fotograma, con tope `motionBlurMax`): cuatro lecturas más de la imagen solo mientras se gira.
-- **Brisa en las plantas** (`addWind` en `game.js`): cada hoja se mueve hasta 6 mm (`meta.windM`) con rachas que cruzan el patio; lo que está a ras de la base de su pieza no se mueve (peso por vértice según su altura, atributo `wind`). 123 mallas, 98.000 vértices.
+- **Brisa en las plantas** (`addWind` en `motor/dibujo.js`): cada hoja se mueve hasta 6 mm (`meta.windM`) con rachas que cruzan el patio; lo que está a ras de la base de su pieza no se mueve (peso por vértice según su altura, atributo `wind`). 123 mallas, 98.000 vértices.
 - **Sombra de contacto de los cuadros** (`estudio3d/cuadros.js`): un cerco de degradado pintado en la pared detrás de cada cuadro colgado, algo caído; una sola pieza para los 21.
 - **Nubes: no se mueven.** El cielo es una foto de 360° con el paisaje dentro; girarla movería también el horizonte y el sol.
 
 ## Móvil
 
-- **Vista de pie:** con la pantalla más alta que ancha, 62° de campo vertical dejan 31° de horizontal y solo se ve una franja de muro. El campo vertical se abre hasta 90° para conservar el horizontal (49,6° en un teléfono de 375 × 812). Tumbado no cambia. Se recalcula al girar el aparato (`fovFor` en `game.js`).
+- **Vista de pie:** con la pantalla más alta que ancha, 62° de campo vertical dejan 31° de horizontal y solo se ve una franja de muro. El campo vertical se abre hasta 90° para conservar el horizontal (49,6° en un teléfono de 375 × 812). Tumbado no cambia. Se recalcula al girar el aparato (`fovFor` en `motor/estado.js`).
 - **Saltar y sentarse responden al tocar**, no al «click»: con un dedo en el mando, el toque de otro dedo no genera click en ningún navegador, y no se podía saltar andando ni subir al techo. El click queda para teclado y lector de pantalla (`alTocar`).
 - **Mirar:** arrastra un dedo cada vez; un segundo dedo en la escena ni lo sustituye ni lo suelta.
 - **Menú:** donde no hay cursor solo lo abre y lo cierra el toque (en táctil el «hover» y el foco lo dejaban abierto tras elegir). Con el teléfono tumbado, la lista llega hasta los botones de saltar y sentarse: se retiran mientras está abierta.
@@ -140,7 +140,15 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
 - **Recorte:** `herramientas/recortar_zonas.py` parte de ese modelo ya arreglado y con su luz (`.trabajo/casa_luz.glb`, que deja `hornear_luz.sh` y no se guarda en git), se queda con lo de arriba, quita las notas internas del modelo y da a cada pieza sus propios datos. Después lo comprime el compresor del tour. De 2,9 millones de triángulos a 162.100.
 - **Metadatos:** `herramientas/meta_web.py`: lugares, punto de inicio, soles e interior del estudio (de `sol.json`), luz horneada, confinamiento, salto, módulos del estudio y versión de los datos (va también en las direcciones de `index.html`).
 - **Cuadros:** viajan a 768 px en el modelo; `herramientas/cuadros.py` los saca a 1.536 px (los originales que no siguen el nombre habitual, en su tabla `OTROS`) y `estudio3d/cuadros.js` los cambia ya dentro, sin alargar la carga, y les pone la trama del lino.
-- **Motor:** copia del visor del tour en `estudio3d/`. Lo propio de la web va en módulos aparte, que `game.js` carga según `meta.modulosEstudio`:
+- **Motor:** nació como copia del visor del tour; desde el 13/12/2026 está troceado en módulos (Sergio: «revisa rendimiento, optimiza el código»). `estudio3d/game.js` es solo el punto de entrada: lee los metadatos, pide a la vez el modelo y todos los módulos, compone el motor y lleva el bucle de dibujo. Las piezas, en `estudio3d/motor/`:
+  - `estado.js`: el estado compartido, un solo objeto `E` con lo que se pinta (renderer, escena, cámara, luces base), las listas que rellena la casa (colisiones, suelos, puertas, asientos) y lo que cambia y tocan varios módulos (dónde está el visitante, hacia dónde mira, si está sentado, la luz).
+  - `colisiones.js` (qué hay cerca, suelo, resbalar contra muros, confinamiento, sillas que se empujan), `puertas.js` (correderas y batientes), `jugador.js` (aparecer, andar, saltar, caer), `camara.js` (la vista en primera persona), `asientos.js` (sentarse y levantarse).
+  - `casa.js` (materiales y papel de cada pieza del modelo), `dibujo.js` (brisa, mallas fundidas, piezas pequeñas), `luz.js` (soles, sombras, luz horneada, sondas, exposición), `reflejos.js` (espejos y capturas de ambiente).
+  - `interfaz.js` (teclado, ratón, táctil, menú, HUD), `carga.js` (de la portada al paseo) y `depuracion.js` (`window.__almadrava`; `_estado()` da el estado entero).
+- **Cómo se componen:** cada módulo exporta `crear(E)`, saca de `E` lo fijo, lee y escribe lo que cambia como `E.algo` y devuelve sus funciones, que se suman a `E`. El orden de la lista `MOTOR` de `game.js` importa: un módulo solo puede sacar de `E` lo que han puesto los anteriores. Los módulos no se importan entre sí: `game.js` los pide con la versión (`?v=`) y un `import` directo pediría otra copia, sin versión y con su propio estado. Módulo nuevo: archivo en `motor/` con su `crear(E)` y su nombre en `MOTOR`.
+- **Versión:** todo lo nuestro se pide con `?v=` de `house-meta.json` (también `locomotion.js`, `postproceso.js`, `real-environment.js` y `movimientos.glb.gz`, que antes iban sin ella). Sin versión quedan el código de terceros (`vendor/`) y `house-meta.json`. Tras cambiar código: subir `version` en `house-meta.json` y el `?v=` de `index.html`, a la vez.
+- **Solo primera persona:** el motor ya no tiene cámara detrás ni cuerpo. De `movimientos.glb.gz` se lee lo que hace falta para sentarse: cuánto dura `ChairDown` y las medidas del asiento.
+- **Módulos del estudio:** lo propio de la web va aparte, en `estudio3d/`, y `carga.js` lo aplica según `meta.modulosEstudio`:
   - `vidrio.js`: vidrio por reflejo (Fresnel) y vidrio como pared.
   - `entrada-galeria.js`: las dos hojas de la entrada (toma el vidrio de las hojas del modelo, que oculta, las hace sin marco, pone su eje junto al machón y lleva ahí los pernos).
   - `corredera-estudios.js`: corredera corrida.
@@ -150,7 +158,7 @@ Todos los valores están en `herramientas/sol.json`. No hay cambio de hora.
   - `sergio-sentado.js`: Sergio en el taburete; tocarle abre su pantalla.
   - `enredadera.js`: las hojas y los tallos de la enredadera del muro del estudio al patio.
   - `plantas.js`: las plantas del patio, una por especie, desde `assets/plantas.glb.gz` (`zsh herramientas/plantas.sh` si cambian de sitio en el `.blend` o cambia su modelo).
-- Cambios dentro de `game.js` respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, sol del sur en dos capas de sombra y sol del norte con sombra fija, luz subida del interior del estudio para lo que toma su luz de las sondas, punto de inicio propio (`meta.inicio`; el inicio sentado en un sillón colgante sigue en el código, sin uso), menú único, solo primera persona, una sola velocidad, giro de la vista con las flechas, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
+- Cambios del motor respecto al tour: rutas de datos (`ASSETS`, `VER`), `meta.doorsOnlyListed`, trepa sin muro de entrada, barra de carga real, carga de módulos, tope de cabeza en el salto, confinamiento, sol del sur en dos capas de sombra y sol del norte con sombra fija, luz subida del interior del estudio para lo que toma su luz de las sondas, punto de inicio propio (`meta.inicio`), menú único, solo primera persona, una sola velocidad, giro de la vista con las flechas, avisos de carga y de cómo moverse, y pausa del dibujo tras la portada. Móvil: campo de visión según la proporción de la pantalla, botones táctiles que responden al tocar y arrastre de un solo dedo.
 
 ## Actualizar tras cambiar el modelo
 
@@ -184,8 +192,6 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 
 ## Pendiente conocido
 
-- `postproceso.js` se importa sin número de versión: tras publicar un cambio suyo, el navegador puede servir el anterior hasta que caduque su caché.
-
 - Materiales del estudio: techo, paredes, madera de las mesas y linos siguen con color plano o tesela repetida; el listón (`docs/referencia/estudio-liston-de-calidad.webp`) pide texturas que el modelo no tiene.
 - Luz horneada a 4 cm por texel y 8 bits: se nota al abrir la exposición dentro del estudio.
 - Desde lo alto de un salto se ve la mitad baja de la foto del paisaje donde estaban el terreno, la calle y los vecinos, que no viajan. A pie no se nota. Devolver el terreno pegado a la casa (unos 0,7 MB) o bajar el salto en la cubierta lo decide Sergio.
@@ -206,7 +212,7 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 
 ## Entrada y blanco de las pantallas
 
-- Sergio, 13/12/2026: «añade animación cuando termina el loading de transición al entorno 3d»: `transicionEntrada()` en `game.js` y `.intro.saliendo` en `web.css`.
+- Sergio, 13/12/2026: «añade animación cuando termina el loading de transición al entorno 3d»: `transicionEntrada()` en `motor/camara.js` y `.intro.saliendo` en `web.css`.
 - «los fondos de las pantallas html deben tener el mismo tono de gris/blanco que el entorno 3d al abrirse»: la pantalla mantiene `BLANCO_EN_ESCENA` también abierta, y `--pantalla-fondo` es ese blanco medido en el lienzo. Si cambia `BLANCO_EN_ESCENA`, `LUZ` o el posproceso, se vuelve a medir.
 
 ## Coherencia de las líneas
