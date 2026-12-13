@@ -9,7 +9,7 @@
 //   · al acercarse (o «Pantalla» en el menú), la cámara se pone delante y encima sale el mismo contenido en HTML de
 //     verdad, ajustado al hueco: texto nítido, botones y enlaces reales. Moverse, arrastrar o Esc lo cierran.
 // Se navega desde donde se esté (Sergio, 13/12/2026: «haz el camino 1 mixto en las pantallas»): tocar un título del
-// menú cambia la página en la propia pantalla de la escena, sin mover la cámara, y tocar la marca vuelve al menú.
+// menú cambia la página en la propia pantalla de la escena, sin mover la cámara, y el botón «<» de cada página vuelve al menú.
 // Acercarse queda para lo que lo necesita (el vídeo, leer el texto): se toca el contenido de la página.
 // El contenido vive en PAGINAS: la primera pantalla es el menú principal; cada entrada abre su página.
 //
@@ -75,7 +75,7 @@ const PANTALLAS = [
 ];
 const todas = [];
 // Composición, en fracciones del alto de la pantalla; la usan igual el lienzo y la hoja de estilos (web.css, --u).
-const C = { margen: 0.09, marca: 0.042, entrada: 0.105, linea: 0.042, paso: 0.18, primera: 0.3, titulo: 0.15,
+const C = { volver: 0.09, volverX: 0.07, volverY: 0.06, margen: 0.09, marca: 0.042, entrada: 0.105, linea: 0.042, paso: 0.18, primera: 0.3, titulo: 0.15,
   // Página con contenido: texto a la izquierda (hasta `corte` del ancho) y su imagen a la derecha.
   arriba: 0.2, abajo: 0.09, corte: 0.5, medio: 0.54, tituloPagina: 0.085, apartado: 0.05, parrafo: 0.036 };
 
@@ -88,7 +88,7 @@ export default async function (motor3d) {
 function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, cfg) {
   const HUECO = cfg.hueco, PAGINAS = cfg.paginas, unica = cfg.inicio !== null && PAGINAS.length === 1;
   const ancho = HUECO.x1 - HUECO.x0, alto = HUECO.z1 - HUECO.z0;
-  const estado = { pagina: cfg.inicio, sobre: -1, t: 0, hacia: 0 }, MARCA = -2;   // sobre: título del menú bajo el puntero, MARCA o −1
+  const estado = { pagina: cfg.inicio, sobre: -1, t: 0, hacia: 0 }, VOLVER = -2;   // sobre: título del menú bajo el puntero, VOLVER (el botón «<») o −1
   // --- La pantalla en la escena ---------------------------------------------------------------------------
   const lienzo = document.createElement('canvas'); lienzo.height = 880; lienzo.width = Math.round(lienzo.height * ancho / alto);
   const ctx = lienzo.getContext('2d'), U = lienzo.height;
@@ -133,9 +133,13 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
     ctx.fillStyle = FONDO; ctx.fillRect(0, 0, lienzo.width, U);
     ctx.textBaseline = 'alphabetic'; const x = C.margen * U;
     const enGrande = estado.pagina !== null && PAGINAS[estado.pagina].marca;
-    if (!enGrande) {
-      ctx.fillStyle = TINTA; letra(700, C.marca, '0.35em'); ctx.fillText('SERGIOFORES', x, (C.margen + C.marca) * U); estado.anchoMarca = ctx.measureText('SERGIOFORES').width;
-      if (estado.sobre === MARCA) ctx.fillRect(x, (C.margen + C.marca + 0.012) * U, estado.anchoMarca, Math.max(2, 0.004 * U));   // la marca lleva al menú
+    if (!enGrande) { ctx.fillStyle = TINTA; letra(700, C.marca, '0.35em'); ctx.fillText('SERGIOFORES', x, (C.margen + C.marca) * U); }
+    // Botón «<» de las páginas, donde la capa HTML lleva su «×» (Sergio, 13/12/2026: «debe haber un botón "<" para
+    // volver al menú en la misma posición 3d»): vuelve al menú sin mover la cámara.
+    if (estado.pagina !== null && cfg.inicio === null) {
+      const w = lienzo.width, bx = w - (C.volverX + C.volver * 0.6) * U, by = (C.volverY + C.volver * 0.82) * U;
+      ctx.fillStyle = TINTA; letra(500, C.volver); ctx.fillText('<', bx, by);
+      if (estado.sobre === VOLVER) ctx.fillRect(bx, by + 0.012 * U, ctx.measureText('<').width, Math.max(2, 0.006 * U));
     }
     if (estado.pagina === null) {
       PAGINAS.forEach((p, i) => {
@@ -286,26 +290,26 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   let tapan = null; const obstaculos = () => tapan ??= colliders.filter(o => o !== pantalla && o.isMesh && !/vidrio|cristal|hoja_/i.test(o.userData.sourceName || o.name || ''));
   // Qué título del menú hay bajo el puntero (−1: ninguno, o la pantalla no está en el menú).
   const titulo = h => estado.pagina === null && !unica ? PAGINAS.findIndex((p, i) => Math.abs((1 - h.uv.y) - (C.primera + i * C.paso - 0.02)) < C.paso / 2) : -1;
-  // ¿Está el puntero sobre la marca, en una página? Tocarla devuelve la pantalla al menú sin acercarse.
-  const marca = h => estado.pagina !== null && cfg.inicio === null && !PAGINAS[estado.pagina].marca
-    && Math.abs((1 - h.uv.y) - (C.margen + C.marca / 2)) < C.marca * 1.2 && h.uv.x * lienzo.width > C.margen * U * 0.5 && h.uv.x * lienzo.width < C.margen * U * 1.5 + (estado.anchoMarca ?? 0);
+  // ¿Está el puntero sobre el botón «<» de una página? (esquina de arriba a la derecha de la imagen, con holgura)
+  const volver = h => estado.pagina !== null && cfg.inicio === null
+    && 1 - h.uv.y < C.volverY + C.volver * 1.5 && (1 - h.uv.x) * lienzo.width < (C.volverX + C.volver * 1.3) * U;
   let toque = null, encima = false;
   lienzo3d.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   lienzo3d.addEventListener('pointermove', e => {
     if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8) { toque = null; if (estado.hacia === 1) salir(); }   // arrastrar es mirar
     if (e.pointerType !== 'mouse' || e.buttons || !dentro() || estado.hacia === 1) return;
     const h = apunta(e); if (h) lienzo3d.style.cursor = 'pointer'; else if (encima) lienzo3d.style.cursor = ''; encima = !!h;   // cada pantalla quita solo el cursor que puso
-    const sobre = !h ? -1 : marca(h) ? MARCA : titulo(h);
+    const sobre = !h ? -1 : volver(h) ? VOLVER : titulo(h);
     if (sobre !== estado.sobre) { estado.sobre = sobre; pintar(); }
   });
   lienzo3d.addEventListener('pointerup', e => {
     const t = toque; toque = null;
     if (!t || !dentro() || performance.now() - t.t > 500 || estado.hacia === 1) return;
-    // Tocar un título del menú cambia la página ahí mismo, sin acercarse; tocar la marca vuelve al menú; tocar
+    // Tocar un título del menú cambia la página ahí mismo, sin acercarse; tocar el botón «<» vuelve al menú; tocar
     // otra parte de la pantalla (el contenido de una página, el vídeo, el texto) acerca la cámara.
     const h = apunta(e); if (!h) return;
     const i = titulo(h); if (i >= 0) { ir(i); return; }
-    if (marca(h)) { ir(cfg.inicio); return; }
+    if (volver(h)) { ir(cfg.inicio); return; }
     entrar();
   });
   // Con la pantalla abierta, ← y → pasan de una página a otra (Sergio, 13/12/2026: «añade navegación con las teclas
