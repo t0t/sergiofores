@@ -1170,10 +1170,10 @@ function resetKeys(){for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0
 // clicar en un boton ENTRAR»): entrar() se llama sola al acabar la carga; el botón queda para Recargar o Web clásica si falla.
 const entrar=()=>{if(!ready||playing)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');goToStart(true);canvas.tabIndex=0;canvas.focus();
   const tactil=matchMedia('(pointer:coarse)').matches;
-  // Con teclado, la guía animada de teclas (guia-teclas.js); en táctil, o si no carga, el aviso de texto.
-  const aviso=()=>toast(seat?(tactil?'Mueve el círculo para levantarte y caminar · arrastra para mirar':'W A S D para levantarte y caminar · ← → o arrastra para mirar')
-    :(tactil?'Mueve el círculo para caminar · arrastra para mirar':'W A S D para caminar · ← → o arrastra para mirar'),7000);
-  if(tactil)aviso();else import('./guia-teclas.js'+VER()).then(m=>m.mostrar({sentado:!!seat}),aviso);};
+  // La guía animada de controles (guia-teclas.js), según el dispositivo; si no carga, el aviso de texto.
+  const aviso=()=>toast(seat?(tactil?'Mueve el círculo para levantarte y caminar · arrastra para mirar':'↑ ↓ para levantarte y caminar · ← → para girar · arrastra para mirar')
+    :(tactil?'Mueve el círculo para caminar · arrastra para mirar':'↑ ↓ para caminar · ← → para girar · arrastra para mirar'),7000);
+  import('./guia-teclas.js'+VER()).then(m=>m.mostrar({sentado:!!seat}),aviso);};
 $('start').onclick=entrar;
 $('cameraBtn').onclick=cameraMode;$('roofBtn').onclick=()=>setRoof(!openHouse);
 $('placesBtn').onclick=()=>{$('help').classList.add('hidden');togglePlaces();};$('closePlaces').onclick=()=>togglePlaces(false);$('placesTop')?.addEventListener('click',()=>{$('help').classList.add('hidden');togglePlaces();});
@@ -1199,6 +1199,9 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{resetKeys();lastFrame=performance.now();});
 canvas.addEventListener('pointerdown',e=>{if(!playing||drag)return;canvas.focus();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.006;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag.y)*.004,-.55,.9);drag.x=e.clientX;drag.y=e.clientY;});
+// Trackpad (dos dedos) y rueda: mirar alrededor, como arrastrando la escena (Sergio, 13/12/2026: «un pc con ratón no
+// navega igual que un ipad o un macbook con trackpad»). El pellizco (ctrl) se deja al navegador.
+canvas.addEventListener('wheel',e=>{if(!playing||e.ctrlKey)return;e.preventDefault();const k=e.deltaMode?16:1;yaw+=e.deltaX*k*.003;pitch=THREE.MathUtils.clamp(pitch+e.deltaY*k*.002,-.55,.9);},{passive:false});
 // Con dos dedos en la escena manda el primero; el segundo ni lo sustituye ni lo suelta.
 for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(drag?.id===e.pointerId)drag=null;});
 const stick=$('joystick');let stickId=null;

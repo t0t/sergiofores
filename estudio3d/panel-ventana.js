@@ -190,7 +190,11 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
       : '<nav class="pantalla-menu" aria-label="Menú principal">' + PAGINAS.map((q, i) => `<button data-ir="${i}"><span>${q.titulo}</span><small>${q.linea}</small></button>`).join('') + '</nav>')
       + '<button class="pantalla-salir" data-ir="salir" aria-label="Salir de la pantalla">×</button>';
   }
-  function ir(pagina) { estado.pagina = pagina; estado.sobre = -1; pintar(); montar(); if (!capa.hidden) capa.querySelector('button')?.focus({ preventScroll: true }); }
+  // Texto que no cabe (Sergio, 13/12/2026: «cuando haya scroll pon un degradado abajo en blanco que aclare la parte
+  // inferior de la caja de texto que tiene scroll»): la caja lleva `con-mas` mientras quede texto por debajo.
+  function fundido() { const caja = capa.querySelector('.pantalla-pagina--contenido'); caja?.classList.toggle('con-mas', caja.scrollHeight - caja.clientHeight - caja.scrollTop > 2); }
+  capa.addEventListener('scroll', fundido, true); new ResizeObserver(fundido).observe(capa);
+  function ir(pagina) { estado.pagina = pagina; estado.sobre = -1; pintar(); montar(); fundido(); if (!capa.hidden) capa.querySelector('button')?.focus({ preventScroll: true }); }
   capa.addEventListener('click', e => {
     const b = e.target.closest('[data-ir]'); if (!b) return;
     if (b.dataset.ir === 'salir') salir(); else ir(b.dataset.ir === 'menu' ? null : +b.dataset.ir);
@@ -274,11 +278,17 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
     const i = titulo(h); if (i >= 0) ir(i);
     entrar();
   });
+  // Con la pantalla abierta, ← y → pasan de una página a otra (Sergio, 13/12/2026: «añade navegación con las teclas
+  // ">" "<"»): en rueda, y desde el menú → abre la primera y ← la última. Las demás teclas de moverse la cierran.
   addEventListener('keydown', e => {
     if (estado.hacia !== 1) return;
     if (e.code === 'Escape') { e.preventDefault(); salir(); }
-    else if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code) && !capa.contains(e.target)) salir();   // moverse cierra la pantalla
-  });
+    else if (cfg.inicio === null && /^Arrow(Left|Right)$/.test(e.code) && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(VIDEO|INPUT)$/.test(e.target.tagName)) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const n = PAGINAS.length, d = e.code === 'ArrowRight' ? 1 : -1;
+      ir(estado.pagina === null ? (d > 0 ? 0 : n - 1) : (estado.pagina + d + n) % n);
+    } else if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code) && !capa.contains(e.target)) salir();   // moverse cierra la pantalla
+  }, true);
   todas.push(salir);
   const boton = cfg.boton && document.getElementById(cfg.boton); if (boton) boton.onclick = () => { document.getElementById('menu')?.classList.remove('abierto'); entrar(); };
   pantalla.userData.panel = { estado, entrar, salir, ir };   // para comprobarlo desde fuera

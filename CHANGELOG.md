@@ -2,6 +2,17 @@
 
 ---
 
+## [2026-12-13] — Guía de controles por dispositivo y pantallas con flechas
+
+Restaurar el estado previo: `git reset --hard pre-guia-por-dispositivo-20261213`
+
+### Cambiado
+- Guía al entrar: ↑ ↓ caminar, ← → girar y el puntero para mirar (ratón o trackpad, según se use); en táctil, el círculo y el dedo. Cambia sola a lo que el visitante usa.
+- Mirar con dos dedos en el trackpad (y con la rueda).
+- Pantallas: ← → pasan de página; degradado bajo el texto que tiene más por debajo; la × sin marco de foco.
+
+---
+
 ## [2026-12-13] — Muro este con cuadros, plantas reubicadas y banco de madera
 
 Restaurar el estado previo: `git reset --hard pre-pared-este-y-banco-20261213` (y el modelo: `.trabajo/casa-web.antes-pared-este.blend` sobre `modelo/casa-web.blend`).

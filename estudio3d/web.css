@@ -73,6 +73,8 @@ button{touch-action:manipulation}
 .pantalla p,.pantalla h2,.pantalla h3{margin:0}
 .pantalla button{font:inherit;color:inherit;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;text-align:left;cursor:pointer;transform:none}
 .pantalla button:focus-visible{outline:calc(var(--u)*.006) solid currentColor;outline-offset:calc(var(--u)*.02)}
+.pantalla .pantalla-salir:focus-visible{outline:0}
+.pantalla-pagina--contenido.con-mas::after{content:'';position:sticky;bottom:0;display:block;height:calc(var(--u)*.16);margin-top:calc(var(--u)*-.16);background:linear-gradient(to bottom,transparent,var(--color-bg,#f0f0f0));pointer-events:none}
 .pantalla .pantalla-marca{color:inherit;position:absolute;left:calc(var(--u)*.09);top:calc(var(--u)*.09);font-size:calc(var(--u)*.042);font-weight:700;letter-spacing:.35em;line-height:1}
 .pantalla-menu{position:absolute;left:calc(var(--u)*.09);top:calc(var(--u)*.18);display:flex;flex-direction:column}
 .pantalla-menu button{display:block;height:calc(var(--u)*.18)}
@@ -132,16 +134,29 @@ button{touch-action:manipulation}
 .guia{position:fixed;z-index:5;left:50%;bottom:calc(var(--gap,2rem) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:flex-end;gap:var(--ritmo-3,3.5rem);color:#fff;font-family:'Montserrat',var(--font-primary);font-weight:var(--font-weight-medium,500);font-size:var(--font-size-body,.8125rem);pointer-events:none;-webkit-user-select:none;user-select:none;filter:drop-shadow(0 1px 8px #0009);transition:opacity .5s}
 .guia.fuera,body:has(.pantalla:not([hidden])) .guia,body:has(#help:not(.hidden)) .guia{opacity:0}
 .guia-grupo{display:flex;flex-direction:column;align-items:center;gap:var(--ritmo-1,.875rem)}
-.guia-wasd,.guia-flechas{--t:calc(var(--linea,1.75rem)*1.25);display:grid;grid-template-columns:repeat(3,var(--t));gap:calc(var(--ritmo-0,.4375rem)/2)}
+.guia{--t:calc(var(--linea,1.75rem)*1.25)}
+.guia-vertical,.guia-flechas{display:grid;grid-template-columns:var(--t);gap:calc(var(--ritmo-0,.4375rem)/2)}
 .guia-flechas{grid-template-columns:repeat(2,var(--t))}
-.guia-wasd .tecla:first-child{grid-column:2}
-.guia-wasd .tecla:nth-child(2){grid-column:1}
+/* Gestos del puntero y del táctil: ratón que arrastra, dos dedos en el trackpad, el círculo de caminar, el dedo que mira. */
+.guia .gesto{display:grid;place-items:center;height:calc(var(--t)*1.25);animation:guia-entra .5s var(--e) both ease-out}
+.guia .gesto svg{display:block;height:100%;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.guia .gesto .lleno{fill:currentColor}
+.guia .gesto .mueve{animation:guia-vaiven 2.4s ease-in-out infinite}
+.guia .gesto .mueve.largo{animation-name:guia-vaiven-largo}
+.guia .gesto .sube{animation:guia-sube 2.4s ease-in-out infinite}
+.guia-grupo.hecho .gesto{opacity:.55}
 .guia .tecla{display:grid;place-items:center;width:var(--t);height:var(--t);border:1px solid currentColor;line-height:1;animation:guia-entra .5s var(--e) both ease-out,guia-pulsa var(--bucle) var(--d) infinite}
 .guia .tecla svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.75}
 .guia .tecla[data-tecla=ArrowRight] svg{transform:scaleX(-1)}
+.guia .tecla[data-tecla=ArrowUp] svg{transform:rotate(90deg)}
+.guia .tecla[data-tecla=ArrowDown] svg{transform:rotate(-90deg)}
 .guia p{margin:0;padding-left:var(--letter-spacing-caps,.1em);color:inherit;letter-spacing:var(--letter-spacing-caps,.1em);text-transform:uppercase;line-height:1;animation:guia-entra .5s var(--e) both ease-out}
 .guia.usada .tecla{animation:none;transition:transform .08s,background-color .08s,color .08s}
 .guia .tecla.pulsada{transform:translateY(2px);background:#fff;color:var(--color-fg,#111)}
+@keyframes guia-vaiven{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes guia-vaiven-largo{0%,100%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
+@keyframes guia-sube{0%,100%{transform:none}35%,65%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.guia .gesto,.guia .gesto *{animation:none!important}}
 @keyframes guia-entra{from{opacity:0;translate:0 .5rem}}
 @keyframes guia-pulsa{0%,9%,100%{transform:none;background-color:transparent;color:#fff}1.5%,6%{transform:translateY(2px);background-color:#fff;color:var(--color-fg,#111)}}
 @media(prefers-reduced-motion:reduce){.guia .tecla,.guia p{animation:none}}
