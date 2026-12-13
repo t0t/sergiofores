@@ -2,6 +2,18 @@
 
 ---
 
+## [2026-12-13] — Pantallas navegables desde la escena
+
+Restaurar el estado previo: `git reset --hard pre-pantallas-directas-20261213`.
+
+Sergio: «haz el camino 1 mixto en las pantallas».
+
+### Cambiado
+- Tocar un título del menú de la pantalla cambia la página ahí mismo, sin acercar la cámara; tocar la marca SERGIOFORES vuelve al menú (`estudio3d/panel-ventana.js`).
+- La cámara solo se acerca al tocar el contenido de una página (vídeo, texto largo) o la pantalla de Sergio. Lo demás, igual: Esc, moverse o arrastrar la cierran.
+
+---
+
 ## [2026-12-13] — Motor más ligero: fuera lo que la web no usa
 
 Restaurar el estado previo: `git reset --hard pre-optimizacion-20261213`.
