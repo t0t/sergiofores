@@ -38,7 +38,14 @@ CON_CAPAS = False   # las rayas de las capas impresas en los muros
 MUROS_BLANCOS = True
 # «suelo también blanco sin textura» (Sergio, 13/12/2026): grava del patio y hormigón de los suelos, igual que los muros.
 # Y «techo y suelo también blancos con línea blueprint».
-SUELOS_BLANCOS = ('grava_patio', 'hormigon_pulido_suelo', 'MAT_pavimento_hormigon', 'MAT_hormigon_techo')
+SUELOS_BLANCOS = ('grava_patio', 'hormigon_pulido_suelo', 'MAT_pavimento_hormigon', 'MAT_hormigon_techo', 'MAT_dm_crudo')   # y «la puerta al estudio de Noelia sin textura»
+# Piezas sueltas que pasan a blanco con línea aunque su material lo compartan otras (Sergio, 13/12/2026: «la cortina
+# también en línea fina como el resto. sin textura»): reciben un material propio, `blanco_linea_<pieza>`.
+PIEZAS_BLANCAS = ('cortina_',)
+# «el terreno de la jardinera sin textura de imagen»: el material se queda con el color medio de su foto, liso.
+COLOR_LISO = ('MAT_terreno_real_cercano',)
+# «revisa y optimiza la resolución»: lado máximo de las imágenes de estos materiales (el resto, como viene).
+LADO_MAX = {'MAT_corten_oxidado': 512, 'MAT_arroz_paella': 384, 'MAT_tela_exterior': (1024, 512), 'MAT_terreno_real_amplio': 256}   # (color, resto)
 CALIDAD_WEBP = 80   # todas las texturas del modelo viajan en WebP (los relieves, a 90)
 RELIEVE_LISO = .45   # fuerza del relieve de la foto en los muros: entero, a la luz rasante parece revoco rugoso y no hormigón
 
@@ -116,8 +123,18 @@ def leer(i): return np.asarray(Image.open(io.BytesIO(trozos[IM[i]['bufferView']]
 def nueva_imagen(datos, mime, nombre):
     trozos.append(datos); BV.append({'buffer': 0, 'byteLength': len(datos)}); IM.append({'bufferView': len(BV) - 1, 'mimeType': mime, 'name': nombre}); return len(IM) - 1
 res, hechas = {}, {}
+for nodo in J['nodes']:
+    if 'mesh' in nodo and nodo.get('name', '').startswith(PIEZAS_BLANCAS):
+        for pr in J['meshes'][nodo['mesh']]['primitives']:
+            J['materials'].append({'name': 'blanco_linea_' + nodo['name'], 'doubleSided': J['materials'][pr['material']].get('doubleSided', True),
+                                   'pbrMetallicRoughness': {'baseColorFactor': [1, 1, 1, 1], 'roughnessFactor': 1.0, 'metallicFactor': 0}})
+            pr['material'] = len(J['materials']) - 1
 for m in J['materials']:
     hacer = MATERIALES.get(m['name'])
+    if m['name'].startswith(COLOR_LISO) and 'baseColorTexture' in m.get('pbrMetallicRoughness', {}):
+        pb = m['pbrMetallicRoughness']; media = (leer(imagen_de(pb['baseColorTexture'])).reshape(-1, 3).mean(axis=0) / 255) ** 2.2 * np.array(pb.get('baseColorFactor', [1, 1, 1, 1])[:3])
+        m['pbrMetallicRoughness'] = {'baseColorFactor': [round(float(v), 4) for v in media] + [1], 'roughnessFactor': 1.0, 'metallicFactor': 0}; m.pop('normalTexture', None); m.pop('occlusionTexture', None)
+        m.setdefault('extras', {}).pop('tile', None); res[m['name']] = {'liso': True, 'antes_kb': 0, 'despues_kb': 0}; continue
     if MUROS_BLANCOS and m['name'].startswith(SUELOS_BLANCOS):
         m['pbrMetallicRoughness'] = {'baseColorFactor': [1, 1, 1, 1], 'roughnessFactor': 1.0, 'metallicFactor': 0}; m.pop('normalTexture', None); m.pop('occlusionTexture', None)
         m.setdefault('extras', {}).pop('tile', None); res[m['name']] = {'blanco': True, 'antes_kb': 0, 'despues_kb': 0}; continue
@@ -212,13 +229,22 @@ J['bufferViews'] = [BV[i] for i in quedan]; trozos = [trozos[i] for i in quedan]
 for k in J:
     if k != 'bufferViews': renum_bv(J[k])
 # Todas las imágenes, en WebP si así pesan menos (EXT_texture_webp).
+lado_de = {}
+for m in J['materials']:
+    tope = next((v for k, v in LADO_MAX.items() if m['name'].startswith(k)), None)
+    if tope is None: continue
+    pb = m.get('pbrMetallicRoughness', {})
+    for es_color, tx in ((True, pb.get('baseColorTexture')), (False, pb.get('metallicRoughnessTexture')), (False, m.get('normalTexture'))):
+        if tx: lado_de[J['textures'][tx['index']]['source']] = tope if isinstance(tope, int) else tope[0 if es_color else 1]
 webp = {'imagenes': 0, 'antes_kb': 0, 'despues_kb': 0}; normales = {J['textures'][m['normalTexture']['index']]['source'] for m in J['materials'] if 'normalTexture' in m}
 for i, im in enumerate(J['images']):
     b = trozos[im['bufferView']]
-    if im.get('mimeType') == 'image/webp' or len(b) < 8000: continue
-    foto = Image.open(io.BytesIO(b)); foto = foto.convert('RGBA' if foto.mode in ('RGBA', 'LA', 'P') and 'transparency' in foto.info or foto.mode == 'RGBA' else 'RGB')
+    if (im.get('mimeType') == 'image/webp' and i not in lado_de) or len(b) < 8000: continue
+    foto = Image.open(io.BytesIO(b)); reducida = False
+    if i in lado_de and max(foto.size) > lado_de[i]: foto = foto.resize((lado_de[i] * foto.size[0] // max(foto.size), lado_de[i] * foto.size[1] // max(foto.size)), Image.LANCZOS); reducida = True
+    foto = foto.convert('RGBA' if foto.mode in ('RGBA', 'LA', 'P') and 'transparency' in foto.info or foto.mode == 'RGBA' else 'RGB')
     s = io.BytesIO(); foto.save(s, 'WEBP', quality=90 if i in normales else CALIDAD_WEBP, method=6)
-    if s.tell() < len(b) * .92:
+    if reducida or s.tell() < len(b) * .92:
         webp['imagenes'] += 1; webp['antes_kb'] += len(b) // 1024; webp['despues_kb'] += s.tell() // 1024; trozos[im['bufferView']] = s.getvalue(); im['mimeType'] = 'image/webp'
 for tx in J['textures']:
     if 'source' in tx and J['images'][tx['source']].get('mimeType') == 'image/webp': tx['extensions'] = {'EXT_texture_webp': {'source': tx.pop('source')}}

@@ -68,7 +68,8 @@ button{touch-action:manipulation}
    pantalla de la escena cuando la cámara se acerca. Ocupa justo su hueco en la imagen; todas sus medidas van en
    fracciones de su alto (--u), las mismas con las que se pinta la pantalla de la escena, para que una releve a la otra. El borde, del mismo color, lo pone
    el módulo: es lo que la capa se sale de la pantalla para tapar el canto del hueco en el muro. */
-.pantalla{position:fixed;z-index:6;box-sizing:border-box;border:0 solid var(--color-bg,#f0f0f0);overflow:hidden;background:var(--color-bg,#f0f0f0);color:var(--color-fg,#111);font-family:'Montserrat',var(--font-primary);font-weight:500;animation:pantalla-entra .25s ease-out}
+/* --pantalla-fondo: el blanco de la pantalla tal como se ve en la escena 3D (medido en el lienzo: 217, 216, 215), que es también el de los muros. */
+.pantalla{--pantalla-fondo:#d9d8d7;position:fixed;z-index:6;box-sizing:border-box;border:0 solid var(--pantalla-fondo);overflow:hidden;background:var(--pantalla-fondo);color:var(--color-fg,#111);font-family:'Montserrat',var(--font-primary);font-weight:500;animation:pantalla-entra .25s ease-out}
 @keyframes pantalla-entra{from{opacity:0}}
 .pantalla p,.pantalla h2,.pantalla h3{margin:0}
 .pantalla button{font:inherit;color:inherit;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;text-align:left;cursor:pointer;transform:none}
@@ -83,7 +84,7 @@ button{touch-action:manipulation}
 .pantalla-controles svg{display:block;width:100%;height:100%;fill:currentColor}
 .pantalla-play .i-stop,.pantalla-play.suena .i-play{display:none}
 .pantalla-play.suena .i-stop{display:block}
-.pantalla-pagina--contenido.con-mas::after{content:'';position:sticky;bottom:0;display:block;height:calc(var(--u)*.16);margin-top:calc(var(--u)*-.16);background:linear-gradient(to bottom,transparent,var(--color-bg,#f0f0f0));pointer-events:none}
+.pantalla-pagina--contenido.con-mas::after{content:'';position:sticky;bottom:0;display:block;height:calc(var(--u)*.16);margin-top:calc(var(--u)*-.16);background:linear-gradient(to bottom,transparent,var(--pantalla-fondo));pointer-events:none}
 .pantalla .pantalla-marca{color:inherit;position:absolute;left:calc(var(--u)*.09);top:calc(var(--u)*.09);font-size:calc(var(--u)*.042);font-weight:700;letter-spacing:.35em;line-height:1}
 .pantalla-menu{position:absolute;left:calc(var(--u)*.09);top:calc(var(--u)*.18);display:flex;flex-direction:column}
 .pantalla-menu button{display:block;height:calc(var(--u)*.18)}
@@ -169,3 +170,10 @@ button{touch-action:manipulation}
 @keyframes guia-entra{from{opacity:0;translate:0 .5rem}}
 @keyframes guia-pulsa{0%,9%,100%{transform:none;background-color:transparent;color:#fff}1.5%,6%{transform:translateY(2px);background-color:#fff;color:var(--color-fg,#111)}}
 @media(prefers-reduced-motion:reduce){.guia .tecla,.guia p{animation:none}}
+/* De la carga al estudio (Sergio, 13/12/2026: «añade animación cuando termina el loading de transición al entorno 3d»):
+   la portada no se corta: el nombre y la barra se van primero y el fondo se abre después, mientras la cámara se acerca (game.js, transicionEntrada). */
+.intro.saliendo{display:grid!important;pointer-events:none;animation:intro-fuera 1.5s cubic-bezier(.4,0,.2,1) forwards}
+.intro.saliendo .intro-content{animation:intro-texto .55s ease-in forwards}
+@keyframes intro-fuera{0%,25%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes intro-texto{to{opacity:0;transform:scale(1.04);letter-spacing:.02em}}
+@media(prefers-reduced-motion:reduce){.intro.saliendo,.intro.saliendo .intro-content{animation-duration:.01s}}

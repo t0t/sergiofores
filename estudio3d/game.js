@@ -1168,7 +1168,16 @@ $('menuBtn').onclick=()=>togglePlaces();document.addEventListener('pointerdown',
 function resetKeys(){for(const k in keys)keys[k]=false;touchMove.x=touchMove.y=0;resetLocomotion(motion);gaitPhase=0;lastGaitDistance=0;accumulator=0;}
 // Web de Sergio Forés (Sergio, 12/12/2026: «tras cargarse la pagina debe abrirse automaticamente en lugar de tener que
 // clicar en un boton ENTRAR»): entrar() se llama sola al acabar la carga; el botón queda para Recargar o Web clásica si falla.
-const entrar=()=>{if(!ready||playing)return;playing=true;document.body.classList.add('tour-active');$('intro').classList.add('hidden');$('hud').classList.remove('hidden');goToStart(true);canvas.tabIndex=0;canvas.focus();
+// Web de Sergio Forés (13/12/2026: «añade animación cuando termina el loading de transición al entorno 3d»): la portada
+// se funde (web.css, .intro.saliendo) mientras la cámara se acerca, de un campo más abierto al suyo.
+const transicionEntrada=()=>{
+  const intro=$('intro'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,DURA=1800,ABRE=16,t0=performance.now();
+  intro.classList.add('saliendo');setTimeout(()=>{intro.classList.add('hidden');intro.classList.remove('saliendo');},quieto?50:1500);
+  if(quieto)return;
+  const paso=()=>{const k=Math.min(1,(performance.now()-t0)/DURA),e=1-(1-k)**3;camera.fov=fovFor(camera.aspect)+ABRE*(1-e);camera.updateProjectionMatrix();if(k<1)requestAnimationFrame(paso);};
+  paso();
+};
+const entrar=()=>{if(!ready||playing)return;playing=true;document.body.classList.add('tour-active');transicionEntrada();$('hud').classList.remove('hidden');goToStart(true);canvas.tabIndex=0;canvas.focus();
   const tactil=matchMedia('(pointer:coarse)').matches;
   // La guía animada de controles (guia-teclas.js), según el dispositivo; si no carga, el aviso de texto.
   const aviso=()=>toast(seat?(tactil?'Mueve el círculo para levantarte y caminar · arrastra para mirar':'↑ ↓ para levantarte y caminar · ← → para girar · arrastra para mirar')

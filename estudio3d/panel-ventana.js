@@ -175,7 +175,9 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   pantalla.position.copy(centro).add(new THREE.Vector3(0, 0, GRUESO / 2)); pantalla.castShadow = true;
   scene.add(pantalla); pantalla.updateMatrixWorld(true); colliders.push(pantalla); cameraColliders.push(pantalla);
   // Una pantalla no se aclara ni se apaga con la exposición de la cámara: su brillo en imagen es siempre el mismo.
-  pantalla.onBeforeRender = () => encendida.color.setScalar(LUZ * THREE.MathUtils.lerp(BLANCO_EN_ESCENA, 1, estado.t * estado.t) / Math.max(renderer.toneMappingExposure, 0.05));
+  // Sergio, 13/12/2026: «los fondos de las pantallas html deben tener el mismo tono de gris/blanco que el entorno 3d al
+  // abrirse»: la pantalla ya no se enciende al acercarse; su blanco en la escena es el fondo de la página (--pantalla-fondo, en web.css).
+  pantalla.onBeforeRender = () => encendida.color.setScalar(LUZ * BLANCO_EN_ESCENA / Math.max(renderer.toneMappingExposure, 0.05));
 
   // --- El mismo contenido en HTML ---------------------------------------------------------------------------
   const capa = document.createElement('section'); capa.id = cfg.id; capa.className = 'pantalla'; capa.hidden = true;

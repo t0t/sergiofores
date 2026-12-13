@@ -22,7 +22,7 @@ for m in J['materials']:
     if not os.path.exists(f): continue
     im = Image.open(f).convert('RGB')
     if max(im.size) > LADO: im.thumbnail((LADO, LADO), Image.LANCZOS)
-    im.save(os.path.join(destino, clave + '.webp'), 'WEBP', quality=86, method=6)
+    im.save(os.path.join(destino, clave + '.webp'), 'WEBP', quality=80, method=6)
     indice[nombre] = {'archivo': f'cuadros/{clave}.webp', 'lado': list(im.size)}
 json.dump(indice, open(os.path.join(destino, 'indice.json'), 'w'), ensure_ascii=False, indent=1)
 print(len(indice), 'cuadros;', sum(os.path.getsize(os.path.join(destino, f)) for f in os.listdir(destino)) // 1024, 'KB')

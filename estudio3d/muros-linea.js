@@ -12,7 +12,8 @@
 // «suelo también blanco sin textura» (Sergio, 13/12/2026): los suelos reciben el mismo blanco, sin líneas.
 const SUELO = /^(grava_patio|hormigon_pulido_suelo|MAT_pavimento_hormigon)/i;
 // «techo y suelo también blancos con línea blueprint»: MURO reúne todo lo que va en blanco y con línea.
-const MURO = /^(hormigon_impreso|grava_patio|hormigon_pulido_suelo|MAT_pavimento_hormigon|MAT_hormigon_techo)/i, ANGULO = 25, TINTA = 0x111111, SOMBRA = 0.45, PROPIA = 0.42, TOPE = 1.25, GROSOR = 1.6;
+const MURO = /^(hormigon_impreso|grava_patio|hormigon_pulido_suelo|MAT_pavimento_hormigon|MAT_hormigon_techo|MAT_dm_crudo|blanco_linea_)/i,   // + puerta del estudio de Noelia y cortina
+      ANGULO = 25, TINTA = 0x111111, SOMBRA = 0.45, PROPIA = 0.42, TOPE = 1.25, GROSOR = 1.6;
 
 const VERTICES = `
   uniform vec2 lienzo; uniform float grosor;
@@ -52,10 +53,10 @@ export default function ({ THREE, scene }) {
     if (!piezas.length) return;
 
     // Blanco mate, neutro y sin quemar.
-    const deBlanco = []; scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if ((MURO.test(m.name) || SUELO.test(m.name)) && m.isMeshStandardMaterial) deBlanco.push(m); });
+    const deBlanco = []; scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if ((MURO.test(m.name) || SUELO.test(m.name)) && m.emissive) deBlanco.push(m); });
     for (const m of deBlanco) {
       if (blancos.has(m)) continue;
-      blancos.add(m); m.color.set(0xffffff); m.map = m.normalMap = m.roughnessMap = m.metalnessMap = null; m.metalness = 0;
+      blancos.add(m); m.color.set(0xffffff); m.map = m.normalMap = null; if (m.isMeshStandardMaterial) { m.roughnessMap = m.metalnessMap = null; m.metalness = 0; }
       if (!/hormigon_pulido_suelo/i.test(m.name)) { m.roughness = 1; m.envMapIntensity = 0; }   // el suelo pulido del estudio conserva su reflejo (suelo-estudio.js)
       m.lightMapIntensity = (m.lightMapIntensity ?? 1) * SOMBRA; m.emissive.set(0xffffff); m.emissiveMap = null; m.emissiveIntensity = PROPIA;
       const previo = m.onBeforeCompile, clave = m.customProgramCacheKey?.() ?? '';

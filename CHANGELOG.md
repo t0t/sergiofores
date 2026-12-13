@@ -2,6 +2,18 @@
 
 ---
 
+## [2026-12-13] — Cortina, puerta y jardinera sin textura; carga, transición y blanco de las pantallas
+
+Restaurar el estado previo: `git reset --hard pre-linea-y-carga-20261213`.
+
+### Cambiado
+- Cortina del cuarto de bobinas y puerta al estudio de Noelia: blancas con línea. Tierra de la jardinera: color liso, sin imagen.
+- Descargas antes de entrar: modelo de la casa de 3,3 a 2,1 MB (cortén, banco y paella a menos resolución); paisaje de fondo de 1,7 MB a 0,3; cuadros finos de 6,1 a 4,0 MB.
+- Al terminar la carga, la portada se funde y la cámara se acerca (1,8 s); respeta «reducir movimiento».
+- Pantallas: ya no se encienden al abrirse; el fondo de la página es el blanco que tienen en la escena (`--pantalla-fondo`, #d9d8d7).
+
+---
+
 ## [2026-12-13] — Muros, suelo y techo en blanco con línea; carga más ligera
 
 Restaurar el estado previo: `git reset --hard pre-muros-blueprint-20261213`.

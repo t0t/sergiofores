@@ -192,3 +192,11 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 - `estudio3d/muros-linea.js` (último de `modulosEstudio`): blanco mate neutro, limitado a `TOPE` para no quemar; aristas en cintas de `GROSOR` píxeles. Una arista se dibuja solo en los tramos donde no hay paño coplanario al otro lado (tolerancia 3 cm), así las juntas entre piezas no salen.
 - El suelo pulido del estudio conserva su reflejo (`suelo-estudio.js`).
 - Solo web: el modelo de Blender no cambia de materiales.
+- Piezas sueltas en blanco con línea: `PIEZAS_BLANCAS` (por nombre de pieza, con material propio `blanco_linea_<pieza>`; hoy, la cortina). Color liso sin imagen: `COLOR_LISO` (tierra de la jardinera). Lado máximo de las imágenes por material: `LADO_MAX`.
+- El paisaje de fondo se recodifica en `actualizar.sh` (WebP con alfa, calidad 82); los cuadros finos salen a calidad 80.
+
+## Entrada y blanco de las pantallas
+
+- Sergio, 13/12/2026: «añade animación cuando termina el loading de transición al entorno 3d»: `transicionEntrada()` en `game.js` y `.intro.saliendo` en `web.css`.
+- «los fondos de las pantallas html deben tener el mismo tono de gris/blanco que el entorno 3d al abrirse»: la pantalla mantiene `BLANCO_EN_ESCENA` también abierta, y `--pantalla-fondo` es ese blanco medido en el lienzo. Si cambia `BLANCO_EN_ESCENA`, `LUZ` o el posproceso, se vuelve a medir.
+

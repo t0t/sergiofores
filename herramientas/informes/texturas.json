@@ -9,6 +9,11 @@
   "antes_kb": 0,
   "despues_kb": 0
  },
+ "MAT_terreno_real_cercano": {
+  "liso": true,
+  "antes_kb": 0,
+  "despues_kb": 0
+ },
  "hormigon_impreso_repetible": {
   "blanco": true,
   "antes_kb": 0,
@@ -49,15 +54,20 @@
    "mr": 60
   }
  },
+ "MAT_dm_crudo_repetible": {
+  "blanco": true,
+  "antes_kb": 0,
+  "despues_kb": 0
+ },
  "total": {
   "antes_kb": 53,
   "despues_kb": 618,
-  "imagenes": 36
+  "imagenes": 32
  },
  "banco_caras_remapeadas": 1411,
  "webp": {
-  "imagenes": 35,
-  "antes_kb": 4159,
-  "despues_kb": 1963
+  "imagenes": 32,
+  "antes_kb": 3714,
+  "despues_kb": 1110
  }
 }
