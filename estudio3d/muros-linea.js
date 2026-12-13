@@ -154,7 +154,7 @@ export default function ({ THREE, scene }) {
     const bisectriz = new THREE.Vector3();
     // A cielo abierto, ninguna línea (Sergio, 13/12/2026: «elimina las líneas también en el patio, quedan fatal»): las líneas son del interior.
     const aCielo = (e, f) => { medio.lerpVectors(e.a, e.b, f); return e.caras.some(k => libre(p.copy(medio).addScaledVector(k.n, 0.05))); };
-    const puntos = []; let juntas = 0, coronacion = 0, alCielo = 0, huecos = 0;
+    const puntos = [], puntosEnc = []; let preferidas = 0, juntas = 0, coronacion = 0, alCielo = 0, huecos = 0;
     // Cada arista se mide por tramos de TRAMO metros: se dibuja solo donde no es junta (una arista larga puede ser
     // junta en un trecho y borde de un hueco en otro).
     for (const e of lados.values()) {
@@ -169,8 +169,8 @@ export default function ({ THREE, scene }) {
         e.caras.forEach((cara, k) => {
           const d = i < n ? encuentro(e, cara, (i + 0.5) / n) : null, st = enc[k]; if (d !== null) enterrada = true;
           if (st.desde >= 0 && (d === null || Math.abs(d - st.d) > 0.003)) {
-            haciaDentro(e, cara); u.lerpVectors(e.a, e.b, st.desde / n).addScaledVector(dentro, st.d); w.lerpVectors(e.a, e.b, i / n).addScaledVector(dentro, st.d);
-            puntos.push(u.x, u.y, u.z, w.x, w.y, w.z); encuentros++; st.desde = -1;
+            haciaDentro(e, cara); u.lerpVectors(e.a, e.b, st.desde / n).addScaledVector(dentro, st.d + 0.004).addScaledVector(cara.n, 0.004); w.lerpVectors(e.a, e.b, i / n).addScaledVector(dentro, st.d + 0.004).addScaledVector(cara.n, 0.004);   // 4 mm fuera del rincón: enterrada a ras, la línea asomaba a trozos al moverse
+            puntosEnc.push(u.x, u.y, u.z, w.x, w.y, w.z); encuentros++; st.desde = -1;
           }
           if (d !== null && st.desde < 0) { st.desde = i; st.d = d; }
         });
@@ -197,7 +197,7 @@ export default function ({ THREE, scene }) {
       // o un escalón encima no es techo.
       const sinTecho = v => { alto.set(q.set(v.x, v.y + 0.03, v.z), ARRIBA); let tope = -Infinity; for (const h of alto.intersectObjects(tapan, false)) { const m = Array.isArray(h.object.material) ? h.object.material[h.face?.materialIndex ?? 0] : h.object.material; if (m?.visible !== false) tope = Math.max(tope, h.point.y); } return tope < 1.9; };
       const aire = v => v.y > 2.52 || v.y < -0.02 || sinTecho(v) || LADOS.some(([x, z]) => libre(q.set(v.x + x, v.y + 0.03, v.z + z)) || libre(q.set(v.x + x, v.y + 0.25, v.z + z)));
-      const todos = puntos.splice(0);
+      for (const lista of [puntosEnc, puntos]) { const todos = lista.splice(0), puntos = lista;
       for (let i = 0; i < todos.length; i += 6) {
         A.set(todos[i], todos[i + 1], todos[i + 2]); B.set(todos[i + 3], todos[i + 4], todos[i + 5]);
         const n = Math.max(1, Math.ceil(A.distanceTo(B) / 0.2)); let desde = -1;
@@ -207,7 +207,8 @@ export default function ({ THREE, scene }) {
           if (!queda && desde >= 0) { u.lerpVectors(A, B, desde / n); w.lerpVectors(A, B, k / n); puntos.push(u.x, u.y, u.z, w.x, w.y, w.z); desde = -1; }
           if (!queda && k < n) alCielo++;
         }
-      }
+      } }
+      preferidas = puntosEnc.length / 6; puntos.unshift(...puntosEnc);   // las de encuentro, delante: están calculadas donde se ven
     }
     {
       const d = new THREE.Vector3(), q = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Vector3(), base = puntos.length;
@@ -264,10 +265,30 @@ export default function ({ THREE, scene }) {
     const linea = new THREE.ShaderMaterial({ name: 'muros_linea', side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: false, vertexShader: VERTICES,
       uniforms: { lienzo: { value: lienzo }, grosor: { value: GROSOR }, tinta: { value: new THREE.Color(TINTA) } },
       fragmentShader: 'uniform vec3 tinta; void main() { gl_FragColor = vec4( tinta, 1.0 ); }' });
+    // Una sola línea por sitio (Sergio, 13/12/2026: «las líneas se mueven, como si otras líneas las superpusieran y
+    // generaran grosores distintos»): dos líneas paralelas a menos de 1,2 cm que se solapan se funden en una.
+    let fundidas = 0;
+    {
+      const segs = []; for (let i = 0; i < puntos.length; i += 6) { const A = new THREE.Vector3(puntos[i], puntos[i + 1], puntos[i + 2]), B = new THREE.Vector3(puntos[i + 3], puntos[i + 4], puntos[i + 5]); if (A.distanceTo(B) > 1e-4) segs.push({ A, B, L: A.distanceTo(B), c: i / 6 < preferidas ? 0 : 1 }); }
+      segs.sort((x, y) => x.c - y.c || y.L - x.L);   // manda la que se ve (encuentro) y, después, la más larga
+      const quedan = [], d = new THREE.Vector3(), r = new THREE.Vector3(), lejos = (s, P) => { r.subVectors(P, s.A); const t = r.dot(d); return [t, r.addScaledVector(d, -t).length()]; };
+      for (const s of segs) {
+        let puesto = false;
+        for (const k of quedan) {
+          d.subVectors(k.B, k.A).normalize();
+          const [t0, l0] = lejos(k, s.A), [t1, l1] = lejos(k, s.B); if (l0 > 0.012 || l1 > 0.012) continue;
+          const lo = Math.min(t0, t1), hi = Math.max(t0, t1), L = k.A.distanceTo(k.B); if (hi < -0.01 || lo > L + 0.01) continue;
+          const A0 = k.A.clone(); if (hi > L) k.B.copy(A0).addScaledVector(d, hi); if (lo < 0) k.A.copy(A0).addScaledVector(d, lo);
+          puesto = true; fundidas++; break;
+        }
+        if (!puesto) quedan.push(s);
+      }
+      puntos.length = 0; for (const s of quedan) puntos.push(s.A.x, s.A.y, s.A.z, s.B.x, s.B.y, s.B.z);
+    }
     const l = new THREE.Mesh(cintas(THREE, puntos), linea); l.name = 'muros_linea'; l.renderOrder = 900; l.raycast = () => {}; l.castShadow = l.receiveShadow = false; l.userData.murosLinea = true;
     l.onBeforeRender = r => { r.getDrawingBufferSize(lienzo); linea.uniforms.grosor.value = GROSOR * r.getPixelRatio(); tope.value = TOPE / Math.max(r.toneMappingExposure, 0.05); };
     scene.add(l);
     for (const o of piezas) o.userData.murosLinea = true;
-    scene.userData.murosLinea = { piezas: piezas.length, materiales: blancos.size, segmentos: puntos.length / 6, juntas, coronacion, marcos, encuentros, alCielo, huecos };
+    scene.userData.murosLinea = { piezas: piezas.length, materiales: blancos.size, segmentos: puntos.length / 6, juntas, coronacion, marcos, encuentros, alCielo, huecos, fundidas };
   })();
 }

@@ -8,6 +8,7 @@ Restaurar el estado previo: `git reset --hard pre-huecos-completos-20261213`.
 
 ### Corregido
 - Al hueco de las pantallas, visto desde dentro, le faltaban el canto de arriba y las aristas de fondo de las esquinas. Ahora se dibuja el hueco entero.
+- Las líneas del interior temblaban al moverse: estaban dobladas. Ahora hay una sola por sitio (de 860 tramos a 428).
 - Fuera el último resto de línea exterior: bajo techo es tener algo a más de 1,90 m encima.
 
 ---
