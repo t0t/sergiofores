@@ -183,7 +183,7 @@ float sunCascadeShadow(){
     sun.color.set(L.sunColor??'#fff1dc');sun.intensity=L.sun??4.4;
     ambientSky.color.set('#cfe0f2');ambientSky.groundColor.set('#8a8270');ambientSky.intensity=L.hemisphere??.06;
     scene.environmentIntensity=L.environment??.3;
-    sun.shadow.mapSize.set(SHADOW_MAP,SHADOW_MAP);sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.autoUpdate=false;shadowLast.x=NaN;
+    sun.shadow.mapSize.set(SHADOW_MAP,SHADOW_MAP);sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.autoUpdate=false;sun.shadow.needsUpdate=true;shadowLast.x=NaN;
     Object.assign(sun.shadow.camera,{left:-SHADOW_HALF,right:SHADOW_HALF,top:SHADOW_HALF,bottom:-SHADOW_HALF,near:20,far:100});   // ±40 m along the ray around Sergio
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.radius=L.shadowSoftness??2.2;sun.shadow.blurSamples=12;
