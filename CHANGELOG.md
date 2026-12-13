@@ -2,6 +2,15 @@
 
 ---
 
+## [2026-12-13] — Pantalla abierta, sin el canto del hueco
+
+Restaurar el estado previo: `git reset --hard pre-pantalla-sin-bisel-20261213`.
+
+### Cambiado
+- Con la pantalla abierta, la capa HTML llega hasta la cara del muro y tapa el canto del hueco de la ventana, que se veía como un bisel alrededor. El contenido no cambia de tamaño. En las dos pantallas y por los dos lados.
+
+---
+
 ## [2026-12-13] — Enredadera con hojas de verdad
 
 Restaurar el estado previo: `git reset --hard pre-enredadera-20261213`.

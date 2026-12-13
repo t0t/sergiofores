@@ -66,8 +66,9 @@ button{touch-action:manipulation}
 @media(pointer:coarse) and (max-height:30em){.tour-active:has(.menu.abierto) #touchJump,.tour-active:has(.menu.abierto) #touchSit{visibility:hidden}}
 /* Pantalla de la ventana del estudio (estudio3d/panel-ventana.js): el contenido en HTML que se pone encima de la
    pantalla de la escena cuando la cámara se acerca. Ocupa justo su hueco en la imagen; todas sus medidas van en
-   fracciones de su alto (--u), las mismas con las que se pinta la pantalla de la escena, para que una releve a la otra. */
-.pantalla{position:fixed;z-index:6;box-sizing:border-box;overflow:hidden;background:var(--color-bg,#f0f0f0);color:var(--color-fg,#111);font-family:'Montserrat',var(--font-primary);font-weight:500;animation:pantalla-entra .25s ease-out}
+   fracciones de su alto (--u), las mismas con las que se pinta la pantalla de la escena, para que una releve a la otra. El borde, del mismo color, lo pone
+   el módulo: es lo que la capa se sale de la pantalla para tapar el canto del hueco en el muro. */
+.pantalla{position:fixed;z-index:6;box-sizing:border-box;border:0 solid var(--color-bg,#f0f0f0);overflow:hidden;background:var(--color-bg,#f0f0f0);color:var(--color-fg,#111);font-family:'Montserrat',var(--font-primary);font-weight:500;animation:pantalla-entra .25s ease-out}
 @keyframes pantalla-entra{from{opacity:0}}
 .pantalla p,.pantalla h2{margin:0}
 .pantalla button{font:inherit;color:inherit;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;text-align:left;cursor:pointer;transform:none}

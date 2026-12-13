@@ -30,11 +30,14 @@ export const PAGINAS = [
 export const SOBRE = [{ titulo: 'Sergio Forés', linea: 'Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones.' }];
 // hueco: Blender, metros; y: cara de la pantalla. fondo: cuánto puede retirarse la cámara a cada lado (−1, al norte
 // de la pantalla; +1, al sur). caras: por cuáles se ve encendida. inicio: página con la que nace (null: el menú).
+// ras: la cara del muro a cada lado (y). Con la pantalla abierta, la capa HTML llega hasta ahí y tapa el canto
+// del hueco; el alféizar inclinado del ventanal sur queda a la vista por debajo (Sergio, 13/12/2026: «no quiero el marco del hueco
+// de la ventana en 3d, lo quiero sin ese bisel horrible»).
 const PANTALLAS = [
   { clave: 'patio', id: 'pantalla', nombre: 'pantalla_ventana_estudio', rotulo: 'Pantalla del estudio', boton: 'pantallaBtn', paginas: PAGINAS, inicio: null,
-    hueco: { x0: 1.912, x1: 4.537, z0: 1.002, z1: 2.5, y: -4.40 }, fondo: { '-1': Infinity, '1': FONDO_ESTUDIO }, caras: [4, 5] },   // 5 cm dentro del muro
+    hueco: { x0: 1.912, x1: 4.537, z0: 1.002, z1: 2.5, y: -4.40 }, ras: { '-1': { y: -4.351 }, '1': { y: -4.651 } }, fondo: { '-1': Infinity, '1': FONDO_ESTUDIO }, caras: [4, 5] },   // 5 cm dentro del muro
   { clave: 'sur', id: 'pantallaSur', nombre: 'pantalla_ventanal_sur_estudio', rotulo: 'Pantalla de Sergio', paginas: SOBRE, inicio: 0,
-    hueco: { x0: 3.572, x1: 5.812, z0: 1.25, z1: 2.5, y: -8.98 }, fondo: { '-1': FONDO_ESTUDIO, '1': 0 }, caras: [5] },             // delante del vidrio
+    hueco: { x0: 3.572, x1: 5.812, z0: 1.25, z1: 2.5, y: -8.98 }, ras: { '-1': { y: -8.765 } }, fondo: { '-1': FONDO_ESTUDIO, '1': 0 }, caras: [5] },             // delante del vidrio
 ];
 const todas = [];
 // Composición, en fracciones del alto de la pantalla; la usan igual el lienzo y la hoja de estilos (web.css, --u).
@@ -147,8 +150,15 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
     if (llegado) {
       const a = new THREE.Vector3(HUECO.x1, HUECO.z1, cara).project(camera), b = new THREE.Vector3(HUECO.x0, HUECO.z0, cara).project(camera);
       const w = lienzo3d.clientWidth, h = lienzo3d.clientHeight, x0 = (Math.min(a.x, b.x) + 1) / 2 * w, x1 = (Math.max(a.x, b.x) + 1) / 2 * w, y0 = (1 - Math.max(a.y, b.y)) / 2 * h, y1 = (1 - Math.min(a.y, b.y)) / 2 * h;
-      const rect = [x0, y0, x1 - x0, y1 - y0].map(v => v.toFixed(1)).join();
-      if (rect !== ultimoRect) { ultimoRect = rect; Object.assign(capa.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px' }); capa.style.setProperty('--u', (y1 - y0) + 'px'); }
+      // El contenido ocupa la pantalla; el fondo de la capa sigue, como borde, hasta la boca del hueco en la cara
+      // del muro, y tapa su canto.
+      const R = cfg.ras?.[lado], zr = R ? -R.y : cara, c = new THREE.Vector3(HUECO.x1, HUECO.z1, zr).project(camera), e = new THREE.Vector3(HUECO.x0, HUECO.z0, zr).project(camera);
+      const X0 = Math.min(x0, (Math.min(c.x, e.x) + 1) / 2 * w), X1 = Math.max(x1, (Math.max(c.x, e.x) + 1) / 2 * w), Y0 = Math.min(y0, (1 - Math.max(c.y, e.y)) / 2 * h), Y1 = Math.max(y1, (1 - Math.min(c.y, e.y)) / 2 * h);
+      const rect = [X0, Y0, X1, Y1, x0, y0, x1, y1].map(v => v.toFixed(1)).join();
+      if (rect !== ultimoRect) {
+        ultimoRect = rect; Object.assign(capa.style, { left: X0 + 'px', top: Y0 + 'px', width: X1 - X0 + 'px', height: Y1 - Y0 + 'px', borderWidth: [y0 - Y0, X1 - x1, Y1 - y1, x0 - X0].map(v => v.toFixed(2) + 'px').join(' ') });
+        capa.style.setProperty('--u', (y1 - y0) + 'px');
+      }
       if (capa.hidden) { capa.hidden = false; capa.querySelector('button')?.focus({ preventScroll: true }); }
     }
   };
