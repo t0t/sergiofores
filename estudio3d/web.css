@@ -69,7 +69,8 @@ button{touch-action:manipulation}
    fracciones de su alto (--u), las mismas con las que se pinta la pantalla de la escena, para que una releve a la otra. El borde, del mismo color, lo pone
    el módulo: es lo que la capa se sale de la pantalla para tapar el canto del hueco en el muro. */
 /* --pantalla-fondo: el blanco de la pantalla tal como se ve en la escena 3D (medido en el lienzo: 217, 216, 215), que es también el de los muros. */
-.pantalla{--pantalla-fondo:#d9d8d7;position:fixed;z-index:6;box-sizing:border-box;border:0 solid var(--pantalla-fondo);overflow:hidden;background:var(--pantalla-fondo);color:var(--color-fg,#111);font-family:'Montserrat',var(--font-primary);font-weight:500;animation:pantalla-entra .25s ease-out}
+/* Abierta, sin borde (Sergio, 13/12/2026: «al ampliar pantalla no debe haber borde»): un cerco del mismo blanco tapa la línea del hueco del muro que asoma alrededor. */
+.pantalla{--pantalla-fondo:#d9d8d7;box-shadow:0 0 0 6px var(--pantalla-fondo);position:fixed;z-index:6;box-sizing:border-box;border:0 solid var(--pantalla-fondo);overflow:hidden;background:var(--pantalla-fondo);color:var(--color-fg,#111);font-family:'Montserrat',var(--font-primary);font-weight:500;animation:pantalla-entra .25s ease-out}
 @keyframes pantalla-entra{from{opacity:0}}
 .pantalla p,.pantalla h2,.pantalla h3{margin:0}
 .pantalla button{font:inherit;color:inherit;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;text-align:left;cursor:pointer;transform:none}
