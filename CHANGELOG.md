@@ -2,6 +2,16 @@
 
 ---
 
+## [2026-12-13] — Sin corredera de cortén y banco bien mapeado
+
+Restaurar el estado previo: `git reset --hard pre-sin-corten-y-banco-20261213` (y el modelo: `.trabajo/casa-web.antes-sin-corten.blend` sobre `modelo/casa-web.blend`).
+
+### Cambiado
+- Esquina sureste del patio: fuera la corredera de cortén; su hueco es ahora muro, a ras de la fachada del estudio.
+- Banco de la zona chill: UV rehechas cara a cara (la veta salía cruzada en los cantos redondeados).
+
+---
+
 ## [2026-12-13] — Guía de controles por dispositivo y pantallas con flechas
 
 Restaurar el estado previo: `git reset --hard pre-guia-por-dispositivo-20261213`

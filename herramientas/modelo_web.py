@@ -220,6 +220,20 @@ def nueva_pieza(nombre, bm, material, junto_a, motivo, liso=True):
 # sobresale y paralela al peto; en las esquinas las pieles se encuentran a inglete, y la del este entra por abajo en
 # el retranqueo de la corredera de corten. Lo de detrás deja de verse y la medida de visibilidad lo retira. La
 # fachada del estudio (lado sur) tiene los ventanales y ya está enrasada a 1 mm: no lleva piel.
+# Corredera de cortén de la esquina sureste del patio (Sergio, 13/12/2026: «quita el muro corten de la esquina sureste
+# y el hueco debe desaparecer, en su lugar debe ser también continuación de pared»): la hoja y su guía se ocultan y el
+# hueco se cierra con un paño de hormigón impreso `muro_web_corredera_corten`, del ancho y el fondo del umbral
+# (`solera_casa_2`), del suelo al techo y a ras de la fachada del estudio. La piel del muro este ya no entra en él.
+for n in ('corredera_corten_patio', 'guia_corredera_corten_patio'): ocultar(bpy.data.objects[n], 'corredera de cortén del patio: fuera, ahí sigue el muro')
+informe['ocultos']['corredera_corten'] = ['corredera_corten_patio', 'guia_corredera_corten_patio']
+viejo = bpy.data.objects.get('muro_web_corredera_corten')
+if viejo: bpy.data.meshes.remove(viejo.data)
+lo, hi = caja(bpy.data.objects['solera_casa_2']); bm = bmesh.new()
+vs = [bm.verts.new((x, y, z)) for z in (0.0, TECHO) for x, y in ((lo.x, lo.y), (hi.x, lo.y), (hi.x, hi.y), (lo.x, hi.y))]
+for f in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)): bm.faces.new([vs[i] for i in f])
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+nueva_pieza('muro_web_corredera_corten', bm, bpy.data.materials['hormigon_impreso'], bpy.data.objects['solera_casa_2'], 'paño que cierra el hueco de la corredera de cortén (Sergio, 13/12/2026)', liso=False)
+informe['muros']['corredera_corten'] = {'de': [round(lo.x, 3), round(lo.y, 3)], 'a': [round(hi.x, 3), round(hi.y, 3)], 'alto': TECHO}
 with bpy.context.temp_override(scene=sc, view_layer=vl):
     bpy.context.view_layer.update(); dg0 = bpy.context.evaluated_depsgraph_get()
 def golpe(O, d, lejos):

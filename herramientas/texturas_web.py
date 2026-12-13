@@ -135,6 +135,35 @@ for m in J['materials']:
     m.setdefault('extras', {})['tile'] = tile
     res[m['name']] = {'color_medio': media, 'rugosidad_media': rug0, 'antes_kb': round(antes / 1024), 'despues_kb': round(sum(v[2] for v in puesto.values()) / 1024), 'kb': {k: round(v[2] / 1024) for k, v in puesto.items()}}
 
+# El banco, con sus UV rehechas (Sergio, 13/12/2026: «el banco de la zona chill tiene la textura mal mapeada»). Las UV
+# repetibles que trae son una proyección en caja decidida vértice a vértice: en una pieza de cantos redondeados, los
+# triángulos del canto tienen cada vértice proyectado por un eje distinto y la veta sale cruzada. Aquí la proyección
+# se decide cara a cara (cada triángulo entero por el eje de su normal, con sus tres vértices propios), con los
+# tablones a lo largo del banco arriba y tendidos en los costados.
+AC = J['accessors']; TIPO = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; ANCHO = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
+def acc(i):
+    a = AC[i]; v = BV[a['bufferView']]; assert not v.get('byteStride') and 'sparse' not in a
+    return np.frombuffer(trozos[a['bufferView']], TIPO[a['componentType']], a['count'] * ANCHO[a['type']], a.get('byteOffset', 0)).reshape(a['count'], -1)
+def nuevo_acc(datos, de, objetivo=34962):
+    trozos.append(np.ascontiguousarray(datos).tobytes()); BV.append({'buffer': 0, 'byteLength': len(trozos[-1]), 'target': objetivo})
+    a = {k: de[k] for k in ('componentType', 'type', 'normalized') if k in de}; a.update(bufferView=len(BV) - 1, count=len(datos))
+    if 'min' in de: a['min'] = datos.min(0).tolist(); a['max'] = datos.max(0).tolist()
+    AC.append(a); return len(AC) - 1
+remapeadas = 0
+for me in J['meshes']:
+    for p in me['primitives']:
+        if J['materials'][p.get('material', 0)]['name'] != 'MAT_tela_exterior_ocre_rojizo_gastado_repetible': continue
+        idx = acc(p['indices']).ravel().astype(np.int64) if 'indices' in p else np.arange(AC[p['attributes']['POSITION']]['count'])
+        for k, i in list(p['attributes'].items()):
+            if k != 'TEXCOORD_0': p['attributes'][k] = nuevo_acc(acc(i)[idx], AC[i])
+        P = acc(p['attributes']['POSITION']).astype(np.float64).reshape(-1, 3, 3)
+        nf = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); eje = np.repeat(np.abs(nf).argmax(1), 3); P = P.reshape(-1, 3)
+        uv = np.empty((len(P), 2), np.float32)   # modelo con la Y hacia arriba: eje 1 = caras de arriba y de abajo
+        m = eje == 1; uv[m, 0] = P[m, 0]; uv[m, 1] = P[m, 2]
+        m = eje == 2; uv[m, 0] = P[m, 0]; uv[m, 1] = -P[m, 1]
+        m = eje == 0; uv[m, 0] = P[m, 2]; uv[m, 1] = -P[m, 1]
+        p['attributes']['TEXCOORD_0'] = nuevo_acc(uv / 2.0, {'componentType': 5126, 'type': 'VEC2'}); p.pop('indices', None); remapeadas += len(P) // 3
+
 # Fuera las imágenes y texturas que ya no usa nadie; el resto, en el mismo orden.
 usadas_tx = set()
 def anota(o):
@@ -176,4 +205,5 @@ cab = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); cab += 
 with open(salida, 'wb') as f:
     f.write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(cab) + 8 + len(datos)) + struct.pack('<I4s', len(cab), b'JSON') + cab + struct.pack('<I4s', len(datos), b'BIN\0') + bytes(datos))
 res['total'] = {'antes_kb': sum(v['antes_kb'] for v in res.values()), 'despues_kb': sum(v['despues_kb'] for v in res.values()), 'imagenes': len(J['images'])}
+res['banco_caras_remapeadas'] = remapeadas
 json.dump(res, open(informe, 'w'), ensure_ascii=False, indent=1); print('texturas:', json.dumps(res['total']))
