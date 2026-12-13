@@ -184,3 +184,11 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 - Móvil, memoria gráfica: se estudia al final, por decisión de Sergio (11/12/2026). Calculado, sin medir en teléfono (`herramientas/texturas_inventario.py`): texturas del modelo 254 MB, que suben a 377 MB al llegar los 13 cuadros finos (1.536 px, 12,6 MB cada uno); luz horneada 45 MB; paisaje 11 MB; Sergio 11 MB; sombras unos 120 MB (3.072, 4.096 y, desde el 12/12, 2.048 px del sol del norte). Cerca de 570 MB en total. Opciones a decidir: texturas a KTX2 (254 → 64 MB; pide descargar el codificador de Khronos, 6,8 MB), cuadros finos solo en escritorio (−123 MB) o también en KTX2, sombras a 2.048 px en móvil (−70 MB).
 - Desde el punto de inicio la entrada de la galería queda a la derecha, medio tapada por las plantas del parterre.
 - Sol del norte: sin medir lo que cuesta por fotograma (un mapa de sombra más y una tercera sombra por píxel), ni en escritorio ni en móvil.
+
+## Muros, suelo y techo en blanco con línea
+
+- Sergio, 13/12/2026: «quiero todos los muros blancos con líneas negras que dibujen sus formas, tipo blueprint»; «suelo también blanco sin textura»; «techo y suelo también blancos con línea blueprint».
+- `herramientas/texturas_web.py`: con `MUROS_BLANCOS`, el hormigón de muros, suelos y techo y la grava viajan sin texturas (`SUELOS_BLANCOS` lista los demás materiales). El resto de imágenes del modelo va en WebP (`EXT_texture_webp`). Con `MUROS_BLANCOS = False` vuelve la materia.
+- `estudio3d/muros-linea.js` (último de `modulosEstudio`): blanco mate neutro, limitado a `TOPE` para no quemar; aristas en cintas de `GROSOR` píxeles. Una arista se dibuja solo en los tramos donde no hay paño coplanario al otro lado (tolerancia 3 cm), así las juntas entre piezas no salen.
+- El suelo pulido del estudio conserva su reflejo (`suelo-estudio.js`).
+- Solo web: el modelo de Blender no cambia de materiales.

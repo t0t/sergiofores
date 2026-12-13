@@ -32,6 +32,14 @@ entrada, salida, informe = sys.argv[1:4]
 # que quepa un número entero en cada textura: 512 capas de 4 px en el color (4 m) y 128 de 8 px en el relieve (1 m).
 CAPA_M, CAPAS, PX_CAPA, CORDON_M = 4.0 / 512, 128, 8, .0012
 CON_CAPAS = False   # las rayas de las capas impresas en los muros
+# Muros en blanco (Sergio, 13/12/2026: «tarda mucho en cargar, quiero todos los muros blancos con líneas negras que
+# dibujen sus formas, tipo blueprint»): el hormigón de los muros viaja sin texturas, blanco y mate; las líneas las pone
+# estudio3d/muros-linea.js. Con False vuelven la foto de hormigón y su relieve.
+MUROS_BLANCOS = True
+# «suelo también blanco sin textura» (Sergio, 13/12/2026): grava del patio y hormigón de los suelos, igual que los muros.
+# Y «techo y suelo también blancos con línea blueprint».
+SUELOS_BLANCOS = ('grava_patio', 'hormigon_pulido_suelo', 'MAT_pavimento_hormigon', 'MAT_hormigon_techo')
+CALIDAD_WEBP = 80   # todas las texturas del modelo viajan en WebP (los relieves, a 90)
 RELIEVE_LISO = .45   # fuerza del relieve de la foto en los muros: entero, a la luz rasante parece revoco rugoso y no hormigón
 
 
@@ -110,7 +118,13 @@ def nueva_imagen(datos, mime, nombre):
 res, hechas = {}, {}
 for m in J['materials']:
     hacer = MATERIALES.get(m['name'])
+    if MUROS_BLANCOS and m['name'].startswith(SUELOS_BLANCOS):
+        m['pbrMetallicRoughness'] = {'baseColorFactor': [1, 1, 1, 1], 'roughnessFactor': 1.0, 'metallicFactor': 0}; m.pop('normalTexture', None); m.pop('occlusionTexture', None)
+        m.setdefault('extras', {}).pop('tile', None); res[m['name']] = {'blanco': True, 'antes_kb': 0, 'despues_kb': 0}; continue
     if not hacer: continue
+    if MUROS_BLANCOS and hacer is muros:
+        m['pbrMetallicRoughness'] = {'baseColorFactor': [1, 1, 1, 1], 'roughnessFactor': 1.0, 'metallicFactor': 0}; m.pop('normalTexture', None); m.pop('occlusionTexture', None)
+        m.setdefault('extras', {}).pop('tile', None); res[m['name']] = {'blanco': True, 'antes_kb': 0, 'despues_kb': 0}; continue
     p = m['pbrMetallicRoughness']; ic = imagen_de(p['baseColorTexture'])
     clave = (m['name'], hash(trozos[IM[ic]['bufferView']]), imagen_de(p['metallicRoughnessTexture']) is not None and hash(trozos[IM[imagen_de(p['metallicRoughnessTexture'])]['bufferView']]) if p.get('metallicRoughnessTexture') else None)
     antes = sum(len(trozos[IM[imagen_de(t)]['bufferView']]) for t in (p.get('baseColorTexture'), p.get('metallicRoughnessTexture'), m.get('normalTexture')) if t)
@@ -197,6 +211,19 @@ def renum_bv(o):
 J['bufferViews'] = [BV[i] for i in quedan]; trozos = [trozos[i] for i in quedan]
 for k in J:
     if k != 'bufferViews': renum_bv(J[k])
+# Todas las imágenes, en WebP si así pesan menos (EXT_texture_webp).
+webp = {'imagenes': 0, 'antes_kb': 0, 'despues_kb': 0}; normales = {J['textures'][m['normalTexture']['index']]['source'] for m in J['materials'] if 'normalTexture' in m}
+for i, im in enumerate(J['images']):
+    b = trozos[im['bufferView']]
+    if im.get('mimeType') == 'image/webp' or len(b) < 8000: continue
+    foto = Image.open(io.BytesIO(b)); foto = foto.convert('RGBA' if foto.mode in ('RGBA', 'LA', 'P') and 'transparency' in foto.info or foto.mode == 'RGBA' else 'RGB')
+    s = io.BytesIO(); foto.save(s, 'WEBP', quality=90 if i in normales else CALIDAD_WEBP, method=6)
+    if s.tell() < len(b) * .92:
+        webp['imagenes'] += 1; webp['antes_kb'] += len(b) // 1024; webp['despues_kb'] += s.tell() // 1024; trozos[im['bufferView']] = s.getvalue(); im['mimeType'] = 'image/webp'
+for tx in J['textures']:
+    if 'source' in tx and J['images'][tx['source']].get('mimeType') == 'image/webp': tx['extensions'] = {'EXT_texture_webp': {'source': tx.pop('source')}}
+if webp['imagenes']:
+    for k in ('extensionsUsed', 'extensionsRequired'): J[k] = sorted(set(J.get(k, [])) | {'EXT_texture_webp'})
 datos = bytearray()
 for v, t in zip(J['bufferViews'], trozos):
     v['byteOffset'] = len(datos); v['byteLength'] = len(t); datos += t; datos += b'\0' * (-len(datos) % 4)
@@ -205,5 +232,5 @@ cab = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); cab += 
 with open(salida, 'wb') as f:
     f.write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(cab) + 8 + len(datos)) + struct.pack('<I4s', len(cab), b'JSON') + cab + struct.pack('<I4s', len(datos), b'BIN\0') + bytes(datos))
 res['total'] = {'antes_kb': sum(v['antes_kb'] for v in res.values()), 'despues_kb': sum(v['despues_kb'] for v in res.values()), 'imagenes': len(J['images'])}
-res['banco_caras_remapeadas'] = remapeadas
+res['banco_caras_remapeadas'] = remapeadas; res['webp'] = webp
 json.dump(res, open(informe, 'w'), ensure_ascii=False, indent=1); print('texturas:', json.dumps(res['total']))

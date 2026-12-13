@@ -180,8 +180,8 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   // --- El mismo contenido en HTML ---------------------------------------------------------------------------
   const capa = document.createElement('section'); capa.id = cfg.id; capa.className = 'pantalla'; capa.hidden = true;
   capa.setAttribute('aria-label', cfg.rotulo);
-  const contenido = p => p.ui ? ANIMACION_UI : !p.imagen ? '' : `<figure class="pantalla-medio${p.imagen.entera ? ' pantalla-medio--entera' : ''}">` + (p.imagen.video
-    ? `<video src="${p.imagen.video}" poster="${p.imagen.src}" playsinline preload="none" aria-label="${p.imagen.alt}"></video><button class="pantalla-play" data-video aria-label="Reproducir"></button>`
+  const contenido = p => p.ui ? ANIMACION_UI : !p.imagen ? '' : `<figure class="pantalla-medio${p.imagen.entera ? ' pantalla-medio--entera' : ''}${p.imagen.video ? ' pantalla-medio--video' : ''}">` + (p.imagen.video
+    ? `<video src="${p.imagen.video}" poster="${p.imagen.src}" playsinline preload="none" aria-label="${p.imagen.alt}"></video><div class="pantalla-controles"><button class="pantalla-play" data-video="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4l13 8-13 8z"/><rect class="i-stop" x="5" y="5" width="14" height="14"/></svg></button><button class="pantalla-grande" data-video="grande" aria-label="Ver en grande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>`
     : `<img src="${p.imagen.src}" alt="${p.imagen.alt}">`) + '</figure>';
   function montar() {
     const p = estado.pagina === null ? null : PAGINAS[estado.pagina];
@@ -193,6 +193,7 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   // Texto que no cabe (Sergio, 13/12/2026: «cuando haya scroll pon un degradado abajo en blanco que aclare la parte
   // inferior de la caja de texto que tiene scroll»): la caja lleva `con-mas` mientras quede texto por debajo.
   function fundido() { const caja = capa.querySelector('.pantalla-pagina--contenido'); caja?.classList.toggle('con-mas', caja.scrollHeight - caja.clientHeight - caja.scrollTop > 2); }
+  for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, () => { const video = capa.querySelector('video'); if (video) video.controls = (document.fullscreenElement ?? document.webkitFullscreenElement) === video; });
   for (const t of ['play', 'pause', 'ended', 'emptied']) capa.addEventListener(t, e => {
     const b = capa.querySelector('.pantalla-play'); if (!b || e.target.tagName !== 'VIDEO') return;
     if (t === 'ended') e.target.load();
@@ -202,9 +203,16 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
   function ir(pagina) { estado.pagina = pagina; estado.sobre = -1; pintar(); montar(); fundido(); if (!capa.hidden) capa.querySelector('button')?.focus({ preventScroll: true }); }
   capa.addEventListener('click', e => {
     // Vídeo sin controles nativos (Sergio, 13/12/2026: «el reel no debe mostrar los controles nativos sino un botón para
-    // play/stop»): un solo botón, que reproduce o para y devuelve el vídeo a su carátula.
+    // play/stop»): un botón que reproduce o para y devuelve el vídeo a su carátula. Van debajo del vídeo, no encima
+    // («los controles de los vídeos deben estar fuera del vídeo»).
     const v = e.target.closest('[data-video]');
-    if (v) { const video = capa.querySelector('video'); if (video.paused) video.play(); else { video.pause(); video.load(); } return; }
+    if (v) {
+      const video = capa.querySelector('video');
+      // «añade otro botón para ver los vídeos en grande»: pantalla completa, con los controles del navegador mientras dura.
+      if (v.dataset.video === 'grande') { (video.requestFullscreen ?? video.webkitRequestFullscreen ?? video.webkitEnterFullscreen)?.call(video); if (video.paused) video.play(); }
+      else if (video.paused) video.play(); else { video.pause(); video.load(); }
+      return;
+    }
     const b = e.target.closest('[data-ir]'); if (!b) return;
     if (b.dataset.ir === 'salir') salir(); else ir(b.dataset.ir === 'menu' ? null : +b.dataset.ir);
   });

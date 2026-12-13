@@ -15,7 +15,7 @@ m['pois'] = [
 m['doors'] = []
 m['doorsOnlyListed'] = True
 m['slidingWindows'] = {'names': []}          # la entrada de la galería la pone estudio3d/entrada-galeria.js
-m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'suelo-estudio.js', 'cuadros.js', 'panel-ventana.js', 'sergio-sentado.js', 'enredadera.js', 'plantas.js']
+m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'suelo-estudio.js', 'cuadros.js', 'panel-ventana.js', 'sergio-sentado.js', 'enredadera.js', 'plantas.js', 'muros-linea.js']
 # Sergio, sentado en el taburete del estudio (Sergio, 13/12/2026): el asiento es el centro de la cara de arriba del
 # taburete, donde lo deja el arreglo del estudio. Su modelo se pide con el estudio ya abierto.
 _t = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'informes', 'arreglo.json')))['taburete']

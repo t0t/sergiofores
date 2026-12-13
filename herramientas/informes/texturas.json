@@ -1,32 +1,38 @@
 {
+ "hormigon_pulido_suelo": {
+  "blanco": true,
+  "antes_kb": 0,
+  "despues_kb": 0
+ },
+ "MAT_pavimento_hormigon_garaje": {
+  "blanco": true,
+  "antes_kb": 0,
+  "despues_kb": 0
+ },
  "hormigon_impreso_repetible": {
-  "color_medio": [
-   140.5,
-   140.5,
-   140.5
-  ],
-  "rugosidad_media": 0.45,
-  "antes_kb": 399,
-  "despues_kb": 1405,
-  "kb": {
-   "color": 829,
-   "normal": 464,
-   "mr": 111
-  }
+  "blanco": true,
+  "antes_kb": 0,
+  "despues_kb": 0
+ },
+ "grava_patio_piedra_natural_repetible": {
+  "blanco": true,
+  "antes_kb": 0,
+  "despues_kb": 0
+ },
+ "MAT_pavimento_hormigon_garaje_repetible": {
+  "blanco": true,
+  "antes_kb": 0,
+  "despues_kb": 0
+ },
+ "MAT_hormigon_techo_viejo_repetible": {
+  "blanco": true,
+  "antes_kb": 0,
+  "despues_kb": 0
  },
  "hormigon_pulido_suelo_repetible": {
-  "color_medio": [
-   127.1,
-   127.5,
-   124.4
-  ],
-  "rugosidad_media": 0.34,
-  "antes_kb": 10,
-  "despues_kb": 795,
-  "kb": {
-   "color": 471,
-   "mr": 324
-  }
+  "blanco": true,
+  "antes_kb": 0,
+  "despues_kb": 0
  },
  "MAT_tela_exterior_ocre_rojizo_gastado_repetible": {
   "color_medio": [
@@ -44,9 +50,14 @@
   }
  },
  "total": {
-  "antes_kb": 462,
-  "despues_kb": 2818,
-  "imagenes": 53
+  "antes_kb": 53,
+  "despues_kb": 618,
+  "imagenes": 36
  },
- "banco_caras_remapeadas": 1411
+ "banco_caras_remapeadas": 1411,
+ "webp": {
+  "imagenes": 35,
+  "antes_kb": 4159,
+  "despues_kb": 1963
+ }
 }

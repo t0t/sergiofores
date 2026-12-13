@@ -74,12 +74,15 @@ button{touch-action:manipulation}
 .pantalla button{font:inherit;color:inherit;background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;text-align:left;cursor:pointer;transform:none}
 .pantalla button:focus-visible{outline:calc(var(--u)*.006) solid currentColor;outline-offset:calc(var(--u)*.02)}
 .pantalla .pantalla-salir:focus-visible{outline:0}
-/* Botón único del vídeo: reproducir (triángulo, en el centro) o parar (cuadrado, abajo y tenue mientras suena). */
-.pantalla .pantalla-play{position:absolute;left:50%;top:50%;width:calc(var(--u)*.13);height:calc(var(--u)*.13);translate:-50% -50%;border-radius:50%;background:rgba(17,17,17,.55);transition:top .25s,opacity .25s,width .25s,height .25s}
-.pantalla .pantalla-play::before{content:'';position:absolute;inset:0;margin:auto;width:34%;height:38%;translate:8% 0;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
-.pantalla .pantalla-play.suena{top:calc(100% - var(--u)*.07);width:calc(var(--u)*.08);height:calc(var(--u)*.08);opacity:.6}
-.pantalla .pantalla-play.suena::before{width:32%;height:32%;translate:0 0;clip-path:none}
-.pantalla .pantalla-play:hover,.pantalla .pantalla-play:focus-visible{opacity:1;outline:0}
+/* Controles del vídeo, debajo de él: reproducir o parar, y ver en grande. */
+.pantalla-medio--video{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.025)}
+.pantalla-medio.pantalla-medio--video video{flex:1 1 0;min-height:0;height:auto}
+.pantalla-controles{flex:none;display:flex;gap:calc(var(--u)*.04)}
+.pantalla .pantalla-controles button{width:calc(var(--u)*.06);height:calc(var(--u)*.06);padding:0;border:0;background:none;color:#111;opacity:.75;cursor:pointer}
+.pantalla .pantalla-controles button:hover,.pantalla .pantalla-controles button:focus-visible{opacity:1;outline:0}
+.pantalla-controles svg{display:block;width:100%;height:100%;fill:currentColor}
+.pantalla-play .i-stop,.pantalla-play.suena .i-play{display:none}
+.pantalla-play.suena .i-stop{display:block}
 .pantalla-pagina--contenido.con-mas::after{content:'';position:sticky;bottom:0;display:block;height:calc(var(--u)*.16);margin-top:calc(var(--u)*-.16);background:linear-gradient(to bottom,transparent,var(--color-bg,#f0f0f0));pointer-events:none}
 .pantalla .pantalla-marca{color:inherit;position:absolute;left:calc(var(--u)*.09);top:calc(var(--u)*.09);font-size:calc(var(--u)*.042);font-weight:700;letter-spacing:.35em;line-height:1}
 .pantalla-menu{position:absolute;left:calc(var(--u)*.09);top:calc(var(--u)*.18);display:flex;flex-direction:column}

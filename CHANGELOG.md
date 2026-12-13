@@ -2,6 +2,17 @@
 
 ---
 
+## [2026-12-13] — Muros, suelo y techo en blanco con línea; carga más ligera
+
+Restaurar el estado previo: `git reset --hard pre-muros-blueprint-20261213`.
+
+### Cambiado
+- Muros, suelos y techo: blancos, sin textura, con sus aristas en línea negra (`estudio3d/muros-linea.js`; `MUROS_BLANCOS` en `herramientas/texturas_web.py`). Las juntas entre piezas de un mismo paño no se dibujan.
+- Modelo de la casa: de 9,5 a 3,3 MB (fuera las texturas de hormigón y grava; el resto, en WebP).
+- Vídeos de las pantallas: controles debajo del vídeo (reproducir o parar, y ver en grande a pantalla completa).
+
+---
+
 ## [2026-12-13] — Reel en 01234 y vídeos con un solo botón
 
 Restaurar el estado previo: `git reset --hard pre-video-boton-20261213` · producción anterior al estudio 3D: tag `pre-deploy-estudio-3d-20261213`.
