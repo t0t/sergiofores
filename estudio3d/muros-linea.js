@@ -193,7 +193,10 @@ export default function ({ THREE, scene }) {
     {
       const A = new THREE.Vector3(), B = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Vector3(), LADOS = [[0, 0], [0.06, 0], [-0.06, 0], [0, 0.06], [0, -0.06], [0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]];
       // por encima del techo (2,50 m) todo es cubierta; se mira a dos alturas y a 6 y 20 cm
-      const aire = v => v.y > 2.52 || v.y < -0.02 || LADOS.some(([x, z]) => libre(q.set(v.x + x, v.y + 0.03, v.z + z)) || libre(q.set(v.x + x, v.y + 0.25, v.z + z)));
+      // «quita también el resto de 20 cm de fuera de la casa»: estar bajo techo es tener algo a más de 1,90 m; una solera
+      // o un escalón encima no es techo.
+      const sinTecho = v => { alto.set(q.set(v.x, v.y + 0.03, v.z), ARRIBA); let tope = -Infinity; for (const h of alto.intersectObjects(tapan, false)) { const m = Array.isArray(h.object.material) ? h.object.material[h.face?.materialIndex ?? 0] : h.object.material; if (m?.visible !== false) tope = Math.max(tope, h.point.y); } return tope < 1.9; };
+      const aire = v => v.y > 2.52 || v.y < -0.02 || sinTecho(v) || LADOS.some(([x, z]) => libre(q.set(v.x + x, v.y + 0.03, v.z + z)) || libre(q.set(v.x + x, v.y + 0.25, v.z + z)));
       const todos = puntos.splice(0);
       for (let i = 0; i < todos.length; i += 6) {
         A.set(todos[i], todos[i + 1], todos[i + 2]); B.set(todos[i + 3], todos[i + 4], todos[i + 5]);
