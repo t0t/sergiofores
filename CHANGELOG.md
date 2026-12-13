@@ -2,6 +2,21 @@
 
 ---
 
+## [2026-12-13] — Líneas solo en el interior, suelo del patio de una sola cara y una planta menos
+
+Restaurar el estado previo: `git reset --hard pre-lineas-coherentes-20261213` (el modelo de antes: `.trabajo/casa-web.antes-suelo-limpio.blend`).
+
+### Cambiado
+- Pantallas: marco completo. Donde el hueco llega al techo faltaba la línea de arriba; ahora se dibuja el contorno de la pantalla.
+- Patio: ninguna línea. A cielo abierto no se dibuja nada (ni coronación, ni rincones, ni pie de muro, ni marco de pantalla).
+- Interior: línea también donde se encuentran dos piezas (pie de muro, rincones), que no son arista de ninguna malla.
+- Tierra de la jardinera de la cubierta, en blanco.
+- Patio: se quita el palmito de delante del ventanal. La descarga de plantas lleva la versión (el navegador servía el archivo antiguo).
+- Las líneas se pintan al final: ya no las aclara el resplandor de las pantallas. Entre materiales distintos (techo y dintel, grava y solera) hay línea.
+- Suelo del patio: una sola cara de cuatro vértices (antes 22 vértices y 29 caras, con el hueco de la piscina tapado por una losa más baja que dejaba ver su contorno y una franja de terreno al pie del muro norte).
+
+---
+
 ## [2026-12-13] — Cortina, puerta y jardinera sin textura; carga, transición y blanco de las pantallas
 
 Restaurar el estado previo: `git reset --hard pre-linea-y-carga-20261213`.

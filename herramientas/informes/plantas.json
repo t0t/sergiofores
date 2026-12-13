@@ -47,14 +47,8 @@
   "color_kb": 73,
   "relieve_kb": 74
  },
- "palmito": {
-  "triangulos_antes": 4500,
-  "triangulos": 4500,
-  "vertices": 10366,
-  "color_kb": 107
- },
  "total": {
-  "triangulos": 76990,
-  "kb": 1865
+  "triangulos": 72490,
+  "kb": 1636
  }
 }

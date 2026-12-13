@@ -115,16 +115,29 @@ for o in piscina: ocultar(o, 'sin piscina')
 informe['ocultos']['piscina'] = sorted(o.name for o in piscina)
 suelo = bpy.data.objects['suelo_patio']; md = suelo.modifiers.get('hueco_borde_piscina')
 if md: md.show_viewport = False; md.show_render = False; suelo['hueco_piscina_apagado_en_web'] = True
-# La malla del suelo de grava trae el hueco de la piscina ya cortado: se tapa con una losa de grava propia bajo la
-# huella del borde de la piscina, 4 mm por debajo del suelo (donde ya hay grava queda tapada; no hay caras a ras).
+# Suelo del patio limpio (Sergio, 13/12/2026: «línea extraña de 3d en el suelo del muro norte… meshes limpios por favor,
+# si una superficie es un plano ¿por qué hay más puntos y vértices de los mínimos imprescindibles?»). La malla del suelo
+# de grava traía el hueco de la piscina cortado y se tapaba con una losa 4 mm más baja: se veía su contorno y, junto al
+# muro norte, una franja del terreno de debajo. Ahora el suelo es una sola cara: el contorno convexo de su cara de
+# arriba, sin puntos alineados de más. La malla anterior queda guardada (`malla_antes_suelo_limpio`).
 viejo = bpy.data.objects.get('suelo_web_grava_piscina')
 if viejo: bpy.data.meshes.remove(viejo.data)
-(bx0, by0, _), (bx1, by1, _) = caja(bpy.data.objects['borde_piscina']); zt = caja(suelo)[1].z - .004
-bm = bmesh.new(); vs = [bm.verts.new(q) for q in ((bx0 - .05, by0 - .05, zt), (bx1 + .05, by0 - .05, zt), (bx1 + .05, by1 + .05, zt), (bx0 - .05, by1 + .05, zt))]; bm.faces.new(vs)
-me = bpy.data.meshes.new('suelo_web_grava_piscina'); bm.to_mesh(me); bm.free(); me.materials.append(bpy.data.materials['grava_patio_piedra_natural'])
-ob = bpy.data.objects.new('suelo_web_grava_piscina', me); ob.show_in_front = True; ob['solo_web'] = 'grava donde estaba la piscina (Sergio, 12/12/2026)'
-suelo.users_collection[0].objects.link(ob)
-informe['grava_piscina'] = {'m2': round(me.polygons[0].area, 1), 'z': round(zt, 3), 'normal_z': round(me.polygons[0].normal.z, 1)}
+for md in suelo.modifiers: md.show_viewport = False; md.show_render = False
+if not suelo.get('malla_antes_suelo_limpio'): suelo['malla_antes_suelo_limpio'] = suelo.data.name; suelo.data.use_fake_user = True
+antes = bpy.data.meshes[suelo['malla_antes_suelo_limpio']]; zt = max(v.co.z for v in antes.vertices)
+arriba = [v.co.copy() for v in antes.vertices if abs(v.co.z - zt) < 1e-4]
+from mathutils.geometry import convex_hull_2d
+cerco = [arriba[k] for k in convex_hull_2d([q.xy for q in arriba])]
+def alineado(a, b, c_): return abs((b - a).xy.cross((c_ - b).xy)) < 1e-4 * max((b - a).length * (c_ - b).length, 1e-9)
+cerco = [q for k, q in enumerate(cerco) if not alineado(cerco[k - 1], q, cerco[(k + 1) % len(cerco)])]
+limpia = bpy.data.meshes.get('suelo_patio_web_limpio')
+if limpia: bpy.data.meshes.remove(limpia) if limpia.users == 0 else None
+bm = bmesh.new(); fa = bm.faces.new([bm.verts.new((q.x, q.y, zt)) for q in cerco]); fa.normal_update()
+if fa.normal.z < 0: fa.normal_flip()
+limpia = bpy.data.meshes.new('suelo_patio_web_limpio'); bm.to_mesh(limpia); bm.free(); limpia.materials.append(bpy.data.materials['grava_patio_piedra_natural'])
+suelo.data = limpia
+informe['suelo_patio'] = {'vertices': len(limpia.vertices), 'caras': len(limpia.polygons), 'antes': [len(antes.vertices), len(antes.polygons)], 'm2': round(limpia.polygons[0].area, 1), 'z': round(zt, 3),
+                          'contorno': [[round(c_, 3) for c_ in (suelo.matrix_world @ v.co)[:2]] for v in limpia.vertices]}
 for n in LAMAS: ocultar(bpy.data.objects[n], 'visera de cortén: fuera')
 informe['ocultos']['visera'] = LAMAS
 # Láminas de cortén del ventanal sur del estudio (Sergio, 13/12/2026: «Elimina las laminas corten de ese ventanal, ya no

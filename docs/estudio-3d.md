@@ -200,3 +200,15 @@ W A S D, caminar · flechas ↑ ↓, avanzar y retroceder · flechas ← →, gi
 - Sergio, 13/12/2026: «añade animación cuando termina el loading de transición al entorno 3d»: `transicionEntrada()` en `game.js` y `.intro.saliendo` en `web.css`.
 - «los fondos de las pantallas html deben tener el mismo tono de gris/blanco que el entorno 3d al abrirse»: la pantalla mantiene `BLANCO_EN_ESCENA` también abierta, y `--pantalla-fondo` es ese blanco medido en el lienzo. Si cambia `BLANCO_EN_ESCENA`, `LUZ` o el posproceso, se vuelve a medir.
 
+## Coherencia de las líneas
+
+- Sergio, 13/12/2026: «eso es una ventana 3d pero arriba le falta la línea, revisa todo con coherencia»: si al contorno de la cara encendida de una pantalla le falta algún lado entre las líneas del muro, `muros-linea.js` dibuja el contorno de la pantalla.
+- «en el patio exterior no necesitamos líneas en el skyline porque la forma de los muros ya viene definida por el cielo»: no se dibuja la arista horizontal de la que ninguna cara sube y que no tiene nada encima (`corona` y `cielo`).
+- «meshes limpios por favor, si una superficie es un plano ¿por qué hay más puntos y vértices de los mínimos imprescindibles?»: el suelo del patio es una sola cara (`modelo_web.py`, «Suelo del patio limpio»). Toda superficie plana nueva del modelo de la web nace con los vértices mínimos y sin losas de parche a otra cota.
+- No se dibujan aristas bajo el suelo ni juntas entre paños del mismo material.
+- «elimina las líneas también en el patio, quedan fatal»: a cielo abierto no se dibuja ninguna línea (`aCielo`: si desde 5 cm delante de alguna de las caras de la arista no hay nada encima, fuera; tampoco el marco de una pantalla que da al patio). Las líneas son del interior.
+- «en el interior sí quiero líneas pero sin embargo hay tramos sin línea»: faltaban donde se encuentran dos piezas distintas (muro con suelo, muro con muro), que no son arista de ninguna malla. `encuentro` las busca (borde enterrado en otra superficie blanca) y las dibuja en el punto donde se cruzan, solo bajo techo.
+- Las líneas van 4 mm hacia la cámara, fijo a cualquier distancia; el marco de pantalla, 6 mm hacia dentro del hueco.
+- «la jardinera del techo sigue teniendo color marrón en lugar de blanco limpio»: `MAT_terreno_real_cercano` entra en los suelos blancos.
+- «elimina la planta que hay en medio de la puerta de entrada»: el palmito no viaja (`plantas_blend.py`); quedan siete plantas.
+

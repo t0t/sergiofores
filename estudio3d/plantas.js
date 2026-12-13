@@ -1,7 +1,8 @@
 // Plantas del patio (Sergio, 13/12/2026: «las plantas no se ven realistas, tienen las mallas destrozadas, elimina las
 // plantas duplicadas y, las que queden, dales un mesh más completo, optimizado pero correcto»).
 // Queda una planta por especie, cada una en el sitio de una de las que había: colocasia, filodendro, strelitzia
-// nicolai, strelitzia reginae, cordyline, palmito, lentisco y hojas largas. Sus mallas vienen de su modelo original
+// nicolai, strelitzia reginae, cordyline, lentisco y hojas largas (el palmito se quitó: «elimina la planta que hay
+// en medio de la puerta de entrada»). Sus mallas vienen de su modelo original
 // (57.000 triángulos), reducidas con cuidado a 10.000–16.000, y no de la copia del .blend, que estaba reducida a
 // 4.000 caras con las hojas rotas. Viajan en su propio archivo (herramientas/plantas.sh → assets/plantas.glb.gz),
 // ya colocadas; las del modelo de la casa no viajan (herramientas/que_viaja.py) y, si un modelo antiguo las trae,
@@ -10,7 +11,7 @@ const DE_LA_CASA = /^(?:colocasia|filodendro|strelitzia|cordyline|palmito|mata_p
 
 export default async function ({ THREE, scene, house, meta, ASSETS, loader, probeAmbient, luzAmbiente, brisa }) {
   const cfg = meta.plantas; if (!cfg?.asset) return null;
-  const r = await fetch(ASSETS + cfg.asset); if (!r.ok) throw Error('Plantas no disponibles');
+  const r = await fetch(ASSETS + cfg.asset + (meta.version ? '?v=' + meta.version : ''));   // con la versión: sin ella el navegador servía el archivo antiguo if (!r.ok) throw Error('Plantas no disponibles');
   const bytes = cfg.asset.endsWith('.gz') ? await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : await r.arrayBuffer();
   const gltf = await loader.parseAsync(bytes, ''), grupo = gltf.scene; grupo.name = 'plantas_web';
 

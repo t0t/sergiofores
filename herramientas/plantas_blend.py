@@ -21,7 +21,7 @@ QUEDAN = {
     'strelitzia_nicolai': ('strelitzia_nicolai_patio_1_web', 'strelitzia-nicolai'),
     'strelitzia_reginae': ('strelitzia_reginae_terraza_1_web', 'strelitzia-reginae'),
     'cordyline': ('cordyline_red_star_patio_02', None),
-    'palmito': ('mata_palmito_patio_01', None),
+    # el palmito no viaja (Sergio, 13/12/2026: «elimina la planta que hay en medio de la puerta de entrada»)
     'lentisco': ('mata_lentisco_patio_01', None),
     'hojas_largas': ('planta_hojas_largas_04', None),
 }

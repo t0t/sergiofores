@@ -1,6 +1,6 @@
 {
- "triangulos_antes": 85157,
- "triangulos_despues": 60947,
+ "triangulos_antes": 85117,
+ "triangulos_despues": 60863,
  "primitivas_fuera": 36,
  "piezas_fuera": [
   "antepecho_ventanal_norte_salon",
@@ -138,6 +138,11 @@
    "fuera": 80
   },
   {
+   "pieza": "plataforma_aplanamiento",
+   "triangulos": 658,
+   "fuera": 77
+  },
+  {
    "pieza": "mesa_exterior_pica",
    "triangulos": 380,
    "fuera": 77
@@ -186,11 +191,6 @@
    "pieza": "soporte_bobina_lino_estudio_sergio",
    "triangulos": 556,
    "fuera": 40
-  },
-  {
-   "pieza": "plataforma_aplanamiento",
-   "triangulos": 658,
-   "fuera": 33
   },
   {
    "pieza": "puerta_corredera_despensa_cocina",

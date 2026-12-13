@@ -97,24 +97,6 @@
    "tripo_material_8ffce33a-84c3-4a45-a25d-5ae2c5132977"
   ]
  },
- "palmito": {
-  "sitio": "mata_palmito_patio_01",
-  "caras_blend": 4500,
-  "caras": 4500,
-  "posicion": [
-   -0.988,
-   -3.683,
-   0.293
-  ],
-  "escala": [
-   0.61,
-   0.61,
-   0.61
-  ],
-  "materiales": [
-   "matorral_palmito_Material_0.002"
-  ]
- },
  "lentisco": {
   "sitio": "mata_lentisco_patio_01",
   "caras_blend": 4500,
