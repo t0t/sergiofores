@@ -7,11 +7,11 @@
   ],
   "rugosidad_media": 0.45,
   "antes_kb": 399,
-  "despues_kb": 980,
+  "despues_kb": 1405,
   "kb": {
-   "color": 700,
-   "normal": 179,
-   "mr": 102
+   "color": 829,
+   "normal": 464,
+   "mr": 111
   }
  },
  "hormigon_pulido_suelo_repetible": {
@@ -30,7 +30,7 @@
  },
  "total": {
   "antes_kb": 409,
-  "despues_kb": 1775,
+  "despues_kb": 2200,
   "imagenes": 55
  }
 }

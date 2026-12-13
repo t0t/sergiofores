@@ -2,6 +2,15 @@
 
 ---
 
+## [2026-12-13] — Muros de hormigón liso, sin rayas
+
+Restaurar el estado previo: `git reset --hard pre-muros-sin-rayas-20261213`.
+
+### Cambiado
+- Los muros dejan las rayas horizontales de las capas impresas: hormigón de foto repetido cada 4 m, con el relieve y el brillo de la propia foto. Mismo color medio. El modelo pesa 0,5 MB más (10,5 MB). Solo en la web; el `.blend` no cambia.
+
+---
+
 ## [2026-12-13] — Pantalla abierta, sin el canto del hueco
 
 Restaurar el estado previo: `git reset --hard pre-pantalla-sin-bisel-20261213`.

@@ -7,7 +7,11 @@ sobre 255). Aquí se les da la materia de una foto de hormigón real que ya esta
 (`propuesta-qart/texturas/ConcreteUsed01_*`, repetible sin costura): manchas, poros y chorreones. El color medio de
 cada material no cambia: la foto solo aporta la variación, que se multiplica sobre el color que ya tenía.
 
-- Muros (`hormigon_impreso_repetible`): color a 2048 px cada 4 m, con el tono de cada capa impresa y su surco;
+- Muros (`hormigon_impreso_repetible`): hormigón de foto, liso, sin las capas de impresión (Sergio, 13/12/2026: «la
+  textura de rayas horizontales de los muros no me gusta, prueba una textura de imagen de concreto con tiling»):
+  color (2048 px), relieve (el mapa de normales de la propia foto, 1024 px, a media fuerza) y brillo (512 px), los
+  tres repetidos cada 4 m. Con CON_CAPAS = True
+  vuelve lo anterior: color a 2048 px cada 4 m, con el tono de cada capa impresa y su surco;
   relieve de capas a 1024 px cada metro, con un número entero de capas (128, de 7,8 mm, 8 px cada una) y calculado
   con sobremuestreo, que es lo que quita el muaré: el horneado anterior traía capas de 4,08 px que al bajar a 512 px
   quedaban en 2 px, el límite de lo representable, con bandas de batido ya dentro de la imagen; brillo con variación.
@@ -27,6 +31,8 @@ entrada, salida, informe = sys.argv[1:4]
 # Capas del hormigón impreso: el horneado del tour las traía de 8 mm (4,08 px de 1024 en 2 m). Aquí, 7,8125 mm, para
 # que quepa un número entero en cada textura: 512 capas de 4 px en el color (4 m) y 128 de 8 px en el relieve (1 m).
 CAPA_M, CAPAS, PX_CAPA, CORDON_M = 4.0 / 512, 128, 8, .0012
+CON_CAPAS = False   # las rayas de las capas impresas en los muros
+RELIEVE_LISO = .45   # fuerza del relieve de la foto en los muros: entero, a la luz rasante parece revoco rugoso y no hormigón
 
 
 def jpg(a, q):
@@ -43,6 +49,12 @@ def perfil_capa(n):
 
 def muros(media, color0, rug0):
     foto = np.asarray(Image.open(FOTO % 'Base_Color').convert('RGB')).astype(float)
+    if not CON_CAPAS:
+        c = variacion(foto, 1.0); c *= media / c.mean(axis=(0, 1))
+        n = np.asarray(Image.open(FOTO % 'NormalGL').convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float)
+        rug = np.asarray(Image.open(FOTO % 'PBRset').convert('RGB').resize((512, 512), Image.LANCZOS)).astype(float)[..., 1]
+        rug = np.clip(204 * (rug / rug.mean()) ** .9, 0, 255); mr = np.dstack([np.full_like(rug, 255), rug, np.zeros_like(rug)])
+        return {'color': (jpg(c, 86), .5), 'normal': (jpg(n, 90), .5), 'mr': (jpg(mr, 85), .5), 'factor_rugosidad': rug0 / (204 / 255), 'fuerza_relieve': RELIEVE_LISO}
     lado = foto.shape[0]; px = lado * CAPA_M / 4.0; assert abs(px - round(px)) < 1e-6; px = round(px); capas = lado // px; rng = np.random.default_rng(7)
     tono = 1 + .016 * rng.standard_normal(capas)                         # cada capa, un punto más clara u oscura
     surco = 1 - .03 * (1 - perfil_capa(px)) ** 2                         # el surco entre capas, apenas más oscuro (más, bate a media distancia)
@@ -99,13 +111,15 @@ for m in J['materials']:
         t = hacer(media, None, rug0); puesto = {}
         for k, ((datos, mime), tile) in ((k, v) for k, v in t.items() if isinstance(v, tuple)):
             puesto[k] = (nueva_imagen(datos, mime, f"{m['name']}_{k}_web"), tile, len(datos))
-        hechas[clave] = (puesto, t['factor_rugosidad'], [round(float(x), 1) for x in media], round(float(rug0), 3))
-    puesto, factor, media, rug0 = hechas[clave]
+        hechas[clave] = (puesto, t['factor_rugosidad'], [round(float(x), 1) for x in media], round(float(rug0), 3), t.get('fuerza_relieve'))
+    puesto, factor, media, rug0, fuerza = hechas[clave]
     muestra = TX[p['baseColorTexture']['index']].get('sampler')
     def textura(k):
         TX.append({'source': puesto[k][0], **({'sampler': muestra} if muestra is not None else {})}); return {'index': len(TX) - 1}
     p['baseColorTexture'] = textura('color'); tile = {'map': puesto['color'][1]}
-    if 'normal' in puesto: m['normalTexture'] = textura('normal'); tile['normalMap'] = puesto['normal'][1]
+    if 'normal' in puesto:
+        m['normalTexture'] = textura('normal'); tile['normalMap'] = puesto['normal'][1]
+        if fuerza is not None: m['normalTexture']['scale'] = fuerza
     if 'mr' in puesto:
         p['metallicRoughnessTexture'] = textura('mr'); p['roughnessFactor'] = round(factor, 4); p['metallicFactor'] = 0
         tile['roughnessMap'] = tile['metalnessMap'] = puesto['mr'][1]
