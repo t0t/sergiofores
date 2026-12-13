@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sergio Forés</title>
-    <meta name="description" content="Sergio Forés. Pinto cuatro campos de color, capa tras capa, me doy cuenta de 01234 y hago mis vídeos con la IA." />
+    <meta name="description" content="Sergio Forés. Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones." />
     <link rel="canonical" href="https://www.sergiofores.es/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.sergiofores.es/" />
     <meta property="og:title" content="Sergio Forés" />
-    <meta property="og:description" content="Pinto cuatro campos de color, capa tras capa, me doy cuenta de 01234 y hago mis vídeos con la IA." />
+    <meta property="og:description" content="Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones." />
     <meta property="og:image" content="https://www.sergiofores.es/img/og-sergiofores.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -863,13 +863,13 @@
             <img width="1600" height="1200" src="img/obras/mano-bola.webp" alt="Mano que pinta con una bola de óleo azul sobre el lienzo" loading="lazy" />
           </div>
           <a href="#content-pinto" class="c-hero__text">
-            <h2>Pinto</h2>
+            <h2>Pinto cuadros</h2>
             <p class="c-hero__desc">cuatro campos de color</p>
           </a>
         </div>
 
-        <!-- Bottom-right: en blanco de momento; solo aloja las imágenes de los otros tres títulos -->
-        <div class="c-hero__cell c-hero__cell--vacia" data-area="tambien">
+        <!-- Bottom-right: DISEÑO Y PROGRAMO. Aún sin imágenes propias: su título no apaga los otros (ver activate) -->
+        <div class="c-hero__cell" data-area="tambien">
           <div class="c-hero__media" data-src="percibo" data-type="image" data-ar="1">
             <img width="1100" height="1100" src="img/obras/carta-ajuste.webp" alt="Carta de ajuste: un círculo partido en cuatro grises" loading="lazy" />
           </div>
@@ -878,6 +878,10 @@
           </div>
           <div class="c-hero__media" data-src="creo" data-type="image" data-ar="1.778">
             <img width="1600" height="900" src="img/obras/caligrafia.webp" alt="Caligrafías en tinta negra colgadas en el estudio" loading="lazy" />
+          </div>
+          <div class="c-hero__text">
+            <h2>Diseño y programo</h2>
+            <p class="c-hero__desc">aplicaciones con la IA</p>
           </div>
         </div>
       </div>
@@ -1313,7 +1317,8 @@
         if (!text) return;
 
         text.addEventListener("mouseenter", () => {
-          if (hoverGrid.matches) activate(area);
+          // Un título sin imágenes propias no apaga los demás
+          if (hoverGrid.matches && grid.querySelector(`.c-hero__media[data-src="${area}"]`)) activate(area);
         });
         text.addEventListener("mouseleave", deactivate);
       });

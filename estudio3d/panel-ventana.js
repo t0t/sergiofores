@@ -19,14 +19,15 @@ const LUZ = 2.0, ENTRA = 0.9, SALE = 0.45;        // brillo de la pantalla (lo b
 // Colores: los de la portada (css/tokens.css), leídos de la página; estos son el respaldo.
 const token = (nombre, respaldo) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim() || respaldo;
 const FONDO = token('--color-bg', '#f0f0f0'), TINTA = token('--color-fg', '#111111'), TENUE = token('--color-text-secondary', '#767676');
-// Los tres títulos de la portada de la web clásica, con su línea.
+// Los cuatro títulos de la portada de la web clásica, con su línea.
 export const PAGINAS = [
   { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es' },
   { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA' },
-  { titulo: 'Pinto', linea: 'cuatro campos de color' },
+  { titulo: 'Pinto cuadros', linea: 'cuatro campos de color' },
+  { titulo: 'Diseño y programo', linea: 'aplicaciones con la IA' },
 ];
 // La página de Sergio: su nombre y la frase con la que ya se presenta la web (la descripción de la portada).
-export const SOBRE = [{ titulo: 'Sergio Forés', linea: 'Pinto cuatro campos de color, capa tras capa, me doy cuenta de 01234 y hago mis vídeos con la IA.' }];
+export const SOBRE = [{ titulo: 'Sergio Forés', linea: 'Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones.' }];
 // hueco: Blender, metros; y: cara de la pantalla. fondo: cuánto puede retirarse la cámara a cada lado (−1, al norte
 // de la pantalla; +1, al sur). caras: por cuáles se ve encendida. inicio: página con la que nace (null: el menú).
 const PANTALLAS = [
@@ -37,7 +38,7 @@ const PANTALLAS = [
 ];
 const todas = [];
 // Composición, en fracciones del alto de la pantalla; la usan igual el lienzo y la hoja de estilos (web.css, --u).
-const C = { margen: 0.09, marca: 0.042, entrada: 0.105, linea: 0.042, paso: 0.215, primera: 0.36, titulo: 0.15 };
+const C = { margen: 0.09, marca: 0.042, entrada: 0.105, linea: 0.042, paso: 0.18, primera: 0.3, titulo: 0.15 };
 
 export default async function (motor3d) {
   const pantallas = {}; for (const cfg of PANTALLAS) pantallas[cfg.clave] = crear(motor3d, cfg);
@@ -67,14 +68,21 @@ function crear({ THREE, scene, renderer, camera, colliders, cameraColliders }, c
       });
     } else {
       const p = PAGINAS[estado.pagina];
-      ctx.fillStyle = TINTA; letra(500, C.titulo); ctx.fillText(p.titulo, x, 0.5 * U);
-      ctx.fillStyle = TENUE; letra(500, C.linea * 1.3);
-      let renglon = '', y = 0.5 * U + 0.1 * U; const tope = lienzo.width - 2 * x;   // la línea, partida al ancho de la pantalla
-      for (const palabra of p.linea.split(' ')) {
-        if (renglon && ctx.measureText(renglon + ' ' + palabra).width > tope) { ctx.fillText(renglon, x, y); y += C.linea * 1.3 * 1.3 * U; renglon = palabra; }
-        else renglon = renglon ? renglon + ' ' + palabra : palabra;
-      }
-      ctx.fillText(renglon, x, y);
+      // Título y línea, partidos al ancho de la pantalla como los parte la capa HTML («Me doy cuenta de 01234» no cabe en un renglón).
+      const tope = lienzo.width - 2 * x;
+      const partir = texto => {
+        const renglones = []; let renglon = '';
+        for (const palabra of texto.split(' ')) {
+          if (renglon && ctx.measureText(renglon + ' ' + palabra).width > tope) { renglones.push(renglon); renglon = palabra; }
+          else renglon = renglon ? renglon + ' ' + palabra : palabra;
+        }
+        renglones.push(renglon); return renglones;
+      };
+      let y = 0.5 * U;
+      ctx.fillStyle = TINTA; letra(500, C.titulo);
+      partir(p.titulo).forEach((r, i) => { if (i) y += C.titulo * 1.1 * U; ctx.fillText(r, x, y); });
+      ctx.fillStyle = TENUE; letra(500, C.linea * 1.3); y += 0.1 * U;
+      for (const r of partir(p.linea)) { ctx.fillText(r, x, y); y += C.linea * 1.3 * 1.3 * U; }
       if (!unica) { ctx.fillStyle = TINTA; letra(500, C.linea, '0.1em'); ctx.fillText('MENÚ', x, (1 - C.margen) * U); }
     }
     textura.needsUpdate = true;

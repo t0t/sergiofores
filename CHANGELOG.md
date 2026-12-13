@@ -2,6 +2,18 @@
 
 ---
 
+## [2026-12-13] — Copy: diseño y programo aplicaciones con la IA
+
+Restaurar el estado previo: `git reset --hard pre-copy-aplicaciones-20261213`.
+
+### Cambiado
+- Cuarto título: «Diseño y programo», «aplicaciones con la IA». En el menú de la pantalla del estudio 3D y en la cuarta celda de la portada clásica, que estaba en blanco. En la clásica aún no tiene imágenes propias: su título no apaga los otros tres.
+- «Pinto» pasa a «Pinto cuadros».
+- Frase de presentación (pantalla de Sergio, descripción de `index.html`, meta y og de `clasica.html`, `site.webmanifest`): «Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones.»
+- Pantalla del estudio: el título de una página se parte al ancho también en el lienzo («Me doy cuenta de 01234» se salía por la derecha durante el acercamiento).
+
+---
+
 ## [2026-11-28] — Textos al día, portada con fotos reales y espacios cuadrados
 
 Restaurar el estado previo: `git reset --hard pre-imagenes-20261128`.
