@@ -32,7 +32,7 @@ export default async function ({ THREE, scene, renderer, camera, meta, ASSETS, l
 
   (async () => {
     while (!document.body.classList.contains('tour-active')) await new Promise(r => setTimeout(r, 300));   // primero se entra; sus 3 MB llegan después
-    const r = await fetch(ASSETS + cfg.asset); if (!r.ok) throw Error('Modelo de Sergio no disponible');
+    const r = await fetch(ASSETS + cfg.asset + (meta?.version ? '?v=' + meta.version : '')); if (!r.ok) throw Error('Modelo de Sergio no disponible');
     const bytes = cfg.asset.endsWith('.gz') ? await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : await r.arrayBuffer();
     const gltf = await loader.parseAsync(bytes, ''), figura = gltf.scene; figura.name = 'sergio_sentado';
     let datos = null; figura.traverse(o => { datos ??= o.userData?.sentado; });

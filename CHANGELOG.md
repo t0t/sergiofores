@@ -2,6 +2,16 @@
 
 ---
 
+## [2026-12-13] — Caché larga de lo versionado
+
+Restaurar el estado previo: `git reset --hard pre-cache-20261213`.
+
+### Técnico
+- `vercel.json`: todo lo que se pide con `?v=` se guarda un año en el navegador (`immutable`); la segunda visita no vuelve a preguntar por ello. La versión cambia en cada publicación, así que nunca sirve algo viejo.
+- Cuadros, figura sentada, cielo y paisaje pasan a pedirse con versión (antes no la llevaban). Quedan sin ella el código de terceros (`vendor/`), `house-meta.json` (es quien da la versión) y `movimientos.glb.gz`.
+
+---
+
 ## [2026-12-13] — Carga sin parón y barra animada
 
 Restaurar el estado previo: `git reset --hard pre-rendimiento-20261213`.

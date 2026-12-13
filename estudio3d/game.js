@@ -1811,7 +1811,7 @@ async function load(){
       $('loadStatus').textContent='Preparando el paisaje real…';
       photographicEnvironment=await createRealEnvironment({THREE,scene,renderer,meta,loadBytes:async(key,file)=>{
         if(window.__ASSETS__?.[key])return decodeInlineAsset(window.__ASSETS__,key);
-        const response=await fetch(ASSETS+file);if(!response.ok)throw Error('Paisaje no disponible');return response.arrayBuffer();
+        const response=await fetch(ASSETS+file+VER());if(!response.ok)throw Error('Paisaje no disponible');return response.arrayBuffer();
       }});
       ambientSky.intensity=.35;sun.intensity=2.1;
       if(meta.photographicEnvironment.sunDirection){const d=V(...meta.photographicEnvironment.sunDirection).normalize();sun.position.copy(sun.target.position).addScaledVector(d,45);sunDirection.copy(d);}

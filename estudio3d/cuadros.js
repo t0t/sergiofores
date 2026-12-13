@@ -67,11 +67,12 @@ function tramaDeLino(THREE, fino) {
   return t;
 }
 
-export default function ({ THREE, scene, renderer, ASSETS, colliders }) {
+export default function ({ THREE, scene, renderer, ASSETS, colliders, meta }) {
+  const V = meta?.version ? '?v=' + meta.version : '';   // con versión, el servidor los deja guardar un año (vercel.json)
   try { scene.userData.sombrasCuadros = sombrasDeContacto(THREE, scene, colliders); } catch (error) { console.warn('Sombras de los cuadros no aplicadas:', error); }
   const listo = () => document.getElementById('loadStatus')?.textContent.startsWith('Todo listo');
   (async () => {
-    const indice = await fetch(ASSETS + 'cuadros/indice.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const indice = await fetch(ASSETS + 'cuadros/indice.json' + V).then(r => r.ok ? r.json() : {}).catch(() => ({}));
     while (!listo()) await new Promise(r => setTimeout(r, 400));          // después de reflejos y fundidos
     const cargador = new THREE.TextureLoader(), fino = renderer.capabilities.getMaxAnisotropy();
     const lienzos = new Set();
@@ -84,7 +85,7 @@ export default function ({ THREE, scene, renderer, ASSETS, colliders }) {
       const usos = [...lienzos].filter(t => t.name === nombre);
       if (!usos.length) continue;
       try {
-        const nueva = await cargador.loadAsync(ASSETS + dato.archivo), vieja = usos[0].map;
+        const nueva = await cargador.loadAsync(ASSETS + dato.archivo + V), vieja = usos[0].map;
         for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT', 'channel']) nueva[k] = vieja[k];
         nueva.offset.copy(vieja.offset); nueva.repeat.copy(vieja.repeat); nueva.rotation = vieja.rotation; nueva.center.copy(vieja.center);
         nueva.anisotropy = fino; nueva.needsUpdate = true;
