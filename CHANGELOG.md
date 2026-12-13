@@ -2,6 +2,27 @@
 
 ---
 
+## [2026-12-13] — Motor más ligero: fuera lo que la web no usa
+
+Restaurar el estado previo: `git reset --hard pre-optimizacion-20261213`.
+
+Sergio: «no usamos "El coche" ni muchos elementos que al no usarse nunca no deberían estar en la web».
+
+### Quitado
+- Coche (`vehicle.js`), escalada (`climbing.js`), entorno antiguo (`environment.js`), puertas de garaje y correderas, lamas del patio y agua de piscina. El motor (`estudio3d/game.js`) baja de 157 a 133 KB y la página pide tres archivos menos.
+
+### Rendimiento
+- La sombra cercana del sol (mapa de 3072 px) solo se repinta cuando el visitante o el sol se mueven; quieto, deja de dibujarse (con un refresco cada 20 fotogramas).
+- Los módulos del estudio se piden todos a la vez, mientras baja el modelo, y se aplican en su orden.
+- Los cuadros finos se descargan al estar a menos de 7 m, el más cercano primero (desde el inicio, 8 de 19).
+
+### Medido y descartado
+- El modelo ya está limpio: probado desde 2.400 puntos de vista de la zona caminable, solo 3.700 de 334.000 triángulos no se ven nunca, y ninguna textura viaja sin usarse.
+- El cielo (`daylight.hdr`) es el fondo visible: no se puede reducir sin que se note.
+- Trocear `game.js` en módulos queda pendiente: comparte estado entre todas sus partes y pide reescritura propia.
+
+---
+
 ## [2026-12-13] — Caché larga de lo versionado
 
 Restaurar el estado previo: `git reset --hard pre-cache-20261213`.

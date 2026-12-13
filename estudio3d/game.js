@@ -1462,7 +1462,7 @@ function configureDaylight(){
   sun.color.set(L.sunColor??'#fff1dc');sun.intensity=L.sun??4.4;
   ambientSky.color.set('#cfe0f2');ambientSky.groundColor.set('#8a8270');ambientSky.intensity=L.hemisphere??.06;
   scene.environmentIntensity=L.environment??.3;
-  sun.shadow.mapSize.set(SHADOW_MAP,SHADOW_MAP);sun.shadow.map?.dispose();sun.shadow.map=null;
+  sun.shadow.mapSize.set(SHADOW_MAP,SHADOW_MAP);sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.autoUpdate=false;shadowLast.x=NaN;
   Object.assign(sun.shadow.camera,{left:-SHADOW_HALF,right:SHADOW_HALF,top:SHADOW_HALF,bottom:-SHADOW_HALF,near:20,far:100});   // ±40 m along the ray around Sergio
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.radius=L.shadowSoftness??2.2;sun.shadow.blurSamples=12;
@@ -1497,13 +1497,18 @@ function configureNorthSun(){
   cam.updateProjectionMatrix();
   sunNorte.shadow.radius=sun.shadow.radius;sunNorte.shadow.bias=-.0002;sunNorte.shadow.normalBias=.04;sunNorte.shadow.needsUpdate=true;
 }
-const shadowTexel=2*SHADOW_HALF/SHADOW_MAP,shadowFocus=new THREE.Vector3();
+const shadowTexel=2*SHADOW_HALF/SHADOW_MAP,shadowFocus=new THREE.Vector3(),shadowLast=new THREE.Vector3(NaN,0,0),shadowLastSun=new THREE.Vector3();let shadowIdle=0;
 function updateSunShadow(){
   // Follow Sergio (or the open-house view centre) in steps of one shadow texel.
   shadowFocus.copy(playing?player:V(3,0,0));
   shadowFocus.x=Math.round(shadowFocus.x/shadowTexel)*shadowTexel;shadowFocus.z=Math.round(shadowFocus.z/shadowTexel)*shadowTexel;shadowFocus.y=Math.round(shadowFocus.y);
+  // La sombra cercana solo se repinta si el foco o el sol han cambiado (Sergio, 13/12/2026: «revisa rendimiento,
+  // optimiza el código»): quieto, el mapa de 3072 px no se vuelve a dibujar. Cada 20 fotogramas se refresca por si
+  // algo se ha movido sin moverse él (una hoja, una pieza que aparece).
+  if(shadowFocus.equals(shadowLast)&&sunDirection.equals(shadowLastSun)&&++shadowIdle<20)return;
+  shadowLast.copy(shadowFocus);shadowLastSun.copy(sunDirection);shadowIdle=0;
   sun.target.position.copy(shadowFocus);sun.position.copy(shadowFocus).addScaledVector(sunDirection,60);
-  sun.target.updateMatrixWorld();
+  sun.target.updateMatrixWorld();sun.shadow.needsUpdate=true;
 }
 function configureArchitectureLighting(){
   if(!meta.architectureMaterials)return;
@@ -1520,6 +1525,8 @@ async function load(){
   try{
     const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     meta=window.__ASSETS__?.meta??await fetch(ASSETS+'house-meta.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Metadatos no disponibles');return r.json();});
+    // Los módulos del estudio se piden todos a la vez y ya, mientras baja el modelo; luego se aplican en su orden.
+    const modulosPedidos=(meta.modulosEstudio??[]).map(nombre=>import(new URL('./'+nombre,import.meta.url).href+VER()).catch(error=>({error})));
     configureArchitectureLighting();
     if(post)Object.assign(post.config,meta.postprocess??{});
     floor.visible=!meta.environmentBuiltIn;
@@ -1595,9 +1602,9 @@ async function load(){
     const landscape={stats:{source:'model'}};
     // Web de Sergio Forés: mejoras propias del estudio, cada una en su módulo y en este orden (luz, materiales,
     // cuadros). Un módulo que falta o falla no impide entrar: se avisa en consola y se sigue.
-    for(const nombre of meta.modulosEstudio??[]){
+    for(const [iModulo,nombre] of (meta.modulosEstudio??[]).entries()){
       const tM=performance.now();   // cuánto tarda cada módulo: scene.userData.tiempos (ms)
-      try{const mod=await import(new URL('./'+nombre,import.meta.url).href+VER());const tI=performance.now();await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight,seatMeshes,movables,luzAmbiente:(x,y,z)=>(probeAt?probeAt(x,y,z):1)*ambientBoost(x,y,z),brisa:m=>{if(!CALM)addWind(m,[].concat(m.material));}});(scene.userData.tiempos??={})[nombre]=[Math.round(tI-tM),Math.round(performance.now()-tI)];}
+      try{const mod=await modulosPedidos[iModulo];if(mod.error)throw mod.error;const tI=performance.now();await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight,seatMeshes,movables,luzAmbiente:(x,y,z)=>(probeAt?probeAt(x,y,z):1)*ambientBoost(x,y,z),brisa:m=>{if(!CALM)addWind(m,[].concat(m.material));}});(scene.userData.tiempos??={})[nombre]=[Math.round(tI-tM),Math.round(performance.now()-tI)];}
       catch(error){console.warn('Módulo del estudio no aplicado:',nombre,error);}
     }
     $('loadStatus').textContent='Preparando el paseo…';setProgress(90);
@@ -1631,7 +1638,7 @@ async function load(){
     if(meta.soloPrimeraPersona){firstPerson=true;$('cameraBtn').hidden=true;$('modeLabel').textContent='';}
     $('loadStatus').textContent='Todo listo. El estudio te espera.';window.__estudioListo=true;coverFrames=8;setTimeout(entrar,600);   // respaldo: si no se pintan fotogramas (pestaña en segundo plano), se entra igual
     sunFar.shadow.needsUpdate=true;if(sunNorte)sunNorte.shadow.needsUpdate=true;   // con todo cargado: la capa lejana se pinta una vez
-    window.__almadrava={_renderer:()=>renderer,_wind:windTime,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_faders:()=>viewFaders.length,lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
+    window.__almadrava={_renderer:()=>renderer,_wind:windTime,_frame:(dt=1/30,n=1)=>{for(let i=0;i<n;i++){accumulator=stepSimulation(accumulator,dt,updatePlayer);updateAvatar(dt);updateCamera(dt);fadeViewBlockers(dt);updateSunShadow();}if(post)post.render();else renderer.render(scene,camera);return rest.state;},_avatar:()=>avatar,_loungers:()=>loungers.map(l=>{if(!l.measured)measureLounger(l);const m=l.measured;return {name:l.node.name,meshes:l.meshes.length,seatY:+m.seatY.toFixed(3),hinge:+m.hinge.toFixed(3),axis:m.a.toArray().map(v=>+v.toFixed(3)),centre:m.c.toArray().map(v=>+v.toFixed(2))};}),_toggleSeat:()=>toggleSeat(),_seat:()=>seat&&{root:seat.root.toArray().map(v=>+v.toFixed(2)),lounge:!!seat.lounge,yaw0:seat.yaw0,state:rest.state,t:+rest.t.toFixed(2)},_push:(x,z)=>{const m=V(x,0,z);pushMovables(m);return m.toArray();},_tick:(dt=1/60,n=1)=>{for(let i=0;i<n;i++)updatePlayer(dt);return player.toArray();},_keys:keys,_movables:()=>movables.map(u=>({names:u.meshes.map(m=>m.name),center:u.center.toArray().map(v=>+v.toFixed(2)),r:+u.r.toFixed(2)})),_scene:()=>scene,_camera:()=>camera,_THREE:THREE,_colliders:()=>({colliders,groundColliders}),_player:()=>player,_mirrors:()=>mirrors.map(M=>({name:M.source,round:M.round,pos:M.mesh.position.toArray().map(v=>+v.toFixed(3)),normal:M.normal.toArray(),size:[M.rt.width,M.rt.height],visible:M.mesh.visible})),_renderMirror:renderMirror,post:post?.config,_post:post,_spawn:spawn,_faders:()=>viewFaders.length,lighting:()=>({toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,sun:sun.intensity,sunPos:sun.position.toArray(),target:sun.target.position.toArray(),hemi:ambientSky.intensity,env:scene.environmentIntensity,shadowMap:sun.shadow.map?.width,shadowType:renderer.shadowMap.type,castShadow:sun.castShadow}),getState:()=>({bakedLight,ambient:+ambientNow.toFixed(3),exposure:+renderer.toneMappingExposure.toFixed(3),ready,playing,position:player.toArray(),firstPerson,openHouse,visited:[...visited],colliders:colliders.length,roofs:roofs.length,doors:doors.length,rest:rest.state,seats:seatMeshes.length,landscape:photographicEnvironment?.stats??landscape.stats,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,staticDraw}),getPOIs:()=>POIS,reflections:()=>reflections};
   }catch(error){console.error(error);window.__sinEstudio('No se ha podido cargar el estudio');}
 }
 let coverFrames=0;
