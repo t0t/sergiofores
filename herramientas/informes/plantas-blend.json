@@ -1,0 +1,154 @@
+{
+ "colocasia": {
+  "sitio": "colocasia_black_magic_patio_1_web",
+  "caras_blend": 4000,
+  "desajuste_m": 0.003,
+  "giro": 0,
+  "caras": 56474,
+  "posicion": [
+   -0.063,
+   -2.699,
+   -0.06
+  ],
+  "escala": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "materiales": [
+   "tripo_material_16f032d7-7550-4276-9419-49a23b0a2783.001"
+  ]
+ },
+ "filodendro": {
+  "sitio": "filodendro_selloum_patio_2_web",
+  "caras_blend": 4000,
+  "desajuste_m": 0.0068,
+  "giro": 0,
+  "caras": 58420,
+  "posicion": [
+   -2.899,
+   -2.554,
+   -0.06
+  ],
+  "escala": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "materiales": [
+   "tripo_material_5c4a0e40-2df6-44a2-b1bf-6e63ef8bacd8.001"
+  ]
+ },
+ "strelitzia_nicolai": {
+  "sitio": "strelitzia_nicolai_patio_1_web",
+  "caras_blend": 4000,
+  "desajuste_m": 0.02,
+  "giro": 0,
+  "caras": 57929,
+  "posicion": [
+   7.355,
+   -2.91,
+   0.002
+  ],
+  "escala": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "materiales": [
+   "tripo_material_9943b086-64d5-4db3-882c-7c8901ef9550.001"
+  ]
+ },
+ "strelitzia_reginae": {
+  "sitio": "strelitzia_reginae_terraza_1_web",
+  "caras_blend": 4500,
+  "desajuste_m": 0.0035,
+  "giro": 0,
+  "caras": 58974,
+  "posicion": [
+   4.556,
+   1.602,
+   -0.03
+  ],
+  "escala": [
+   1.1,
+   1.1,
+   1.1
+  ],
+  "materiales": [
+   "tripo_material_9496aa51-d568-421b-afb0-60c9de403f81.001"
+  ]
+ },
+ "cordyline": {
+  "sitio": "cordyline_red_star_patio_02",
+  "caras_blend": 56484,
+  "caras": 56484,
+  "posicion": [
+   7.409,
+   -1.848,
+   -0.06
+  ],
+  "escala": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "materiales": [
+   "tripo_material_8ffce33a-84c3-4a45-a25d-5ae2c5132977"
+  ]
+ },
+ "palmito": {
+  "sitio": "mata_palmito_patio_01",
+  "caras_blend": 4500,
+  "caras": 4500,
+  "posicion": [
+   -0.988,
+   -3.683,
+   0.293
+  ],
+  "escala": [
+   0.61,
+   0.61,
+   0.61
+  ],
+  "materiales": [
+   "matorral_palmito_Material_0.002"
+  ]
+ },
+ "lentisco": {
+  "sitio": "mata_lentisco_patio_01",
+  "caras_blend": 4500,
+  "caras": 4500,
+  "posicion": [
+   0.38,
+   -3.388,
+   -0.309
+  ],
+  "escala": [
+   1.2,
+   1.2,
+   1.2
+  ],
+  "materiales": [
+   "matorral_lentisco_Material_0.003"
+  ]
+ },
+ "hojas_largas": {
+  "sitio": "planta_hojas_largas_04",
+  "caras_blend": 2000,
+  "caras": 2000,
+  "posicion": [
+   5.508,
+   -3.492,
+   0.171
+  ],
+  "escala": [
+   6.832,
+   6.138,
+   7.294
+  ],
+  "materiales": [
+   "grass_medium_01"
+  ]
+ }
+}

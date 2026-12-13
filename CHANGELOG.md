@@ -2,6 +2,20 @@
 
 ---
 
+## [2026-12-13] — Plantas: una por especie, con la malla entera
+
+Restaurar el estado previo: `git reset --hard pre-plantas-20261213`.
+
+### Cambiado
+- Quedan ocho plantas, una por especie (colocasia, filodendro, strelitzia nicolai, strelitzia reginae, cordyline, palmito, lentisco y hojas largas); se van las repetidas del patio y la fila de la jardinera de la cubierta.
+- Sus mallas salen del modelo original de cada planta, reducidas con cuidado (10.000–16.000 triángulos las de hoja grande; antes 4.000, con las hojas rotas), con su imagen de color y su relieve. Palmito, lentisco y hojas largas dejan de ser manchas de un color.
+- Viajan en su archivo (`assets/plantas.glb.gz`, 1,8 MB) y las pone `estudio3d/plantas.js`. Solo en la web; el `.blend` no cambia.
+
+### Añadido
+- `herramientas/plantas.sh` (con `plantas_blend.py` y `plantas_web.mjs`).
+
+---
+
 ## [2026-12-13] — Muros de hormigón liso, sin rayas
 
 Restaurar el estado previo: `git reset --hard pre-muros-sin-rayas-20261213`.

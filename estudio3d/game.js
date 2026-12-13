@@ -1836,7 +1836,7 @@ async function load(){
     // Web de Sergio Forés: mejoras propias del estudio, cada una en su módulo y en este orden (luz, materiales,
     // cuadros). Un módulo que falta o falla no impide entrar: se avisa en consola y se sigue.
     for(const nombre of meta.modulosEstudio??[]){
-      try{const mod=await import(new URL('./'+nombre,import.meta.url).href+VER());await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight,seatMeshes,movables,luzAmbiente:(x,y,z)=>(probeAt?probeAt(x,y,z):1)*ambientBoost(x,y,z)});}
+      try{const mod=await import(new URL('./'+nombre,import.meta.url).href+VER());await mod.default({THREE,scene,renderer,camera,meta,house:house.scene,ASSETS,loader,matchesSourceName,meshName,colliders,groundColliders,cameraColliders,viewFaders,doors,makeSwingDoor,b2t,bakedLightChunk,probeAmbient,applyBakedLight,seatMeshes,movables,luzAmbiente:(x,y,z)=>(probeAt?probeAt(x,y,z):1)*ambientBoost(x,y,z),brisa:m=>{if(!CALM)addWind(m,[].concat(m.material));}});}
       catch(error){console.warn('Módulo del estudio no aplicado:',nombre,error);}
     }
     $('loadStatus').textContent='Preparando el paseo…';setProgress(90);

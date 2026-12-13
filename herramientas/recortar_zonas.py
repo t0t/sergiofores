@@ -13,7 +13,7 @@ import sys, json, struct, re, gzip, collections, os
 ENT, SAL, INF = sys.argv[1:4]
 
 # Qué se enseña y qué no: herramientas/que_viaja.py.
-from que_viaja import destino
+from que_viaja import destino, PLANTAS_APARTE
 
 # --- Lectura ------------------------------------------------------------------------------------------
 raw = open(ENT, 'rb').read()
@@ -70,6 +70,7 @@ for i, n in enumerate(N):
     lo, hi = caja(i); propio = n.get('name', '')
     # SOLO_COMPACTAR=1: segunda pasada, tras quitar lo que no se ve; no se vuelve a decidir, solo se barre lo sin dueño.
     d = 'casa' if os.environ.get('SOLO_COMPACTAR') else destino(propio, N[raiz(i)].get('name', ''), lo, hi)
+    if not os.environ.get('SOLO_COMPACTAR') and PLANTAS_APARTE.search(propio): d = 'plantas'
     if d == 'hueco': huecos.append(propio)
     elif d == 'vaciado': vaciado[propio] += tris(n['mesh'])
     elif d in ('casa', 'apoyo'): quedan.add(i); motivo[d] += tris(n['mesh'])

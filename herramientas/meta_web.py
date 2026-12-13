@@ -15,11 +15,12 @@ m['pois'] = [
 m['doors'] = []
 m['doorsOnlyListed'] = True
 m['slidingWindows'] = {'names': []}          # la entrada de la galería la pone estudio3d/entrada-galeria.js
-m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'suelo-estudio.js', 'cuadros.js', 'panel-ventana.js', 'sergio-sentado.js', 'enredadera.js']
+m['modulosEstudio'] = ['vidrio.js', 'entrada-galeria.js', 'corredera-estudios.js', 'suelo-estudio.js', 'cuadros.js', 'panel-ventana.js', 'sergio-sentado.js', 'enredadera.js', 'plantas.js']
 # Sergio, sentado en el taburete del estudio (Sergio, 13/12/2026): el asiento es el centro de la cara de arriba del
 # taburete, donde lo deja el arreglo del estudio. Su modelo se pide con el estudio ya abierto.
 _t = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'informes', 'arreglo.json')))['taburete']
 m['wallLayerBias'] = 0   # los muros ya no llevan capas impresas (herramientas/texturas_web.py): su relieve se lee a toda definición
+m['plantas'] = {'asset': 'plantas.glb.gz'}   # una planta por especie, con su malla entera (herramientas/plantas.sh, estudio3d/plantas.js)
 m['sergioSentado'] = {'asset': 'sergio-sentado.glb.gz', 'asiento': [round((_t[0][0] + _t[1][0]) / 2, 3), round((_t[0][1] + _t[1][1]) / 2, 3), round(_t[1][2], 3)], 'giro': 0}
 # Acabados propios de la web: el acero de la paella (herramientas/modelo_web.py) se pinta como metal, con sus
 # reflejos, y no en color plano como el resto de lo que no es arquitectura.

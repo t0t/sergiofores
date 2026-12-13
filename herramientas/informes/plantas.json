@@ -1,0 +1,60 @@
+{
+ "colocasia": {
+  "triangulos_antes": 56474,
+  "triangulos": 12000,
+  "vertices": 9612,
+  "color_kb": 62,
+  "relieve_kb": 7
+ },
+ "cordyline": {
+  "triangulos_antes": 56484,
+  "triangulos": 9999,
+  "vertices": 9752,
+  "color_kb": 75,
+  "relieve_kb": 3
+ },
+ "filodendro": {
+  "triangulos_antes": 58420,
+  "triangulos": 15992,
+  "vertices": 14263,
+  "color_kb": 102,
+  "relieve_kb": 8
+ },
+ "strelitzia_nicolai": {
+  "triangulos_antes": 57929,
+  "triangulos": 15999,
+  "vertices": 16324,
+  "color_kb": 127,
+  "relieve_kb": 7
+ },
+ "strelitzia_reginae": {
+  "triangulos_antes": 58974,
+  "triangulos": 12000,
+  "vertices": 11705,
+  "color_kb": 94,
+  "relieve_kb": 7
+ },
+ "lentisco": {
+  "triangulos_antes": 4500,
+  "triangulos": 4500,
+  "vertices": 12128,
+  "color_kb": 78
+ },
+ "hojas_largas": {
+  "triangulos_antes": 2000,
+  "triangulos": 2000,
+  "vertices": 2268,
+  "color_kb": 73,
+  "relieve_kb": 74
+ },
+ "palmito": {
+  "triangulos_antes": 4500,
+  "triangulos": 4500,
+  "vertices": 10366,
+  "color_kb": 107
+ },
+ "total": {
+  "triangulos": 76990,
+  "kb": 1865
+ }
+}
