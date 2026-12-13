@@ -1,14 +1,15 @@
 // Sergio, sentado en el taburete del estudio (Sergio, 13/12/2026: «añade el modelo de sergio sentado en el taburete
 // del interior de mi estudio, al clicar en él debe mostrarse info sobre mi en otra pantalla que ocupará por defecto
 // el ventanal sur»).
-// El visitante sigue yendo en primera persona y sin cuerpo: esta es otra figura, quieta en su sitio. Su modelo es el
-// del tour (3 MB) y no hace falta para entrar: se pide cuando el estudio ya está abierto y aparece al llegar.
-// - Postura: la de silla del propio modelo (`ChairSit`, que respira), con el asiento a la altura del taburete; la
-//   cadera se centra sobre él midiendo los huesos una vez puesta la postura.
+// El visitante sigue yendo en primera persona y sin cuerpo: esta es otra figura, quieta en su sitio. Su modelo
+// (2,8 MB) no hace falta para entrar: se pide cuando el estudio ya está abierto y aparece al llegar.
+// - Esqueleto y postura, propios de la web y hechos para este taburete (herramientas/sergio_sentado.py; Sergio,
+//   13/12/2026: «ahora se ve rígido con los brazos tiesos, debe ser natural»): un pie en el aro y otro en el suelo,
+//   las manos descansando en los muslos con los codos doblados; respira y mira a los lados sin prisa. El modelo trae
+//   la postura puesta y su origen es el suelo bajo el centro del asiento: aquí solo se coloca.
 // - El taburete deja de ser asiento del visitante y de poder empujarse: está ocupado.
 // - Tocarle (clic o toque corto, sin muro por medio) abre la pantalla del ventanal sur (estudio3d/panel-ventana.js).
 //   Mientras está abierta no se le pinta: sentado delante, quedaría cortado por ella.
-const POSTURA = ['ChairSit', 'Sit'], ALTURA_DE_SILLA = 0.45;   // la postura está hecha para un asiento a 45 cm
 const CERCA = 14;                                              // metros: más lejos no se anima
 
 export default async function ({ THREE, scene, renderer, camera, meta, ASSETS, loader, colliders, probeAmbient, luzAmbiente, seatMeshes, movables }) {
@@ -19,12 +20,13 @@ export default async function ({ THREE, scene, renderer, camera, meta, ASSETS, l
   const enElSitio = m => { caja.setFromObject(m).getCenter(c); return Math.hypot(c.x - sitio.x, c.z - sitio.z) < 0.3 && caja.max.y < sitio.y + 0.3; };
   for (let i = seatMeshes.length - 1; i >= 0; i--) if (enElSitio(seatMeshes[i])) seatMeshes.splice(i, 1);
   for (let i = movables.length - 1; i >= 0; i--) if (Math.hypot(movables[i].center.x - sitio.x, movables[i].center.z - sitio.z) < 0.3) movables.splice(i, 1);
-  // Su bulto: una caja invisible del tamaño de la figura sentada (medida: 0,51 de ancho, 0,87 de fondo con las
-  // rodillas por delante del asiento, cabeza a 1,66). Es lo que se toca y lo que para al visitante: no se le atraviesa.
-  const giro = THREE.MathUtils.degToRad(cfg.giro ?? 0);
-  const bulto = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.66, 0.9), new THREE.MeshBasicMaterial({ visible: false }));
+  // Su bulto: una caja invisible del tamaño de la figura sentada (medida por herramientas/sergio_sentado.py: 0,52 de
+  // ancho, 0,66 de fondo con las rodillas 19 cm por delante del asiento, gorra a 1,58). Es lo que se toca y lo que para
+  // al visitante: no se le atraviesa.
+  const giro = THREE.MathUtils.degToRad(cfg.giro ?? 0), suelo = sitio.y - (cfg.asiento[2] ?? 0.65);
+  const bulto = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.6, 0.7), new THREE.MeshBasicMaterial({ visible: false }));
   bulto.name = 'sergio_sentado_bulto'; bulto.userData.sourceName = bulto.name; bulto.rotation.y = giro;
-  bulto.position.set(sitio.x - Math.sin(giro) * 0.2, 0.83, sitio.z - Math.cos(giro) * 0.2); scene.add(bulto); bulto.updateMatrixWorld(true); colliders.push(bulto);
+  bulto.position.set(sitio.x - Math.sin(giro) * 0.19, suelo + 0.8, sitio.z - Math.cos(giro) * 0.19); scene.add(bulto); bulto.updateMatrixWorld(true); colliders.push(bulto);
   const estado = { cargado: false, error: null };
   scene.userData.sergioSentado = estado;
 
@@ -33,17 +35,11 @@ export default async function ({ THREE, scene, renderer, camera, meta, ASSETS, l
     const r = await fetch(ASSETS + cfg.asset); if (!r.ok) throw Error('Modelo de Sergio no disponible');
     const bytes = cfg.asset.endsWith('.gz') ? await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : await r.arrayBuffer();
     const gltf = await loader.parseAsync(bytes, ''), figura = gltf.scene; figura.name = 'sergio_sentado';
-    const clip = POSTURA.map(n => gltf.animations.find(a => a.name === n)).find(Boolean); if (!clip) throw Error('El modelo no trae postura de sentado');
+    let datos = null; figura.traverse(o => { datos ??= o.userData?.sentado; });
+    const clip = gltf.animations.find(a => a.name === datos?.clip) ?? gltf.animations[0]; if (!clip) throw Error('El modelo no trae postura de sentado');
     const mezcla = new THREE.AnimationMixer(figura); mezcla.clipAction(clip).play(); mezcla.update(0);
-    figura.rotation.y = giro; figura.position.set(sitio.x, sitio.y - ALTURA_DE_SILLA, sitio.z); figura.updateMatrixWorld(true);
-    // La cadera, sobre el centro del asiento.
-    const datos = []; figura.traverse(o => { if (o.userData?.locomotion) datos.push(o.userData.locomotion); });
-    const hueso = n => n && (figura.getObjectByName(n) ?? figura.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(n)));
-    const caderas = [hueso(datos[0]?.leftHipBone), hueso(datos[0]?.rightHipBone)].filter(Boolean);
-    if (caderas.length === 2) {
-      const a = caderas[0].getWorldPosition(new THREE.Vector3()), b = caderas[1].getWorldPosition(new THREE.Vector3());
-      figura.position.x += sitio.x - (a.x + b.x) / 2; figura.position.z += sitio.z - (a.z + b.z) / 2; estado.cadera = +(((a.y + b.y) / 2) - sitio.y).toFixed(3);
-    }
+    // El origen del modelo es el suelo bajo el centro del asiento para el que está hecha la postura.
+    figura.rotation.y = giro; figura.position.set(sitio.x, sitio.y - (datos?.asiento ?? cfg.asiento[2]), sitio.z); figura.updateMatrixWorld(true);
     const luz = luzAmbiente(ax, ay, az + 0.5);
     figura.traverse(m => {
       if (!m.isMesh) return;
@@ -51,7 +47,7 @@ export default async function ({ THREE, scene, renderer, camera, meta, ASSETS, l
       for (const mt of Array.isArray(m.material) ? m.material : [m.material]) if (mt.isMeshStandardMaterial || mt.isMeshLambertMaterial) probeAmbient(mt, luz);
     });
     scene.add(figura); figura.updateMatrixWorld(true);
-    // Respira solo cuando hay alguien cerca para verlo.
+    // Respira y mira solo cuando hay alguien cerca para verlo.
     let antes = performance.now(); const previo = scene.onBeforeRender;
     scene.onBeforeRender = (r3, s, cam, ...resto) => {
       previo?.call(scene, r3, s, cam, ...resto);

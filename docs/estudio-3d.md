@@ -49,8 +49,13 @@ La ventana del estudio al patio es una pantalla (Sergio, 12/12/2026: «la ventan
 Sergio está sentado en el taburete del estudio, de espaldas al ventanal sur (Sergio, 13/12/2026: «añade el modelo de sergio sentado en el taburete del interior de mi estudio»). `estudio3d/sergio-sentado.js`; sitio y giro en `meta.sergioSentado` (el asiento sale de `herramientas/informes/arreglo.json`).
 
 - Es otra figura: el visitante sigue en primera persona y sin cuerpo (`movimientos.glb.gz`).
-- Su modelo es el del tour (`sergio.glb.gz`, 3 MB) y se pide después de entrar: no alarga la carga.
-- Postura de silla del propio modelo (`ChairSit`, respira), con la cadera centrada sobre el asiento, a 65 cm. Solo se anima a menos de 14 m.
+- Su modelo es propio de la web (`sergio-sentado.glb.gz`, 2,8 MB) y se pide después de entrar: no alarga la carga. Lo hace `herramientas/sergio_sentado.py` a partir del esqueleto con dedos del tour, que no se toca; `actualizar.sh` lo rehace y deja sus medidas en `herramientas/informes/sergio-sentado.json`.
+- Esqueleto y postura rehechos (Sergio, 13/12/2026: «Rediseña mejor el esqueleto y sobretodo las poses de sergio sentado, ahora se ve rígido con los brazos tiesos, debe ser natural»):
+  - Esqueleto: las caderas suben de 0,85 a 0,92 m y las rodillas de 0,45 a 0,49 (el pantalón ancho escondía que estaban bajas: sentado se doblaba por la entrepierna, con el tronco largo, los muslos cortos y los brazos sin llegar a los muslos). Los pesos de pelvis, muslo y pierna suben con ellas. El giro de la mano se reparte entre muñeca y antebrazo (55 %), para no retorcer el puño.
+  - Postura para este taburete (asiento a 65 cm, aro a 28): pelvis algo caída y espalda redondeada, pie derecho en el aro e izquierdo en el suelo, las manos descansando en los muslos (la derecha cerca de la rodilla) con los codos doblados 47° y 68°, hombros sueltos y cabeza levantada.
+  - Vida, en un bucle de 12 s: tres respiraciones, un balanceo mínimo y una mirada lenta a cada lado (22° a su izquierda, 11° a su derecha). Manos y pies no se mueven de su apoyo. Solo se anima a menos de 14 m.
+  - La costura de la entrepierna venía casi negra en la textura (de pie queda escondida): toma el color del pantalón.
+  - El origen del modelo es el suelo bajo el centro del asiento y trae la postura puesta en los huesos: el módulo solo lo coloca. Todos los ajustes son constantes con nombre al principio del apartado «Postura» del guion.
 - El taburete deja de ser asiento y de poder empujarse. Una caja invisible del tamaño de la figura para al visitante y es lo que se toca.
 - Tocarle (clic o toque corto, sin muro por medio) abre su pantalla. Mientras está abierta no se le pinta: sentado delante, quedaría cortado por ella.
 

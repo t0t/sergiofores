@@ -2,6 +2,18 @@
 
 ---
 
+## [2026-12-13] — Sergio sentado: esqueleto y postura nuevos
+
+Restaurar el estado previo: `git reset --hard pre-pose-sergio-sentado-20261213`.
+
+### Cambiado
+- Sergio sentado deja la postura de silla del tour (brazos rectos, manos juntas en el regazo) por una propia del taburete: un pie en el aro y otro en el suelo, manos en los muslos con los codos doblados, espalda suelta; respira y mira a los lados.
+- Esqueleto: caderas y rodillas a su altura (0,92 y 0,49 m), con sus pesos; el giro de la mano se reparte con el antebrazo.
+- Modelo propio de la web, `estudio3d/assets/sergio-sentado.glb.gz` (2,8 MB), hecho por `herramientas/sergio_sentado.py`; sale `sergio.glb.gz`, la copia del modelo del tour.
+- La costura de la entrepierna del pantalón, casi negra en la textura, toma el color del pantalón.
+
+---
+
 ## [2026-12-13] — Copy: diseño y programo aplicaciones con la IA
 
 Restaurar el estado previo: `git reset --hard pre-copy-aplicaciones-20261213`.

@@ -1,0 +1,29 @@
+{
+ "caderas_antes_m": [
+  0.844,
+  0.858
+ ],
+ "rodillas_antes_m": [
+  0.443,
+  0.45
+ ],
+ "caderas_m": 0.92,
+ "rodillas_m": 0.49,
+ "vertices_con_pesos_nuevos": 26052,
+ "caras_de_entrepierna_aclaradas": 1455,
+ "codos_grados": {
+  "izquierdo": 67.8,
+  "derecho": 47.4
+ },
+ "pistas": 21,
+ "huesos_quietos": 11,
+ "caja": {
+  "ancho": 0.52,
+  "alto": 1.58,
+  "fondo": 0.66,
+  "delante": 0.19,
+  "izquierda": 0.01
+ },
+ "bytes_glb": 3221124,
+ "bytes_gz": 2814692
+}
