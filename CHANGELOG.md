@@ -2,6 +2,15 @@
 
 ---
 
+## [2026-12-13] — Copy: «Desarrollo con IA»
+
+Restaurar el estado previo: `git reset --hard pre-copy-desarrollo-con-ia-20261213`.
+
+### Cambiado
+- Cuarto título: «Desarrollo con IA» (antes «Diseño y programo»), con la línea «diseño y programo aplicaciones» (antes «aplicaciones con la IA»). En el menú de la pantalla del estudio 3D y en la cuarta celda de la portada clásica. La frase de presentación no cambia.
+
+---
+
 ## [2026-12-13] — Sergio sentado: esqueleto y postura nuevos
 
 Restaurar el estado previo: `git reset --hard pre-pose-sergio-sentado-20261213`.

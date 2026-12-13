@@ -24,7 +24,7 @@ export const PAGINAS = [
   { titulo: 'Me doy cuenta de 01234', linea: 'mi forma de mirar lo que Es' },
   { titulo: 'Creo con la palabra', linea: 'hago mis vídeos con la IA' },
   { titulo: 'Pinto cuadros', linea: 'cuatro campos de color' },
-  { titulo: 'Diseño y programo', linea: 'aplicaciones con la IA' },
+  { titulo: 'Desarrollo con IA', linea: 'diseño y programo aplicaciones' },
 ];
 // La página de Sergio: su nombre y la frase con la que ya se presenta la web (la descripción de la portada).
 export const SOBRE = [{ titulo: 'Sergio Forés', linea: 'Me doy cuenta de 01234. Pinto cuadros de cuatro campos de color, capa tras capa. Con la IA hago mis vídeos y diseño y programo aplicaciones.' }];
