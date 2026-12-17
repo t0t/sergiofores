@@ -68,7 +68,7 @@ Cinco campos elementales que se repiten a cada escala. No lo impongo como teorí
 ### Principios
 
 > **Profundidad sobre visibilidad.**
-> La acumulación silenciosa de obra bien hecha. El huerto antes que el escaparate.
+> La acumulación silenciosa de obra bien hecha.
 
 > **Simplicidad radical.**
 > Si no se justifica a sí mismo, sobra.

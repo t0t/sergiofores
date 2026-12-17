@@ -107,12 +107,6 @@ window.__DATA__ = {
       "x": 1440, "y": 900
     },
     {
-      "id": "txt-huerto",
-      "type": "text",
-      "content": "El huerto antes que el escaparate.",
-      "x": -1440, "y": 556
-    },
-    {
       "id": "txt-forjas",
       "type": "text",
       "content": "Cuando creas, forjas. No es inspiración etérea — es fuego, martillo, yunque.",
